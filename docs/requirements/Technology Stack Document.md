@@ -21,11 +21,13 @@ restating them, so that:
 > **Rule:** when a technology choice changes, it changes here first. Other documents link to this one
 > rather than duplicating the detail.
 
-**Version policy.** The versions decided while refining the [Brainstorm](../initial/Brainstorm.md) are
-pinned here. Every other technology is recorded as **latest stable at implementation time**: the foundation
-issue pins it to the exact version it installs, updates this document in the same pull request, and from
-then on Renovate proposes upgrades. Where `mosaic-api` uses a technology Heimdall also uses, it starts from
-Heimdall's version.
+**Version policy.** Every dependency uses its **most recent stable version**, the first-party
+`ArturRios.*` libraries included. The foundation issue pins each one to the exact version it installs and
+records it here in the same pull request; from then on Renovate proposes upgrades. Packages released with
+.NET itself (Entity Framework Core, its tools and providers, ASP.NET Core's packages) take the latest release
+of the pinned runtime's line, `10.x` while the server runs on .NET 10, because their next major release
+targets the next runtime only. A package with no stable release takes its latest prerelease, and says so
+here.
 
 Mosaic's code is in two repositories: **`mosaic-ui`**, an npm workspace holding the shared core
 (`packages/core`), the app for Android, Linux, Windows and the web (`apps/app`) and the CLI (`apps/cli`),
@@ -75,24 +77,25 @@ toolchain. Each section says which one a technology belongs to.
 | **dropbox** (the official SDK) | latest stable at implementation time | Core | The Dropbox remote: uploads conditional on a file's revision, folder cursors and long polling, inside Mosaic's app folder |
 | **@azure/msal-browser**, **@azure/msal-node** | latest stable at implementation time | App, CLI | Sign-in to OneDrive with PKCE in the browser, and with the device code flow in the CLI |
 | **@microsoft/microsoft-graph-client** | latest stable at implementation time | Core | The OneDrive remote: uploads conditional on an item's version tag, and delta queries, inside Mosaic's app folder |
-| **A command-line argument parser**, chosen and pinned by the foundation issue | latest stable at implementation time | CLI | Commands, options and help text |
-| **A Node.js binding to the OS keychain** (Windows Credential Manager, Linux Secret Service), chosen and pinned by the foundation issue | latest stable at implementation time | CLI | Keeps the CLI's keys and device session; a key file readable only by its user when the user opts in |
-| **A SQLite driver for Node.js** supported by Drizzle, chosen and pinned by the foundation issue | latest stable at implementation time | CLI | The CLI's records, index and sync state |
+| **commander** | `15.1.0` | CLI | Commands, options and help text |
+| **@napi-rs/keyring** | `2.1.2` | CLI | The OS keychain (Windows Credential Manager, Linux Secret Service): keeps the CLI's keys and device session; a key file readable only by its user when the user opts in. A native add-on, shipped beside the `mosaic` executable |
+| **node:sqlite**, built into Node.js, through Drizzle's `sqlite-proxy` driver | Node.js LTS | CLI | The CLI's records, index and sync state, with no native add-on for the single executable to carry |
+| **@tauri-apps/plugin-updater** | `2.x`, latest stable at implementation time | Shell | Checks the signed update manifest of each release and updates the Windows and Linux apps |
 | **@tauri-apps/plugin-barcode-scanner** (Android) and **jsQR** (web) | `2.x` / latest stable at implementation time | Devices | Scans the pairing QR code with the camera |
 
 ### 3.2 Server (`mosaic-api`): first-party libraries (`ArturRios.*`)
 
-Pinned at the versions Heimdall uses.
+Pinned at their most recent stable versions, which Heimdall also tracks.
 
 | Package | Version | Used by | Role |
 | --- | --- | --- | --- |
-| **ArturRios.Util** | `2.1.0` | Command, Domain, Shared, Data | `DataOutput<T>`, HTTP helpers, cryptographically strong random text |
-| **ArturRios.Util.WebApi** | `5.1.0` | WebApi | `WebApiStartup`, environment configuration, the security stack, Swagger and `ToActionResult` |
-| **ArturRios.Jwt** | `1.4.0` | WebApi | Signs Mosaic's device session tokens and validates Heimdall's tokens |
-| **ArturRios.Mediator** | `2.0.0` | Command, Query, WebApi | CQRS command and query dispatch |
-| **ArturRios.Data.Relational.Core** | `5.0.0` | Command, Query, Domain | Entities, repositories and the EF Core context base |
-| **ArturRios.Data.PostgreSql** | `3.0.2` | Data | PostgreSQL binding for the relational core |
-| **ArturRios.Util.Test** | `5.0.0` | all test projects | Test attributes, `WebApiTest<TEntryPoint>`, repository fakes, `CustomAssert` |
+| **ArturRios.Util** | `2.3.1` | Command, Domain, Shared, Data | `DataOutput<T>`, HTTP helpers, cryptographically strong random text |
+| **ArturRios.Util.WebApi** | `6.0.2` | WebApi | `WebApiStartup`, environment configuration, the security stack, Swagger and `ToActionResult` |
+| **ArturRios.Jwt** | `1.5.0` | WebApi | Signs Mosaic's device session tokens and validates Heimdall's tokens |
+| **ArturRios.Mediator** | `2.0.4` | Command, Query, WebApi | CQRS command and query dispatch |
+| **ArturRios.Data.Relational.Core** | `5.0.4` | Command, Query, Domain | Entities, repositories and the EF Core context base |
+| **ArturRios.Data.PostgreSql** | `4.0.3` | Data | PostgreSQL binding for the relational core |
+| **ArturRios.Util.Test** | `6.1.1` | all test projects | Test attributes, `WebApiTest<TEntryPoint>`, repository fakes, `CustomAssert` |
 
 ### 3.3 Server (`mosaic-api`): third-party libraries
 
@@ -203,12 +206,14 @@ list of the tools.
 | Build | Vite | latest stable at implementation time |
 | Build | npm | bundled with Node.js LTS |
 | CLI | Node.js single executable applications | Node.js LTS |
-| CLI | argument parser, keychain binding, SQLite driver | latest stable at implementation time |
+| CLI | commander | `15.1.0` |
+| CLI | @napi-rs/keyring | `2.1.2` |
+| CLI | node:sqlite | built into Node.js LTS |
 | Drives | dropbox | latest stable at implementation time |
 | Drives | @azure/msal-browser, @azure/msal-node, @microsoft/microsoft-graph-client | latest stable at implementation time |
 | Payments | Paddle Billing API | Paddle's current API |
 | UI | react, react-dom | latest stable at implementation time |
-| Shell | @tauri-apps/api and official plugins | `2.x` |
+| Shell | @tauri-apps/api and official plugins, @tauri-apps/plugin-updater included | `2.x` |
 | Shell | Tauri OS keychain plugin | latest stable at implementation time |
 | Web | vite-plugin-pwa | latest stable at implementation time |
 | Notes | @codemirror/* | `6.x` |
@@ -226,13 +231,13 @@ list of the tools.
 | Encryption | libsodium-wrappers-sumo | latest stable at implementation time |
 | Devices | qrcode, jsQR | latest stable at implementation time |
 | Devices | @tauri-apps/plugin-barcode-scanner | `2.x` |
-| First-party | ArturRios.Util | `2.1.0` |
-| First-party | ArturRios.Util.WebApi | `5.1.0` |
-| First-party | ArturRios.Jwt | `1.4.0` |
-| First-party | ArturRios.Mediator | `2.0.0` |
-| First-party | ArturRios.Data.Relational.Core | `5.0.0` |
-| First-party | ArturRios.Data.PostgreSql | `3.0.2` |
-| First-party | ArturRios.Util.Test | `5.0.0` |
+| First-party | ArturRios.Util | `2.3.1` |
+| First-party | ArturRios.Util.WebApi | `6.0.2` |
+| First-party | ArturRios.Jwt | `1.5.0` |
+| First-party | ArturRios.Mediator | `2.0.4` |
+| First-party | ArturRios.Data.Relational.Core | `5.0.4` |
+| First-party | ArturRios.Data.PostgreSql | `4.0.3` |
+| First-party | ArturRios.Util.Test | `6.1.1` |
 | Database | PostgreSQL | latest stable at implementation time |
 | Server data | Entity Framework Core, Microsoft.EntityFrameworkCore.Design | latest stable `10.x` |
 | Server data | EFCore.NamingConventions | latest stable `10.x` |
