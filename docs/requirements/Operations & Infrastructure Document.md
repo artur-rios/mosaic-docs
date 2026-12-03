@@ -306,7 +306,7 @@ failing Heimdall makes the server degraded, not unhealthy: signed-in devices kee
 | Development | Integration of `develop` | Deployed by Jenkins on every push to `develop`; hosts `mosaic-dev` and `mosaic-api-dev`; on demand, like the owner's other development environments; Heimdall's development scope; Paddle's sandbox |
 | Homologation | Release candidates | Deployed from `release/*`; hosts `mosaic-hml` and `mosaic-api-hml`; Heimdall's homologation scope; Paddle's sandbox |
 | Production | The hosted service | Deployed from a release after the Owner's approval; hosts `mosaic` and `mosaic-api`; payments on with Paddle's live account; daily backups |
-| Self-hosted | Someone else's server | The published image and Compose file, their own Heimdall and PostgreSQL; payments off; limits off unless configured |
+| Self-hosted | Someone else's server | The Compose file, building the images from a release's source, their own Heimdall and PostgreSQL; payments off; limits off unless configured |
 
 All hosted environments run on the owner's Application Server through yggdrasil, under its domain.
 
@@ -327,8 +327,9 @@ All hosted environments run on the owner's Application Server through yggdrasil,
   manifest on the release agent, and attaches the NSIS installer, the AppImage, the `.deb`, the APK, the
   `mosaic` executables for Linux and Windows and the manifest to the Forgejo release, which the mirror copies
   to GitHub. Google Play comes after the first release.
-- **Self-hosting.** Each `mosaic-api` release publishes its Docker image; the Compose file in
-  `deploy/self-host/` runs it with Heimdall and PostgreSQL, with payments off.
+- **Self-hosting.** No image is published to a registry: as on the owner's servers, where yggdrasil builds each
+  deployed image from its repository, the Compose file in `deploy/self-host/` builds `mosaic-api` from the checked-out
+  release tag and Heimdall from its repository, and runs them with PostgreSQL, with payments off.
 - **Backups.** The hosted service's PostgreSQL database and storage volume are backed up daily, and the
   restore procedure is kept in `mosaic-api`'s operations documentation.
 - **Branches.** `develop` and `main` are protected in all three repositories; work arrives through pull
