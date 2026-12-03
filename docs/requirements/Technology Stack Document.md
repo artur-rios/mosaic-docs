@@ -58,10 +58,10 @@ toolchain. Each section says which one a technology belongs to.
 
 | Package | Version | Used by | Role |
 | --- | --- | --- | --- |
-| **react**, **react-dom** | latest stable at implementation time | UI | Component model; Excalidraw is a React component |
-| **@tauri-apps/api** and the official plugins `fs`, `sql`, `http`, `notification`, `dialog`, `deep-link` | `2.x`, latest stable at implementation time | Shell | Files, SQLite, HTTP, system notifications, folder pickers and the password-reset links on installed apps |
+| **react**, **react-dom** | `19.3.1` | UI | Component model; Excalidraw is a React component |
+| **@tauri-apps/api** and the official plugins `fs`, `sql`, `http`, `notification`, `dialog`, `deep-link` | `2.13.0`; the plugins `fs` `2.8.0`, `sql` `2.7.0`, `http` `2.10.0`, `notification` `2.8.1`, `dialog` `2.9.0`, `deep-link` `2.6.3` | Shell | Files, SQLite, HTTP, system notifications, folder pickers and the password-reset links on installed apps |
 | **keyring-core** (Rust) with its stores `windows-native-keyring-store`, `dbus-secret-service-keyring-store` and `android-native-keyring-store`, behind three Tauri commands of Mosaic's own | `1.1.0`; `1.1.0`, `1.1.0`, `2.0.0` | Vault | The OS keychain (Windows Credential Manager, Linux Secret Service, Android Keystore): keeps the unlocked vault key and the device session on the device. No community plugin covered all three well, so the commands are Mosaic's; on Linux without a Secret Service the app says so rather than storing the key in plain text |
-| **vite-plugin-pwa** | latest stable at implementation time | Web | Installable progressive web app with offline caching |
+| **vite-plugin-pwa** | `2.0.0`, with workbox-window `7.4.1` | Web | Installable progressive web app with offline caching |
 | **@codemirror/*** | `6.x`, latest stable at implementation time | Notes | The editor: live preview and edit mode |
 | **unified**, **remark-parse**, **remark-gfm**, **remark-rehype**, **rehype-react** | latest stable at implementation time | Notes | Read mode rendering, with plugins for wiki links, tags, embeds and diagrams |
 | **pele** | `1.13.0` | Diagrams | Renders Mermaid syntax to SVG, synchronously, isolated behind one rendering module |
@@ -69,10 +69,10 @@ toolchain. Each section says which one a technology belongs to.
 | **@fullcalendar/react** and its day grid, time grid, list and interaction plugins | latest stable at implementation time | Calendar | Month, week, day and agenda views, drag to reschedule |
 | **ical.js** | latest stable at implementation time | Calendar | Parses subscribed iCalendar feeds, repeating events included |
 | **@dnd-kit/core**, **@dnd-kit/sortable** | latest stable at implementation time | Boards | Accessible drag and drop for columns and cards |
-| **zustand** | latest stable at implementation time | State | One small store per feature |
-| **drizzle-orm**, **drizzle-kit** | latest stable at implementation time | Storage | Schema, queries and migrations for SQLite on every platform |
-| **@sqlite.org/sqlite-wasm** | latest stable at implementation time | Web storage | SQLite in WebAssembly over the Origin Private File System |
-| **@microsoft/signalr** | latest stable at implementation time | Sync | The live connection to `mosaic-api` |
+| **zustand** | `5.1.0` | State | One small store per feature |
+| **drizzle-orm**, **drizzle-kit** | `0.45.4`, `0.31.11` | Storage | Schema, queries and migrations for SQLite on every platform |
+| **@sqlite.org/sqlite-wasm** | `3.54.1-build1` | Web storage | SQLite in WebAssembly over the Origin Private File System |
+| **@microsoft/signalr** | `11.0.0` | Sync | The live connection to `mosaic-api` |
 | **libsodium-wrappers-sumo** (libsodium.js) | latest stable at implementation time | Core | Argon2id, XChaCha20-Poly1305, X25519 key pairs and sealed boxes to hand keys to devices, and Ed25519 signatures on every change |
 | **node-diff3** | latest stable at implementation time | Sync | The line-based three-way merge of notes, reporting conflicting lines |
 | **qrcode** | latest stable at implementation time | Devices | Shows the pairing QR code |
@@ -82,7 +82,7 @@ toolchain. Each section says which one a technology belongs to.
 | **commander** | `15.1.0` | CLI | Commands, options and help text |
 | **@napi-rs/keyring** | `2.1.2` | CLI | The OS keychain (Windows Credential Manager, Linux Secret Service): keeps the CLI's keys and device session; a key file readable only by its user when the user opts in. A native add-on, shipped beside the `mosaic` executable |
 | **node:sqlite**, built into Node.js, through Drizzle's `sqlite-proxy` driver | Node.js LTS | CLI | The CLI's records, index and sync state, with no native add-on for the single executable to carry |
-| **@tauri-apps/plugin-updater** | `2.x`, latest stable at implementation time | Shell | Checks the signed update manifest of each release and updates the Windows and Linux apps |
+| **@tauri-apps/plugin-updater** | `2.14.1` | Shell | Checks the signed update manifest of each release and updates the Windows and Linux apps |
 | **@tauri-apps/plugin-barcode-scanner** (Android) and **jsQR** (web) | `2.x` / latest stable at implementation time | Devices | Scans the pairing QR code with the camera |
 
 ### 3.2 Server (`mosaic-api`): first-party libraries (`ArturRios.*`)
@@ -186,9 +186,9 @@ list of the tools.
 | Server test data | **Bogus** | `35.6.5` | `Faker<T>` for entities, commands and payloads |
 | Server database in tests | **Testcontainers** (`Testcontainers.PostgreSql`) | `4.17.0`, with the `postgres:19-alpine` image | A throwaway PostgreSQL per functional test class |
 | Heimdall in tests | A local fake identity endpoint and locally signed tokens | — | Stands in for Heimdall in the server's functional tests and the app's end-to-end tests |
-| App unit tests | **Vitest** with `@vitest/coverage-v8` | latest stable at implementation time | Logic, stores and components; line coverage gated at 90% |
-| App component tests | **@testing-library/react** with **jsdom** | latest stable at implementation time | Components rendered without a browser |
-| App end-to-end tests | **Playwright** | latest stable at implementation time | The web build against a real `mosaic-api` and PostgreSQL in containers |
+| App unit tests | **Vitest** with `@vitest/coverage-v8` | `5.1.2` | Logic, stores and components; line coverage gated at 90% |
+| App component tests | **@testing-library/react** with **jsdom** | `16.3.3`, jsdom `31.0.1` | Components rendered without a browser |
+| App end-to-end tests | **Playwright** | `1.65.2`, with testcontainers `12.2.2` and the `postgres:19-alpine` image | The web build against a real `mosaic-api` and PostgreSQL in containers |
 | CLI end-to-end tests | **Vitest**, running the built `mosaic` executable | see above | The CLI's commands and JSON output against the containerized server and a folder remote |
 | Drives and Paddle in tests | Local fakes of the Dropbox, Microsoft Graph and Paddle HTTP APIs | — | Answer as the providers document, conflicts and signatures included; an optional `drives` check runs against real test accounts on release branches |
 
@@ -198,26 +198,26 @@ list of the tools.
 
 | Category | Package / Tool | Version |
 | --- | --- | --- |
-| Platform | Tauri | `2.x` |
+| Platform | Tauri | `2.13.0` |
 | Platform | .NET | `10` (`net10.0`): SDK `10.0.404`, runtime `10.0.15` |
-| Platform | Node.js | LTS |
-| Language | TypeScript | latest stable at implementation time |
+| Platform | Node.js | `26` LTS (`26.14.0` in CI's image) |
+| Language | TypeScript | `6.0.3` (typescript-eslint `8.74.0` supports TypeScript below 6.1) |
 | Language | C# | `14` (framework default) |
-| Language | Rust | stable, as Tauri 2 requires |
-| Language | Kotlin | as Tauri 2's Android template requires |
-| Build | Vite | latest stable at implementation time |
+| Language | Rust | `1.100.1` (`rust-toolchain.toml`) |
+| Language | Kotlin | `2.2.10`, as Tauri 2's Android template sets it |
+| Build | Vite | `8.4.1` |
 | Build | npm | bundled with Node.js LTS |
-| CLI | Node.js single executable applications | Node.js LTS |
+| CLI | Node.js single executable applications | Node.js `26` LTS |
 | CLI | commander | `15.1.0` |
 | CLI | @napi-rs/keyring | `2.1.2` |
-| CLI | node:sqlite | built into Node.js LTS |
+| CLI | node:sqlite | built into Node.js `26` LTS |
 | Drives | dropbox | latest stable at implementation time |
 | Drives | @azure/msal-browser, @azure/msal-node, @microsoft/microsoft-graph-client | latest stable at implementation time |
 | Payments | Paddle Billing API | Paddle's current API |
-| UI | react, react-dom | latest stable at implementation time |
-| Shell | @tauri-apps/api and official plugins, @tauri-apps/plugin-updater included | `2.x` |
+| UI | react, react-dom | `19.3.1` |
+| Shell | @tauri-apps/api and official plugins, @tauri-apps/plugin-updater included | `2.13.0`; plugins as in §3.1; updater `2.14.1` |
 | Shell | keyring-core and its Windows, Secret Service and Android stores | `1.1.0`, `1.1.0`, `1.1.0`, `2.0.0` |
-| Web | vite-plugin-pwa | latest stable at implementation time |
+| Web | vite-plugin-pwa | `2.0.0` |
 | Notes | @codemirror/* | `6.x` |
 | Notes | unified, remark and rehype packages | latest stable at implementation time |
 | Diagrams | pele | `1.13.0` |
@@ -225,10 +225,10 @@ list of the tools.
 | Calendar | @fullcalendar/react and plugins | latest stable at implementation time |
 | Calendar | ical.js | latest stable at implementation time |
 | Boards | @dnd-kit/core, @dnd-kit/sortable | latest stable at implementation time |
-| State | zustand | latest stable at implementation time |
-| App data | drizzle-orm, drizzle-kit | latest stable at implementation time |
-| App data | @sqlite.org/sqlite-wasm | latest stable at implementation time |
-| Sync | @microsoft/signalr | latest stable at implementation time |
+| State | zustand | `5.1.0` |
+| App data | drizzle-orm, drizzle-kit | `0.45.4`, `0.31.11` |
+| App data | @sqlite.org/sqlite-wasm | `3.54.1-build1` |
+| Sync | @microsoft/signalr | `11.0.0` |
 | Sync | node-diff3 | latest stable at implementation time |
 | Encryption | libsodium-wrappers-sumo | latest stable at implementation time |
 | Devices | qrcode, jsQR | latest stable at implementation time |
@@ -253,6 +253,6 @@ list of the tools.
 | Server tests | Moq | `4.21.0` |
 | Server tests | Bogus | `35.6.5` |
 | Server tests | Testcontainers.PostgreSql | `4.17.0` |
-| App tests | Vitest, @vitest/coverage-v8 | latest stable at implementation time |
-| App tests | @testing-library/react, jsdom | latest stable at implementation time |
-| App tests | Playwright | latest stable at implementation time |
+| App tests | Vitest, @vitest/coverage-v8 | `5.1.2` |
+| App tests | @testing-library/react, jsdom | `16.3.3`, `31.0.1` |
+| App tests | Playwright | `1.65.2` |
