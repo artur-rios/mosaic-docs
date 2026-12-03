@@ -107,8 +107,21 @@ to the **Inbox**, the default project: it always exists, cannot be deleted and
 has a list and a board like any other project. A new task lands in the Inbox
 unless a project is picked, and it can be moved to a project at any time.
 
-Board columns default to *To do*, *Doing* and *Done*, and each project can
-rename them or add its own.
+Every board starts with three columns, *To do*, *Doing* and *Done*. Each
+project can rename, reorder, add and remove columns, keeping **from 2 to 8
+columns**:
+
+- **At least 2**, because the first and last columns carry meaning: a new
+  task lands in the first column, and moving a task to the last column
+  completes it, as ticking it in the list moves it there. Two columns are the
+  least a board needs to show work going from open to done.
+- **At most 8**, because each column is a stage work passes through, and a
+  process with more than eight stages is better split into projects. Eight
+  columns still fit side by side on a wide screen; on a phone the board shows
+  one column at a time and is swiped across, which gets tiring past eight.
+
+Removing a column that still holds tasks asks which column to move them to,
+suggesting the one to its left, so no task is lost with it.
 
 A task has:
 
@@ -507,6 +520,9 @@ marked *revised* replace what the original post decided.
   line can be turned into one.
 - **Tasks are organized in projects**, each with its own list and board, and
   tasks with no project go to the Inbox, the default project.
+- **Boards have 2 to 8 columns**, starting with *To do*, *Doing* and *Done*.
+  Columns can be renamed, reordered, added and removed, and the last column
+  is the one that marks a task done.
 - **Today's tasks** are the ones due today or overdue, plus any task added to
   today by hand.
 - **Repeating tasks** repeat on a schedule or a number of days after
