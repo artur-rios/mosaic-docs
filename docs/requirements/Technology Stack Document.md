@@ -97,7 +97,7 @@ Pinned at their most recent stable versions, which Heimdall also tracks.
 | **ArturRios.Mediator** | `2.0.4` | Command, Query, WebApi | CQRS command and query dispatch |
 | **ArturRios.Data.Relational.Core** | `5.0.4` | Command, Query, Domain | Entities, repositories and the EF Core context base |
 | **ArturRios.Data.PostgreSql** | `4.0.3` | Data | PostgreSQL binding for the relational core |
-| **ArturRios.Util.Test** | `6.1.1` | all test projects | Test attributes, `WebApiTest<TEntryPoint>`, repository fakes, `CustomAssert` |
+| **ArturRios.Util.Test** | `6.1.2` | all test projects | Test attributes, `WebApiTest<TEntryPoint>`, repository fakes, `CustomAssert` |
 
 ### 3.3 Server (`mosaic-api`): third-party libraries
 
@@ -239,7 +239,7 @@ list of the tools.
 | First-party | ArturRios.Mediator | `2.0.4` |
 | First-party | ArturRios.Data.Relational.Core | `5.0.4` |
 | First-party | ArturRios.Data.PostgreSql | `4.0.3` |
-| First-party | ArturRios.Util.Test | `6.1.1` |
+| First-party | ArturRios.Util.Test | `6.1.2` |
 | Database | PostgreSQL | `19` |
 | Server data | Entity Framework Core, Microsoft.EntityFrameworkCore.Design | `10.0.15` |
 | Server data | Npgsql.EntityFrameworkCore.PostgreSQL | `10.0.4` |
