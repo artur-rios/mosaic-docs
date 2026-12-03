@@ -13,16 +13,18 @@ It complements the [Testing Specification Document](Testing%20Specification%20Do
 
 > **One use case = one issue = one branch per repository it touches = one pull request per branch.**
 
-Mosaic is two repositories on Forgejo, mirrored to GitHub:
+Mosaic is three repositories on Forgejo, mirrored to GitHub:
 
 | Repository | Holds |
 | --- | --- |
-| `artur-rios/mosaic` | The app, these specifications, and the backlog: one issue per use case and the milestones |
+| `artur-rios/mosaic-docs` | These specifications and the backlog: one issue per use case, the milestones, and the README that tracks them |
 | `artur-rios/mosaic-api` | The sync server |
+| `artur-rios/mosaic-ui` | The app for Android, Linux, Windows and the web |
 
-Every use case has exactly one issue, in `mosaic`. A use case touching both repositories has a branch with
-the same name in each, and a pull request in each, both referencing that issue (`artur-rios/mosaic#<n>`
-from `mosaic-api`).
+Every use case has exactly one issue, in `mosaic-docs`. A use case touching both code repositories has a
+branch with the same name in each, and a pull request in each, both referencing that issue
+(`artur-rios/mosaic-docs#<n>`). Every use case also has a branch of the same name in `mosaic-docs`, whose
+pull request marks it done in the README backlog.
 
 ## 2. Workflow at a glance
 
@@ -85,7 +87,7 @@ names them. One issue per use case and one pull request per branch hold in unatt
 
 Read from disk the target use case and its alternative flows, the traced requirements and data model, this
 document, the Testing Specification, the Technology Stack and the applicable parts of the Operations &
-Infrastructure Document. Locate the use case's issue in `mosaic` and confirm its scope and dependencies.
+Infrastructure Document. Locate the use case's issue in `mosaic-docs` and confirm its scope and dependencies.
 
 ### Step 2 — Refine the design and plan
 
@@ -112,9 +114,9 @@ feature/uc-##-use-case-name
 
 | Use case | Branch | Repositories |
 | --- | --- | --- |
-| UC-01: Register with an invitation | `feature/uc-01-register-with-an-invitation` | `mosaic-api`, `mosaic` |
-| UC-19: Write a note | `feature/uc-19-write-a-note` | `mosaic` |
-| UC-53: Purge expired Trash items | `feature/uc-53-purge-expired-trash-items` | `mosaic-api`, `mosaic` (README backlog) |
+| UC-01: Register with an invitation | `feature/uc-01-register-with-an-invitation` | `mosaic-api`, `mosaic-ui`, `mosaic-docs` |
+| UC-19: Write a note | `feature/uc-19-write-a-note` | `mosaic-ui`, `mosaic-docs` |
+| UC-53: Purge expired Trash items | `feature/uc-53-purge-expired-trash-items` | `mosaic-api`, `mosaic-ui`, `mosaic-docs` |
 
 A defect found after a use case is merged is fixed on `fix/<topic>` from `develop`, with its own issue.
 
@@ -141,13 +143,13 @@ Following the [Testing Specification Document](Testing%20Specification%20Documen
    dotnet test --filter "Category=Unit"
    dotnet test --filter "Category=Functional"
 
-   # mosaic
+   # mosaic-ui
    npm test
    npx playwright test
    ```
 
 3. **Fix** any failure, in the implementation or the tests.
-4. **Re-run** until every test passes and merged line coverage is at or above 90% in each repository.
+4. **Re-run** until every test passes and merged line coverage is at or above 90% in each code repository.
 
 A use case does not leave the Testing stage until the suites are green. Report the results at gate G3.
 
@@ -155,9 +157,9 @@ A use case does not leave the Testing stage until the suites are green. Report t
 
 Push the branches and open a pull request into `develop` in each repository, the server's first when the app
 depends on a new server contract. Each description says what changes and why, how it was tested and what the
-Owner must do after merging, references the issue, and ends with the generated-by line. The `mosaic` pull
-request also marks the use case done in the README backlog; a use case that touches only the server gets a
-small `mosaic` pull request for it. Jenkins runs every check of `yggdrasil.yml` and posts it as a commit
+Owner must do after merging, references the issue, and ends with the generated-by line. The `mosaic-docs`
+pull request marks the use case done in the README backlog and carries any correction to the
+specifications the work brought up. Jenkins runs every check of `yggdrasil.yml` and posts it as a commit
 status.
 
 ### Step 8 — Review and merge
@@ -191,7 +193,7 @@ A use case is done only when **all** of the following hold:
 - [ ] Implemented on `feature/uc-##-use-case-name` branches from `develop`, one per repository touched.
 - [ ] The main flow and every alternative flow from the specification are implemented.
 - [ ] Tests cover the use case at the right layers in each repository, per the Testing Specification.
-- [ ] The full suites pass and merged line coverage is at or above 90% in each repository.
+- [ ] The full suites pass and merged line coverage is at or above 90% in each code repository.
 - [ ] The end-to-end encryption and account ownership rules still hold.
 - [ ] Every pull request was reviewed by the Owner and merged, and its branch deleted.
 - [ ] The issue is in **Done** and closed, and the README backlog shows the use case done.

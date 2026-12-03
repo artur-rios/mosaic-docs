@@ -5,7 +5,7 @@
 This document defines **how a use case is tested once it has been implemented**. It is a standard for any
 human or agent that builds tests for Mosaic, so that every use case in the
 [Use Case Specification Document](Use%20Case%20Specification%20Document.md) receives the same shape of
-testing, with the same tools, naming and structure, in both repositories.
+testing, with the same tools, naming and structure, in both code repositories, `mosaic-api` and `mosaic-ui`.
 
 The rule is simple:
 
@@ -20,7 +20,7 @@ when the tests run in the delivery flow is defined in the
 
 1. **Behavior-driven.** Tests describe *behavior*, not implementation: what the user or the caller sees.
 2. **Test at the right layer.** In `mosaic-api`, handlers, validators and domain rules are unit-tested, and
-   every endpoint and hub message is tested end to end through HTTP against a real PostgreSQL. In `mosaic`,
+   every endpoint and hub message is tested end to end through HTTP against a real PostgreSQL. In `mosaic-ui`,
    merges, recurrence, encryption, sync, storage, stores and components are unit-tested, and the main
    journeys of the web build are tested end to end in a browser.
 3. **Isolation in unit tests.** Repositories are replaced by `ArturRios.Util.Test` fakes and other
@@ -44,12 +44,12 @@ when the tests run in the delivery flow is defined in the
 | Server endpoint | Functional | `mosaic-api/tests/ArturRios.Mosaic.WebApi.Tests` |
 | Server hub message | Functional | `mosaic-api/tests/ArturRios.Mosaic.WebApi.Tests` |
 | Server scheduled job | Unit and functional | Domain and WebApi test projects |
-| App domain logic (merge, recurrence, today rules, board rules, naming rules) | Unit | `mosaic/src/<feature>/*.test.ts` |
-| App encryption and key handling | Unit | `mosaic/src/vault/*.test.ts` |
-| App sync engine | Unit, against a fake server client | `mosaic/src/sync/*.test.ts` |
+| App domain logic (merge, recurrence, today rules, board rules, naming rules) | Unit | `mosaic-ui/src/<feature>/*.test.ts` |
+| App encryption and key handling | Unit | `mosaic-ui/src/vault/*.test.ts` |
+| App sync engine | Unit, against a fake server client | `mosaic-ui/src/sync/*.test.ts` |
 | App store (Zustand) | Unit | Beside the store |
 | App component or screen | Component | Beside the component, `*.test.tsx` |
-| App user journey | End to end | `mosaic/e2e/*.spec.ts` |
+| App user journey | End to end | `mosaic-ui/e2e/*.spec.ts` |
 
 Deliberately **not** tested: plain data types with no behavior, generated migrations, the Tauri and Kotlin
 glue that only forwards to a plugin (its behavior is covered through the interfaces' fakes and the platform
@@ -75,7 +75,7 @@ mosaic-api/
     ├── ArturRios.Mosaic.Infrastructure.Tests
     └── ArturRios.Mosaic.WebApi.Tests
 
-mosaic/
+mosaic-ui/
 ├── src/
 │   ├── tasks/
 │   │   ├── recurrence.ts
@@ -227,7 +227,7 @@ Apply this every time:
 dotnet test --filter "Category=Unit"
 dotnet test --filter "Category=Functional"
 
-# mosaic
+# mosaic-ui
 npm test
 npx playwright test
 ```

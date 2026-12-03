@@ -12,9 +12,9 @@ around them, on Android, Linux, Windows and the web, kept in step by an end-to-e
 
 ### 1.2 Scope
 
-Mosaic covers two repositories: `mosaic`, the app for every platform and the home of these
-specifications, and `mosaic-api`, the sync server, which relays identity to Heimdall. The first release
-covers the hosted service, free and invite-only, and the self-hosted server from the same image.
+Mosaic covers three repositories: `mosaic-ui`, the app for every platform; `mosaic-api`, the sync server,
+which relays identity to Heimdall; and `mosaic-docs`, the home of these specifications and the backlog. The
+first release covers the hosted service, free and invite-only, and the self-hosted server from the same image.
 
 Out of scope for the first release:
 

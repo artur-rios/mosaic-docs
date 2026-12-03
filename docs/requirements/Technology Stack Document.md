@@ -27,8 +27,9 @@ issue pins it to the exact version it installs, updates this document in the sam
 then on Renovate proposes upgrades. Where `mosaic-api` uses a technology Heimdall also uses, it starts from
 Heimdall's version.
 
-Mosaic is two repositories: **`mosaic`**, the app for Android, Linux, Windows and the web, and
-**`mosaic-api`**, the sync server. Each section says which one a technology belongs to.
+Mosaic's code is in two repositories: **`mosaic-ui`**, the app for Android, Linux, Windows and the web,
+and **`mosaic-api`**, the sync server. The specifications live in a third, `mosaic-docs`, which has no
+toolchain. Each section says which one a technology belongs to.
 
 ---
 
@@ -47,7 +48,7 @@ Mosaic is two repositories: **`mosaic`**, the app for Android, Linux, Windows an
 
 ## 3. Libraries
 
-### 3.1 App (`mosaic`)
+### 3.1 App (`mosaic-ui`)
 
 | Package | Version | Used by | Role |
 | --- | --- | --- | --- |

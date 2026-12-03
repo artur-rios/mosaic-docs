@@ -17,7 +17,8 @@ duplicated. Every `IR-xx` requirement below is part of the foundation issue's De
 
 ### 1.2 Scope
 
-- The technical foundation of both repositories: structure, layering and the interfaces the features build on.
+- The technical foundation of both code repositories: structure, layering and the interfaces the features
+  build on.
 - Configuration of the server and the app builds.
 - Logging and metrics.
 - Health endpoints.
@@ -33,7 +34,7 @@ duplicated. Every `IR-xx` requirement below is part of the foundation issue's De
 `mosaic-api` is an ASP.NET Core solution built like Heimdall: a layered DDD and CQRS structure in which
 controllers and the SignalR hub dispatch commands and queries through the mediator to handlers that return
 `DataOutput`, over EF Core and PostgreSQL, with a storage interface for encrypted contents and a typed
-client for Heimdall. `mosaic` is a Vite and React app wrapped by Tauri for Windows, Linux and Android and
+client for Heimdall. `mosaic-ui` is a Vite and React app wrapped by Tauri for Windows, Linux and Android and
 served as a progressive web app; its features reach storage, secure storage, notifications and the server
 only through interfaces, with one implementation per platform. The foundation establishes both skeletons,
 their test projects, their CI checks and their deployment, so each use case adds behavior without adding
@@ -114,8 +115,7 @@ mosaic-api/
 ├── LICENSE
 └── README.md
 
-mosaic/
-├── docs/                       (initial/ and requirements/)
+mosaic-ui/
 ├── src/
 │   ├── app/                    (shell, routing, theme)
 │   ├── today/
@@ -143,6 +143,12 @@ mosaic/
 ├── CONTRIBUTING.md
 ├── LICENSE
 └── README.md
+
+mosaic-docs/
+├── docs/
+│   ├── initial/                (brainstorm, overview, stack, workflow, business rules)
+│   └── requirements/           (the formal specifications)
+└── README.md                   (roadmap and backlog)
 ```
 
 ### 2.4 Platform Requirements
@@ -159,18 +165,18 @@ mosaic/
 | IR-08 | `mosaic-api` shall serve `/healthcheck`, `/api/about` and, on the private metrics port, `/metrics` and `/internal/health` (§5). |
 | IR-09 | `mosaic-api` shall build a Docker image from its Dockerfile, and ship a Docker Compose file that runs it next to Heimdall and PostgreSQL for self-hosting, with an example environment file. |
 | IR-10 | `mosaic-api` shall have the test projects of the Testing Specification, a coverage gate at 90% merged line coverage, and a `yggdrasil.yml` defining the checks `test` and `docker`. |
-| IR-11 | `mosaic` shall be a Vite, React and TypeScript app with a Tauri project building for Windows, Linux and Android, and a web build. |
-| IR-12 | `mosaic` shall reach SQLite, vault files, secure storage, notifications and the server only through interfaces, with implementations for Tauri desktop, Tauri Android (with the Kotlin Storage Access Framework plugin) and the web (OPFS and SQLite in WebAssembly). |
-| IR-13 | `mosaic` shall define its database with Drizzle and apply its migrations at start on every platform. |
-| IR-14 | `mosaic`'s web build shall be a progressive web app with a manifest and a service worker that caches the app for offline use, served by a small static server image answering `/healthz`. |
-| IR-15 | `mosaic` shall have Vitest with a coverage gate at 90% line coverage, Playwright with the containerized server of the Testing Specification, and lint and type checks. |
-| IR-16 | `mosaic` shall have a `yggdrasil.yml` defining the checks `lint-and-test`, `e2e`, `build-web`, `linux`, `windows` and `android`. |
-| IR-17 | `mosaic`'s release build shall attach an NSIS installer, an AppImage, a `.deb` and a signed APK to the Forgejo release, and publish a signed update manifest that the desktop apps check for updates. |
-| IR-18 | `mosaic` shall open Heimdall's password-reset and invitation links in the app on installed platforms (deep links) and on the web version's own pages. |
+| IR-11 | `mosaic-ui` shall be a Vite, React and TypeScript app with a Tauri project building for Windows, Linux and Android, and a web build. |
+| IR-12 | `mosaic-ui` shall reach SQLite, vault files, secure storage, notifications and the server only through interfaces, with implementations for Tauri desktop, Tauri Android (with the Kotlin Storage Access Framework plugin) and the web (OPFS and SQLite in WebAssembly). |
+| IR-13 | `mosaic-ui` shall define its database with Drizzle and apply its migrations at start on every platform. |
+| IR-14 | `mosaic-ui`'s web build shall be a progressive web app with a manifest and a service worker that caches the app for offline use, served by a small static server image answering `/healthz`. |
+| IR-15 | `mosaic-ui` shall have Vitest with a coverage gate at 90% line coverage, Playwright with the containerized server of the Testing Specification, and lint and type checks. |
+| IR-16 | `mosaic-ui` shall have a `yggdrasil.yml` defining the checks `lint-and-test`, `e2e`, `build-web`, `linux`, `windows` and `android`. |
+| IR-17 | `mosaic-ui`'s release build shall attach an NSIS installer, an AppImage, a `.deb` and a signed APK to the Forgejo release, and publish a signed update manifest that the desktop apps check for updates. |
+| IR-18 | `mosaic-ui` shall open Heimdall's password-reset and invitation links in the app on installed platforms (deep links) and on the web version's own pages. |
 | IR-19 | Heimdall shall have a Mosaic scope owned by the Owner, with registration mode `InviteOnly`, Google Sign-In enabled, and its password-reset and invitation link bases pointing to the web version's pages, documented in `mosaic-api`'s README. |
 | IR-20 | The hosted service shall back up PostgreSQL and the storage volume daily, with a written restore procedure tested once before the first release. |
-| IR-21 | Both repositories shall have Renovate, a CHANGELOG with an `[Unreleased]` section, a CONTRIBUTING.md with the branch, pull request and release flow, a LICENSE and a README. |
-| IR-22 | yggdrasil's catalog shall define a `mosaic` system with the applications `mosaic-api` (host `mosaic-api`) and `mosaic` (host `mosaic`), in the development, homologation and production environments, production behind an approval; the catalog change is the Owner's to merge. |
+| IR-21 | Both code repositories shall have Renovate, a CHANGELOG with an `[Unreleased]` section, a CONTRIBUTING.md with the branch, pull request and release flow, a LICENSE and a README. |
+| IR-22 | yggdrasil's catalog shall define a `mosaic` system with the applications `mosaic-api` (host `mosaic-api`) and `mosaic-ui` (host `mosaic`), in the development, homologation and production environments, production behind an approval; the catalog change is the Owner's to merge. |
 
 ---
 
@@ -227,7 +233,7 @@ content.
 | `GET /api/about` (`mosaic-api`) | The running version | Public |
 | `GET /internal/health` (`mosaic-api`, metrics port) | Detailed health, Heimdall's reachability included | Private port only |
 | `GET /metrics` (`mosaic-api`, metrics port) | Prometheus metrics | Private port only |
-| `GET /healthz` (`mosaic` web image) | The static server is up | Public |
+| `GET /healthz` (`mosaic-ui` web image) | The static server is up | Public |
 
 ### 5.2 Response Contract
 
@@ -263,13 +269,13 @@ All hosted environments run on the owner's Application Server through yggdrasil,
 
 - **Checks.** Jenkins runs every check of each repository's `yggdrasil.yml` on every pull request and push,
   in the check's container image, and posts each as a commit status on Forgejo. `mosaic-api`: `test` (unit
-  and functional suites and the coverage gate) and `docker` (the image builds). `mosaic`: `lint-and-test`
+  and functional suites and the coverage gate) and `docker` (the image builds). `mosaic-ui`: `lint-and-test`
   (lint, types, Vitest and its coverage gate), `e2e` (Playwright against the containerized server),
   `build-web`, and the `linux`, `windows` and `android` builds.
-- **Deployment.** yggdrasil deploys `mosaic-api` and the `mosaic` web image as containers on the
+- **Deployment.** yggdrasil deploys `mosaic-api` and the `mosaic-ui` web image as containers on the
   Application Server: development from `develop`, homologation from `release/*`, production from the
   release after the Owner's approval. Jenkins then merges the release into `main` and tags it.
-- **Releases of the installed apps.** The tag build of `mosaic` signs the Android package and the update
+- **Releases of the installed apps.** The tag build of `mosaic-ui` signs the Android package and the update
   manifest on the release agent, and attaches the NSIS installer, the AppImage, the `.deb`, the APK and the
   manifest to the Forgejo release, which the mirror copies to GitHub. Google Play comes after the first
   release.
@@ -277,8 +283,8 @@ All hosted environments run on the owner's Application Server through yggdrasil,
   `deploy/self-host/` runs it with Heimdall and PostgreSQL.
 - **Backups.** The hosted service's PostgreSQL database and storage volume are backed up daily, and the
   restore procedure is kept in `mosaic-api`'s operations documentation.
-- **Branches.** `develop` and `main` are protected in both repositories; work arrives through pull requests
-  from `feature/*` and `fix/*`, as the
+- **Branches.** `develop` and `main` are protected in all three repositories; work arrives through pull
+  requests from `feature/*` and `fix/*`, as the
   [Development Workflow Document](Development%20Workflow%20Document.md) defines.
 
 ---

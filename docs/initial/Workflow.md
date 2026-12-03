@@ -11,13 +11,15 @@ operational form an implementer follows step by step.
 
 | Repository | Holds |
 | --- | --- |
-| [artur-rios/mosaic](https://git.techcraftsmen.net/artur-rios/mosaic) | The app, the specifications in `docs/`, and the backlog: every use case's issue and the milestones |
+| [artur-rios/mosaic-docs](https://git.techcraftsmen.net/artur-rios/mosaic-docs) | The specifications in `docs/` and the backlog: every use case's issue, the milestones and the README that tracks them |
 | [artur-rios/mosaic-api](https://git.techcraftsmen.net/artur-rios/mosaic-api) | The sync server |
+| [artur-rios/mosaic-ui](https://git.techcraftsmen.net/artur-rios/mosaic-ui) | The app for Android, Linux, Windows and the web |
 
-Both live on Forgejo; GitHub only holds mirrors. Each use case has exactly one issue, in `mosaic`, even
-when its work is all on the server. Most use cases touch both repositories: the server side and the app
-side are then two branches with the same name and two pull requests, both referencing the one issue
-(`artur-rios/mosaic#<n>` from `mosaic-api`).
+All three live on Forgejo; GitHub only holds mirrors. Each use case has exactly one issue, in
+`mosaic-docs`, whichever code repository its work is in. Many use cases touch both code repositories: the
+server side and the app side are then two branches with the same name and two pull requests, both
+referencing the one issue (`artur-rios/mosaic-docs#<n>`). Every use case also has a branch of the same
+name in `mosaic-docs`, whose pull request marks it done in the README backlog.
 
 ## Invocation
 
@@ -57,7 +59,7 @@ Load specs → Refine (design → plan) → [approval] → Branches + issue In P
 
 Read the documents from disk, not from memory:
 
-| File under `mosaic/docs/requirements/` | What to load |
+| File under `mosaic-docs/docs/requirements/` | What to load |
 | --- | --- |
 | `Use Case Specification Document.md` | The target `UC-xx`: actors, preconditions, postconditions, main flow and every `AF-xx` alternative flow |
 | `System Requirements Document.md` | The traced `FR-xx` requirements, the data model, the interfaces and the authorization matrix |
@@ -66,7 +68,7 @@ Read the documents from disk, not from memory:
 | `Technology Stack Document.md` | The libraries, versions and patterns to build with |
 | `Operations & Infrastructure Document.md` | Configuration, CI and deployment requirements that apply |
 
-Then locate the use case's issue in `mosaic` and confirm its scope and dependencies.
+Then locate the use case's issue in `mosaic-docs` and confirm its scope and dependencies.
 
 ## Step 2 — Refine the design and plan
 
@@ -131,11 +133,12 @@ Report the passing results and the coverage. **Do not open the pull requests yet
 
 ## Step 7 — Open the pull requests (after approval)
 
-Push the branches and open a pull request into `develop` in each repository, the server's first when the
-app depends on a new server contract. Each pull request references the issue, explains the behavior,
-the design choices and how it was tested, and waits for Jenkins' checks to pass. The `mosaic` pull request
-also marks the use case done in the README backlog; a use case that touches only the server gets a small
-`mosaic` pull request for that. Then hand off to the owner for review and merge. Address review changes on the same branches and rerun the checks.
+Push the branches and open a pull request into `develop` in each code repository, the server's first when the
+app depends on a new server contract. Each pull request references the issue, explains the behavior, the
+design choices and how it was tested, and waits for Jenkins' checks to pass. The `mosaic-docs` pull request
+marks the use case done in the README backlog, and carries any correction to the specifications the work
+brought up. Then hand off to the owner for review and merge. Address review changes on the same branches and
+rerun the checks.
 
 ## Step 8 — Close out (after the owner merges)
 
@@ -147,7 +150,7 @@ move the issue to `Done` and confirm it is closed.
 ## Branches and releases
 
 Feature and fix branches start from `develop` and target `develop`; `develop` and `main` are protected in
-both repositories. Releases follow each repository's CONTRIBUTING.md: a CHANGELOG pull request into
+all three repositories. Releases follow each repository's CONTRIBUTING.md: a CHANGELOG pull request into
 `develop`, then a `release/x.y.z` branch and its pull request into `main`. Jenkins deploys a release and
 waits for the owner's approval before production, then merges and tags it.
 

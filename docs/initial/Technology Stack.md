@@ -6,18 +6,19 @@ latest stable version at implementation time.
 
 ## Platform & Language
 
-Mosaic is two repositories with two toolchains:
+Mosaic's code is in two repositories with two toolchains; the specifications and the backlog are in a
+third, `mosaic-docs`:
 
 | Repository | What it is | Language and runtime |
 | --- | --- | --- |
-| `mosaic` | The app for Android, Linux, Windows and the web, and the specifications | TypeScript, built with Vite and run in Tauri 2 on Android, Linux and Windows; the same build is the web version. Rust only for custom Tauri commands, Kotlin only for the Android storage plugin |
+| `mosaic-ui` | The app for Android, Linux, Windows and the web | TypeScript, built with Vite and run in Tauri 2 on Android, Linux and Windows; the same build is the web version. Rust only for custom Tauri commands, Kotlin only for the Android storage plugin |
 | `mosaic-api` | The sync server | C# on .NET 10, ASP.NET Core |
 
 Package management for the app uses npm, as the owner's other Node repositories do.
 
 ## Application Type
 
-- **`mosaic`**: a cross-platform app. Tauri 2 wraps the React front end for Windows (WebView2), Linux
+- **`mosaic-ui`**: a cross-platform app. Tauri 2 wraps the React front end for Windows (WebView2), Linux
   (WebKitGTK) and Android (system WebView); the web version is the same build served as static files and
   installable as a progressive web app.
 - **`mosaic-api`**: an HTTP API with a SignalR hub for live updates, built like Heimdall: a layered DDD and
@@ -77,7 +78,7 @@ App libraries:
 
 | Repository | Kinds of tests | Tools |
 | --- | --- | --- |
-| `mosaic` | Unit tests for the logic (sync merges, recurrence, encryption, storage); end-to-end tests against the web build | Vitest; Playwright |
+| `mosaic-ui` | Unit tests for the logic (sync merges, recurrence, encryption, storage); end-to-end tests against the web build | Vitest; Playwright |
 | `mosaic-api` | Unit tests per handler and domain behavior; functional tests per endpoint against a real PostgreSQL | xUnit, as in Heimdall, with Testcontainers, the owner's test helpers, Moq and Bogus |
 
 Tests are named Given-When-Then. Both repositories keep Heimdall's coverage floor: merged line coverage at
@@ -93,9 +94,9 @@ or above 90%.
 ## Deployment
 
 - **Hosted service**: the owner's infrastructure, run by yggdrasil. Mosaic is a `mosaic` system in its
-  catalog with two applications, `mosaic-api` (host `mosaic-api`) and the web version (host `mosaic`), on
-  the Application Server's development, homologation and production environments, production behind an
-  approval. Jenkins runs every check and deploys.
+  catalog with two applications, `mosaic-api` (host `mosaic-api`) and `mosaic-ui`, the web version (host
+  `mosaic`), on the Application Server's development, homologation and production environments,
+  production behind an approval. Jenkins runs every check and deploys.
 - **Self-hosting**: the server is published as one Docker image, with a Docker Compose file that runs it
   next to Heimdall and PostgreSQL.
 - **Installed apps**: each release attaches the installers to its Forgejo release, mirrored to GitHub: an

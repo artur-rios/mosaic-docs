@@ -5,7 +5,7 @@
 ### 1.1 Purpose
 
 This document specifies the functional and non-functional requirements for **Mosaic**: the app for
-Android, Linux, Windows and the web (`mosaic`) and the sync server (`mosaic-api`).
+Android, Linux, Windows and the web (`mosaic-ui`) and the sync server (`mosaic-api`).
 
 The concrete technology stack (platform and language versions, libraries, database and tooling) is defined
 in the [Technology Stack Document](Technology%20Stack%20Document.md). This document states requirements

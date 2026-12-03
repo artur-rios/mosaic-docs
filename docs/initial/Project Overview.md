@@ -8,10 +8,10 @@ views, a calendar, Pomodoro sessions, Mermaid diagrams and Excalidraw drawings a
 Android, Linux, Windows and the web, and an end-to-end encrypted sync server keeps every device of an
 account up to date within seconds, without being able to read anything it stores.
 
-The product is two repositories: `mosaic`, the app for every platform (TypeScript, React and Tauri 2) and
-the home of these specifications, and `mosaic-api`, the sync server (ASP.NET Core and PostgreSQL), which
-relies on Heimdall for identity. The original idea and every decision taken while refining it are in the
-[Brainstorm](Brainstorm.md).
+The product is three repositories: `mosaic-ui`, the app for every platform (TypeScript, React and Tauri 2);
+`mosaic-api`, the sync server (ASP.NET Core and PostgreSQL), which relies on Heimdall for identity; and
+`mosaic-docs`, the home of these specifications and of the backlog. The original idea and every decision taken
+while refining it are in the [Brainstorm](Brainstorm.md).
 
 ## The Problem
 
