@@ -93,7 +93,7 @@ Pinned at their most recent stable versions, which Heimdall also tracks.
 | --- | --- | --- | --- |
 | **ArturRios.Util** | `2.3.1` | Command, Domain, Shared, Data | `DataOutput<T>`, HTTP helpers, cryptographically strong random text |
 | **ArturRios.Util.WebApi** | `6.0.2` | WebApi | `WebApiStartup`, environment configuration, the security stack, Swagger and `ToActionResult` |
-| **ArturRios.Jwt** | `1.5.0` | WebApi | Signs Mosaic's device session tokens and validates Heimdall's tokens |
+| **ArturRios.Jwt** | `1.5.0` | WebApi | Signs Mosaic's device session tokens and validates Heimdall's ES256 tokens against the keys Heimdall publishes |
 | **ArturRios.Mediator** | `2.0.4` | Command, Query, WebApi | CQRS command and query dispatch |
 | **ArturRios.Data.Relational.Core** | `5.0.4` | Command, Query, Domain | Entities, repositories and the EF Core context base |
 | **ArturRios.Data.PostgreSql** | `4.0.3` | Data | PostgreSQL binding for the relational core |

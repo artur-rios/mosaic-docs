@@ -232,7 +232,7 @@ environment, never from a committed file.
 | --- | --- | --- |
 | Database | `MOSAIC_DATA_CONNECTIONSTRING` (secret), `MOSAIC_DATA_DATABASETYPE` | `PostgreSql` |
 | Storage | `MOSAIC_STORAGE_PATH` | The volume holding encrypted contents |
-| Heimdall | `MOSAIC_HEIMDALL_BASE_URL`, `MOSAIC_HEIMDALL_SCOPE_ID`, `MOSAIC_HEIMDALL_TOKEN_ISSUER`, `MOSAIC_HEIMDALL_TOKEN_AUDIENCE`, `MOSAIC_HEIMDALL_TOKEN_KEY` (secret) | How the server reaches Heimdall and validates the tokens it relays |
+| Heimdall | `MOSAIC_HEIMDALL_BASE_URL`, `MOSAIC_HEIMDALL_SCOPE_ID`, `MOSAIC_HEIMDALL_JWKS_URL`, `MOSAIC_HEIMDALL_TOKEN_ISSUER`, `MOSAIC_HEIMDALL_TOKEN_AUDIENCE`, `MOSAIC_HEIMDALL_CALLER_KEY` (secret, optional) | How the server reaches Heimdall and validates the tokens it relays: Heimdall signs them with ES256, so only the public keys it publishes at `/.well-known/jwks.json` verify them, and no secret is shared with it. The caller key is one of Heimdall's `HEIMDALL_TRUSTED_CALLER_KEYS`; with it, each relayed request names the end user's address, so Heimdall limits attempts per user rather than per server |
 | Device sessions | `MOSAIC_AUTH_SIGNING_KEY` (secret), `MOSAIC_AUTH_SIGNING_KEY_PREVIOUS` (secret, optional), `MOSAIC_AUTH_ISSUER`, `MOSAIC_AUTH_AUDIENCE`, `MOSAIC_AUTH_ACCESS_TOKEN_SECONDS`, `MOSAIC_AUTH_RENEWAL_TOKEN_DAYS` | The previous key lets a rotation keep sessions alive |
 | Limits | `MOSAIC_QUOTA_ACCOUNT_BYTES`, `MOSAIC_QUOTA_ITEM_BYTES` | Used only when payments are disabled; unset means no limit, for self-hosters. With payments, the plan's limits apply |
 | Payments | `MOSAIC_PAYMENTS_ENABLED` | `false` by default; `true` only on the hosted service |
