@@ -42,7 +42,7 @@ toolchain. Each section says which one a technology belongs to.
 | --- | --- | --- |
 | App runtime | **Tauri 2** around the system web view | WebView2 on Windows, the system WebView on Android, WebKitGTK on Linux; the web version is the same build without the shell |
 | App language | **TypeScript** | Strict mode across the app; the only language of the app's own logic |
-| App native code | **Rust** (Tauri commands) and **Kotlin** (Android storage plugin) | Only where an official Tauri plugin does not cover a need: the Android Storage Access Framework plugin is the one planned |
+| App native code | **Rust** (Tauri commands) and **Kotlin** (Android storage plugin) | Only where an official Tauri plugin does not cover a need: the OS keychain commands and the Android Storage Access Framework plugin |
 | App build | **Vite** with **Node.js LTS** and **npm** workspaces | Node.js LTS is the toolchain the owner's machines install; npm, as in the owner's other Node repositories; one workspace for the core, the app and the CLI |
 | CLI runtime | **Node.js LTS**, packaged as a **single executable application** | Built into Node.js; the `mosaic` executable for Linux and Windows needs no Node.js installed |
 | Server runtime | **.NET 10** (`net10.0`) | ASP.NET Core; the Web API uses `Microsoft.NET.Sdk.Web`, libraries `Microsoft.NET.Sdk` |
@@ -58,7 +58,7 @@ toolchain. Each section says which one a technology belongs to.
 | --- | --- | --- | --- |
 | **react**, **react-dom** | latest stable at implementation time | UI | Component model; Excalidraw is a React component |
 | **@tauri-apps/api** and the official plugins `fs`, `sql`, `http`, `notification`, `dialog`, `deep-link` | `2.x`, latest stable at implementation time | Shell | Files, SQLite, HTTP, system notifications, folder pickers and the password-reset links on installed apps |
-| **A Tauri plugin over the OS keychain** (Android Keystore, Windows Credential Manager, Linux Secret Service), chosen and pinned by the foundation issue | latest stable at implementation time | Vault | Keeps the unlocked vault key and the device session on the device |
+| **keyring-core** (Rust) with its stores `windows-native-keyring-store`, `dbus-secret-service-keyring-store` and `android-native-keyring-store`, behind three Tauri commands of Mosaic's own | `1.1.0`; `1.1.0`, `1.1.0`, `2.0.0` | Vault | The OS keychain (Windows Credential Manager, Linux Secret Service, Android Keystore): keeps the unlocked vault key and the device session on the device. No community plugin covered all three well, so the commands are Mosaic's; on Linux without a Secret Service the app says so rather than storing the key in plain text |
 | **vite-plugin-pwa** | latest stable at implementation time | Web | Installable progressive web app with offline caching |
 | **@codemirror/*** | `6.x`, latest stable at implementation time | Notes | The editor: live preview and edit mode |
 | **unified**, **remark-parse**, **remark-gfm**, **remark-rehype**, **rehype-react** | latest stable at implementation time | Notes | Read mode rendering, with plugins for wiki links, tags, embeds and diagrams |
@@ -214,7 +214,7 @@ list of the tools.
 | Payments | Paddle Billing API | Paddle's current API |
 | UI | react, react-dom | latest stable at implementation time |
 | Shell | @tauri-apps/api and official plugins, @tauri-apps/plugin-updater included | `2.x` |
-| Shell | Tauri OS keychain plugin | latest stable at implementation time |
+| Shell | keyring-core and its Windows, Secret Service and Android stores | `1.1.0`, `1.1.0`, `1.1.0`, `2.0.0` |
 | Web | vite-plugin-pwa | latest stable at implementation time |
 | Notes | @codemirror/* | `6.x` |
 | Notes | unified, remark and rehype packages | latest stable at implementation time |
