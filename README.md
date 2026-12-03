@@ -95,17 +95,18 @@ ships with its tests before its pull requests are opened.
 
 Each use case has one issue, in this repository, whichever code repository its work is in; the
 foundation issue comes first. The Repositories column names the code repositories each one touches; every
-use case also has a pull request here that marks it done. Every milestone depends
-on Foundation and only on earlier milestones. No due dates or labels are assigned.
+use case also has a pull request here that marks it done. Every milestone depends on Foundation and only
+on earlier milestones. No due dates or labels are assigned. The closed counts are as of creation; the
+[milestones page](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestones) is the live view.
 
 | Milestone | Delivers | Depends on | Issues | Status |
 | --- | --- | --- | --- | --- |
-| M-01 — Foundation | Both code repositories scaffolded, tested, checked by Jenkins and deployable, with Heimdall's scope configured. Covers IR-01 through IR-22. | — | 1 | planned |
-| M-02 — Accounts, vault and sync | Invite-only registration and sign-in through Heimdall, the encrypted vault, devices and pairing, and live sync with merges and conflict copies. Covers UC-01 through UC-17. | M-01 | 17 | planned |
-| M-03 — Notes, diagrams and the Trash | Notes, links, search, attachments, templates, Mermaid diagrams, drawings, and the Trash with its 30-day purge. Covers UC-18 through UC-27 and UC-50 through UC-53. | M-01, M-02 | 14 | planned |
-| M-04 — Projects and tasks | Projects with the Inbox, boards of 2 to 8 columns, tasks with details, repeats, and checklist lines turned into tasks. Covers UC-28 through UC-37. | M-01, M-02, M-03 | 10 | planned |
-| M-05 — Today and calendar | The Today dashboard, planning tasks for today, the calendar, events and read-only subscriptions. Covers UC-38 through UC-44. | M-01, M-02, M-03, M-04 | 7 | planned |
-| M-06 — Pomodoro | Sessions alone or for a task, synced across devices, breaks, history and settings. Covers UC-45 through UC-49. | M-01, M-02, M-04, M-05 | 5 | planned |
+| [M-01 — Foundation](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/92) | Both code repositories scaffolded, tested, checked by Jenkins and deployable, with Heimdall's scope configured. Covers IR-01 through IR-22. | — | 1 | 0 / 1 closed |
+| [M-02 — Accounts, vault and sync](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/93) | Invite-only registration and sign-in through Heimdall, the encrypted vault, devices and pairing, and live sync with merges and conflict copies. Covers UC-01 through UC-17. | M-01 | 17 | 0 / 17 closed |
+| [M-03 — Notes, diagrams and the Trash](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/94) | Notes, links, search, attachments, templates, Mermaid diagrams, drawings, and the Trash with its 30-day purge. Covers UC-18 through UC-27 and UC-50 through UC-53. | M-01, M-02 | 14 | 0 / 14 closed |
+| [M-04 — Projects and tasks](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/95) | Projects with the Inbox, boards of 2 to 8 columns, tasks with details, repeats, and checklist lines turned into tasks. Covers UC-28 through UC-37. | M-01, M-02, M-03 | 10 | 0 / 10 closed |
+| [M-05 — Today and calendar](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/96) | The Today dashboard, planning tasks for today, the calendar, events and read-only subscriptions. Covers UC-38 through UC-44. | M-01, M-02, M-03, M-04 | 7 | 0 / 7 closed |
+| [M-06 — Pomodoro](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/97) | Sessions alone or for a task, synced across devices, breaks, history and settings. Covers UC-45 through UC-49. | M-01, M-02, M-04, M-05 | 5 | 0 / 5 closed |
 
 ## Backlog
 
@@ -113,85 +114,85 @@ on Foundation and only on earlier milestones. No due dates or labels are assigne
 
 | Issue | Work | Repositories | Spec |
 | --- | --- | --- | --- |
-| — | Project scaffold and initial infrastructure | `mosaic-api`, `mosaic-ui` | [Operations & Infrastructure](docs/requirements/Operations%20%26%20Infrastructure%20Document.md) |
+| [#1](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/1) | Project scaffold and initial infrastructure | `mosaic-api`, `mosaic-ui` | [Operations & Infrastructure](docs/requirements/Operations%20%26%20Infrastructure%20Document.md) |
 
 ### M-02 — Accounts, vault and sync
 
 | Issue | Work | Repositories | Spec |
 | --- | --- | --- | --- |
-| — | UC-01 — Register with an invitation | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-02 — Sign in with a password | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-03 — Sign in with Google | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-04 — Reset a forgotten password | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-05 — Renew a device session | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-06 — Sign out | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-07 — View the account | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-08 — Close the account | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-09 — Create the vault | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-10 — Unlock the vault on a device | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-11 — Pair a device with a QR code | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-12 — Change the vault passphrase | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-13 — Recover the vault | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-14 — Manage devices | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-15 — Sync changes | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-16 — Resolve a conflict copy | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-17 — Pick up outside changes | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#2](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/2) | UC-01 — Register with an invitation | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#3](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/3) | UC-02 — Sign in with a password | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#4](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/4) | UC-03 — Sign in with Google | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#5](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/5) | UC-04 — Reset a forgotten password | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#6](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/6) | UC-05 — Renew a device session | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#7](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/7) | UC-06 — Sign out | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#8](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/8) | UC-07 — View the account | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#9](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/9) | UC-08 — Close the account | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#10](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/10) | UC-09 — Create the vault | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#11](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/11) | UC-10 — Unlock the vault on a device | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#12](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/12) | UC-11 — Pair a device with a QR code | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#13](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/13) | UC-12 — Change the vault passphrase | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#14](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/14) | UC-13 — Recover the vault | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#15](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/15) | UC-14 — Manage devices | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#16](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/16) | UC-15 — Sync changes | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#17](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/17) | UC-16 — Resolve a conflict copy | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#18](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/18) | UC-17 — Pick up outside changes | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 
 ### M-03 — Notes, diagrams and the Trash
 
 | Issue | Work | Repositories | Spec |
 | --- | --- | --- | --- |
-| — | UC-18 — Create a note | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-19 — Write a note | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-20 — Organize the vault | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-21 — Link notes | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-22 — Search the vault | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-23 — Add an attachment | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-24 — Pin a note | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-25 — Write a Mermaid diagram | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-26 — Make a drawing | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-27 — Export a diagram or drawing | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-50 — Delete to the Trash | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-51 — Restore from the Trash | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-52 — Delete permanently | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-53 — Purge expired Trash items | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#19](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/19) | UC-18 — Create a note | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#20](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/20) | UC-19 — Write a note | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#21](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/21) | UC-20 — Organize the vault | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#22](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/22) | UC-21 — Link notes | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#23](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/23) | UC-22 — Search the vault | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#24](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/24) | UC-23 — Add an attachment | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#25](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/25) | UC-24 — Pin a note | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#26](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/26) | UC-25 — Write a Mermaid diagram | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#27](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/27) | UC-26 — Make a drawing | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#28](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/28) | UC-27 — Export a diagram or drawing | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#51](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/51) | UC-50 — Delete to the Trash | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#52](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/52) | UC-51 — Restore from the Trash | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#53](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/53) | UC-52 — Delete permanently | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#54](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/54) | UC-53 — Purge expired Trash items | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 
 ### M-04 — Projects and tasks
 
 | Issue | Work | Repositories | Spec |
 | --- | --- | --- | --- |
-| — | UC-28 — Create a project | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-29 — Rename a project | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-30 — Manage board columns | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-31 — Delete a project | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-32 — Create a task | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-33 — Edit a task | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-34 — Move a task on its board or list | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-35 — Make a task repeat | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-36 — Complete a task | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-37 — Turn a checklist line into a task | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#29](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/29) | UC-28 — Create a project | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#30](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/30) | UC-29 — Rename a project | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#31](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/31) | UC-30 — Manage board columns | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#32](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/32) | UC-31 — Delete a project | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#33](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/33) | UC-32 — Create a task | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#34](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/34) | UC-33 — Edit a task | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#35](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/35) | UC-34 — Move a task on its board or list | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#36](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/36) | UC-35 — Make a task repeat | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#37](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/37) | UC-36 — Complete a task | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#38](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/38) | UC-37 — Turn a checklist line into a task | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 
 ### M-05 — Today and calendar
 
 | Issue | Work | Repositories | Spec |
 | --- | --- | --- | --- |
-| — | UC-38 — View the Today dashboard | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-39 — Plan a task for today | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-40 — Browse the calendar | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-41 — Manage an event | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-42 — Reschedule a task on the calendar | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-43 — Subscribe to a calendar | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-44 — Remove a subscription | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#39](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/39) | UC-38 — View the Today dashboard | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#40](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/40) | UC-39 — Plan a task for today | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#41](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/41) | UC-40 — Browse the calendar | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#42](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/42) | UC-41 — Manage an event | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#43](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/43) | UC-42 — Reschedule a task on the calendar | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#44](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/44) | UC-43 — Subscribe to a calendar | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#45](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/45) | UC-44 — Remove a subscription | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 
 ### M-06 — Pomodoro
 
 | Issue | Work | Repositories | Spec |
 | --- | --- | --- | --- |
-| — | UC-45 — Start a session | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-46 — Pause, resume or stop a session | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-47 — Finish a session | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-48 — Review focus history | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| — | UC-49 — Adjust Pomodoro settings | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#46](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/46) | UC-45 — Start a session | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#47](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/47) | UC-46 — Pause, resume or stop a session | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#48](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/48) | UC-47 — Finish a session | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#49](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/49) | UC-48 — Review focus history | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#50](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/50) | UC-49 — Adjust Pomodoro settings | `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 
 ## Contributing
 
