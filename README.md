@@ -16,8 +16,8 @@ and the roadmap below. The code is in
 
 ## What it does
 
-- **Today dashboard** as the home screen: today's tasks, issues and events, recent and pinned notes, links to every
-  tool and a one-click Pomodoro.
+- **Today dashboard** as the home screen: today's tasks, issues and events, recent and pinned notes, links
+  to every tool and a one-click Pomodoro.
 - **Notes** as plain Markdown files: folders, `[[links]]` with backlinks, tags, full-text search,
   attachments, templates, live preview or edit and read modes, and a toolbar that can be turned off.
   Obsidian vaults open as they are.
