@@ -12,7 +12,7 @@ and the roadmap below. The code is in
 [mosaic-ui](https://git.techcraftsmen.net/artur-rios/mosaic-ui), the app and the CLI, and
 [mosaic-api](https://git.techcraftsmen.net/artur-rios/mosaic-api), the sync server.
 
-> **Status:** specification complete, implementation not started.
+> **Status:** specification complete; the foundation (#1) is done, the use cases are not started.
 
 ## What it does
 
@@ -79,8 +79,8 @@ Mosaic is specified before it is built. Start with the `initial/` documents for 
 | [mosaic-ui](https://git.techcraftsmen.net/artur-rios/mosaic-ui) | An npm workspace: the shared core, the app for Android, Linux, Windows and the web (TypeScript, React, Vite and Tauri), and the `mosaic` CLI |
 | [mosaic-api](https://git.techcraftsmen.net/artur-rios/mosaic-api) | The sync server: ASP.NET Core and PostgreSQL, with Heimdall for identity and Paddle for payments |
 
-Both code repositories are empty until the foundation issue scaffolds them. These are the commands the
-specifications set for them; each repository's own README will be the reference once it exists.
+The foundation issue scaffolded both code repositories. These are the commands the specifications set for
+them; each repository's own README is the reference.
 
 ```bash
 # mosaic-api, from the solution directory in src/
@@ -113,7 +113,7 @@ on earlier milestones. No due dates or labels are assigned. The closed counts ar
 
 | Milestone | Delivers | Depends on | Issues | Status |
 | --- | --- | --- | --- | --- |
-| [M-01 — Foundation](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/92) | Both code repositories scaffolded, tested, checked by Jenkins and deployable, with Heimdall's scope configured and the payments foundation in place. Covers IR-01 through IR-25. | — | 1 | 0 / 1 closed |
+| [M-01 — Foundation](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/92) | Both code repositories scaffolded, tested, checked by Jenkins and deployable, with Heimdall's scope configured and the payments foundation in place. Covers IR-01 through IR-25. | — | 1 | 1 / 1 closed |
 | [M-02 — Accounts, vault and sync](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/93) | Invite-only registration and sign-in through Heimdall, the encrypted vault, devices and pairing, and live sync with merges and conflict copies. Covers UC-01 through UC-17. | M-01 | 17 | 0 / 17 closed |
 | [M-03 — Notes, diagrams and the Trash](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/94) | Notes, links, search, attachments, templates, Mermaid diagrams, drawings, and the Trash with its 30-day purge. Covers UC-18 through UC-27 and UC-50 through UC-53. | M-01, M-02 | 14 | 0 / 14 closed |
 | [M-04 — Projects and tasks](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/95) | Normal projects with the Inbox and short keys, boards of 2 to 8 columns, tasks with details, repeats, and checklist lines turned into work items. Covers UC-28 through UC-37. | M-01, M-02, M-03 | 10 | 0 / 10 closed |
@@ -129,7 +129,7 @@ on earlier milestones. No due dates or labels are assigned. The closed counts ar
 
 | Issue | Work | Repositories | Spec |
 | --- | --- | --- | --- |
-| [#1](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/1) | Project scaffold and initial infrastructure | `mosaic-api`, `mosaic-ui` | [Operations & Infrastructure](docs/requirements/Operations%20%26%20Infrastructure%20Document.md) |
+| [#1](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/1) | Project scaffold and initial infrastructure — **done** | `mosaic-api`, `mosaic-ui` | [Operations & Infrastructure](docs/requirements/Operations%20%26%20Infrastructure%20Document.md) |
 
 ### M-02 — Accounts, vault and sync
 
