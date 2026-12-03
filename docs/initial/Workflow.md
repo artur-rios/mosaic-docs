@@ -13,7 +13,7 @@ operational form an implementer follows step by step.
 | --- | --- |
 | [artur-rios/mosaic-docs](https://git.techcraftsmen.net/artur-rios/mosaic-docs) | The specifications in `docs/` and the backlog: every use case's issue, the milestones and the README that tracks them |
 | [artur-rios/mosaic-api](https://git.techcraftsmen.net/artur-rios/mosaic-api) | The sync server |
-| [artur-rios/mosaic-ui](https://git.techcraftsmen.net/artur-rios/mosaic-ui) | The app for Android, Linux, Windows and the web |
+| [artur-rios/mosaic-ui](https://git.techcraftsmen.net/artur-rios/mosaic-ui) | A workspace with the shared core, the app for Android, Linux, Windows and the web, and the CLI |
 
 All three live on Forgejo; GitHub only holds mirrors. Each use case has exactly one issue, in
 `mosaic-docs`, whichever code repository its work is in. Many use cases touch both code repositories: the
@@ -73,8 +73,9 @@ Then locate the use case's issue in `mosaic-docs` and confirm its scope and depe
 ## Step 2 — Refine the design and plan
 
 1. **Design**: turn the traced requirements into a concrete design for both repositories: the server's
-   handlers, validators, endpoints and SignalR messages; the app's stores, storage and sync code, screens
-   and encryption; and how each alternative flow maps to an error response or a message on screen. Ground
+   handlers, validators, endpoints and SignalR messages; the core's domain, storage, sync and encryption
+   code; the app's stores and screens; the CLI's commands and their JSON output; and how each alternative
+   flow maps to an error response, a message on screen or a CLI error. Ground
    it in the patterns already present: Heimdall's for the server, the app's own for the app.
 2. **Plan**: a written, step-by-step implementation plan, sequenced test-first per the Testing
    Specification, saying which steps happen in which repository.
@@ -105,7 +106,8 @@ Execute the approved plan on the branches. Implement the main flow and every alt
 implementation and its tests together, and commit on the branches as you go.
 
 Use the approved libraries and the repositories' patterns. Never weaken the end-to-end encryption: no
-plaintext, passphrase or vault key reaches the server, in code, logs or tests.
+plaintext, passphrase or unwrapped key reaches the server or a drive, in code, logs or tests, and an agent
+device never receives a key outside its projects.
 
 ## Step 5 — Pause for review before Testing
 
@@ -124,7 +126,7 @@ documents confirm once the repositories are scaffolded:
 dotnet test --filter "Category=Unit"
 dotnet test --filter "Category=Functional"
 
-# mosaic
+# mosaic-ui, at the workspace root
 npm test
 npx playwright test
 ```
@@ -160,6 +162,6 @@ waits for the owner's approval before production, then merges and tags it.
 - [ ] Main flow and every alternative flow implemented.
 - [ ] Tests cover the use case at the right layers in each repository, per the Testing Specification.
 - [ ] The full suites pass and coverage stays at or above the floor.
-- [ ] The end-to-end encryption and the account ownership rules still hold.
+- [ ] The end-to-end encryption, the account ownership and the agent device rules still hold.
 - [ ] Every pull request was reviewed by the owner and merged, and its branch deleted.
 - [ ] The issue is in `Done` and closed, and the README backlog shows the use case done.
