@@ -19,11 +19,12 @@ duplicated. Every `IR-xx` requirement below is part of the foundation issue's De
 
 - The technical foundation of both code repositories: structure, layering and the interfaces the features
   build on.
-- Configuration of the server and the app builds.
+- Configuration of the server, the app builds and the CLI builds, payments included.
 - Logging and metrics.
 - Health endpoints.
 - Heimdall's scope configuration for Mosaic.
 - Environments, CI, deployment, releases, self-hosting and backups.
+- The accounts the Owner sets up outside the code: Paddle, Dropbox and Microsoft.
 
 ---
 
@@ -33,25 +34,32 @@ duplicated. Every `IR-xx` requirement below is part of the foundation issue's De
 
 `mosaic-api` is an ASP.NET Core solution built like Heimdall: a layered DDD and CQRS structure in which
 controllers and the SignalR hub dispatch commands and queries through the mediator to handlers that return
-`DataOutput`, over EF Core and PostgreSQL, with a storage interface for encrypted contents and a typed
-client for Heimdall. `mosaic-ui` is a Vite and React app wrapped by Tauri for Windows, Linux and Android and
-served as a progressive web app; its features reach storage, secure storage, notifications and the server
-only through interfaces, with one implementation per platform. The foundation establishes both skeletons,
-their test projects, their CI checks and their deployment, so each use case adds behavior without adding
-structure.
+`DataOutput`, over EF Core and PostgreSQL, with a storage interface for encrypted contents and a typed client
+for Heimdall and one for Paddle. `mosaic-ui` is an npm workspace: a shared core holding the domain,
+encryption, sync and remotes; the app, a Vite and React app wrapped by Tauri for Windows, Linux and Android
+and served as a progressive web app; and the CLI, a Node.js program packaged as a single executable for Linux
+and Windows. The core reaches storage, secure storage, notifications and its remote only through interfaces,
+with one implementation per platform and one per remote. The foundation establishes both skeletons, their test
+projects, their CI checks and their deployment, so each use case adds behavior without adding structure.
 
 ### 2.2 Solution Architecture
 
 ```mermaid
 graph TD
-    subgraph App["mosaic"]
-        UI[Features<br/>React screens and Zustand stores]
-        SY[Sync engine<br/>merge, queue, live connection]
-        VK[Vault<br/>libsodium.js]
+    subgraph Front["mosaic-ui apps"]
+        UI[App<br/>React screens and Zustand stores]
+        CLI[CLI<br/>commands and JSON output]
+    end
+
+    subgraph App["mosaic-ui core"]
+        FE[Features<br/>notes, projects, issues, views,<br/>history, calendar, Pomodoro]
+        SY[Sync engine<br/>merge, queue, signatures]
+        VK[Vault<br/>keys, envelopes, key replacement]
+        RM[Remotes<br/>server, folder, Dropbox, OneDrive]
         RS[Record store<br/>Drizzle over SQLite]
         VS[Vault store<br/>files]
         SS[Secure storage]
-        PL[Platform adapters<br/>Tauri plugins, Kotlin SAF plugin,<br/>OPFS and SQLite WASM on the web]
+        PL[Platform adapters<br/>Tauri plugins, Kotlin SAF plugin,<br/>OPFS and SQLite WASM on the web,<br/>Node.js for the CLI]
     end
 
     subgraph Server["mosaic-api"]
@@ -61,20 +69,26 @@ graph TD
         SH[Shared]
         DOM[Domain]
         DATA[Data<br/>EF Core]
-        INF[Infrastructure<br/>Heimdall client, storage,<br/>feed fetcher, purge job]
+        INF[Infrastructure<br/>Heimdall and Paddle clients, storage,<br/>feed fetcher, purge and subscription jobs]
     end
 
-    UI --> SY
-    UI --> RS
-    UI --> VS
+    DR[(Dropbox, OneDrive<br/>or a local folder)]
+
+    UI --> FE
+    CLI --> FE
+    FE --> SY
+    FE --> RS
+    FE --> VS
     SY --> VK
+    SY --> RM
     SY --> RS
     SY --> VS
     VK --> SS
     RS --> PL
     VS --> PL
     SS --> PL
-    SY -->|HTTPS and SignalR| WA
+    RM -->|HTTPS and SignalR| WA
+    RM --> DR
     WA --> CMD
     WA --> QRY
     CMD --> DOM
@@ -116,27 +130,34 @@ mosaic-api/
 └── README.md
 
 mosaic-ui/
-├── src/
-│   ├── app/                    (shell, routing, theme)
-│   ├── today/
-│   ├── notes/
-│   ├── diagrams/
-│   ├── projects/
-│   ├── tasks/
-│   ├── calendar/
-│   ├── pomodoro/
-│   ├── trash/
-│   ├── accounts/
-│   ├── vault/                  (encryption, envelopes, pairing)
-│   ├── sync/
-│   ├── storage/                (record store and vault store interfaces, Drizzle schema, migrations)
-│   └── platform/               (Tauri, Android and web implementations)
-├── src-tauri/                  (Tauri project, Rust commands, Android Kotlin plugin)
-├── e2e/                        (Playwright)
-├── web/                        (static server image for the web version)
+├── packages/core/
+│   ├── src/
+│   │   ├── today/
+│   │   ├── notes/
+│   │   ├── projects/           (normal and issue projects, columns, keys)
+│   │   ├── tasks/
+│   │   ├── issues/             (issues, milestones, comments, numbering)
+│   │   ├── views/
+│   │   ├── history/
+│   │   ├── calendar/
+│   │   ├── pomodoro/
+│   │   ├── trash/
+│   │   ├── accounts/           (sign-in relay client, plans)
+│   │   ├── vault/              (keys, envelopes, signatures, pairing, key replacement)
+│   │   ├── sync/
+│   │   ├── remotes/            (server, folder, Dropbox, OneDrive)
+│   │   └── storage/            (record store and vault store interfaces, Drizzle schema, migrations)
+│   └── drives/                 (optional tests against real drives)
+├── apps/app/
+│   ├── src/                    (shell, routing, theme, screens, stores, platform implementations)
+│   ├── src-tauri/              (Tauri project, Rust commands, Android Kotlin plugin)
+│   ├── e2e/                    (Playwright)
+│   └── web/                    (static server image for the web version and the public page)
+├── apps/cli/
+│   ├── src/                    (commands, output, Node.js platform implementations)
+│   └── e2e/                    (runs the built executable)
 ├── ci/
-├── package.json
-├── vite.config.ts
+├── package.json                (npm workspaces)
 ├── yggdrasil.yml
 ├── renovate.json
 ├── CHANGELOG.md
@@ -161,22 +182,43 @@ mosaic-docs/
 | IR-04 | `mosaic-api` shall authenticate device sessions with its own signed tokens, and reach Heimdall through one typed client that disables redirects, bounds each response's size and time, never logs bodies, and fails closed. |
 | IR-05 | `mosaic-api` shall store encrypted contents through a storage interface whose first implementation writes to the configured volume path. |
 | IR-06 | `mosaic-api` shall rate-limit the anonymous endpoints per address and per target, with limits from configuration. |
-| IR-07 | `mosaic-api` shall run the Trash purge as a hosted background job once a day. |
+| IR-07 | `mosaic-api` shall run, as hosted background jobs once a day, the Trash purge, the end of subscriptions past their period, the downgrade warnings, and the deletion of vaults kept 30 days after their subscription ended. |
 | IR-08 | `mosaic-api` shall serve `/healthcheck`, `/api/about` and, on the private metrics port, `/metrics` and `/internal/health` (§5). |
 | IR-09 | `mosaic-api` shall build a Docker image from its Dockerfile, and ship a Docker Compose file that runs it next to Heimdall and PostgreSQL for self-hosting, with an example environment file. |
 | IR-10 | `mosaic-api` shall have the test projects of the Testing Specification, a coverage gate at 90% merged line coverage, and a `yggdrasil.yml` defining the checks `test` and `docker`. |
-| IR-11 | `mosaic-ui` shall be a Vite, React and TypeScript app with a Tauri project building for Windows, Linux and Android, and a web build. |
-| IR-12 | `mosaic-ui` shall reach SQLite, vault files, secure storage, notifications and the server only through interfaces, with implementations for Tauri desktop, Tauri Android (with the Kotlin Storage Access Framework plugin) and the web (OPFS and SQLite in WebAssembly). |
-| IR-13 | `mosaic-ui` shall define its database with Drizzle and apply its migrations at start on every platform. |
-| IR-14 | `mosaic-ui`'s web build shall be a progressive web app with a manifest and a service worker that caches the app for offline use, served by a small static server image answering `/healthz`. |
-| IR-15 | `mosaic-ui` shall have Vitest with a coverage gate at 90% line coverage, Playwright with the containerized server of the Testing Specification, and lint and type checks. |
-| IR-16 | `mosaic-ui` shall have a `yggdrasil.yml` defining the checks `lint-and-test`, `e2e`, `build-web`, `linux`, `windows` and `android`. |
-| IR-17 | `mosaic-ui`'s release build shall attach an NSIS installer, an AppImage, a `.deb` and a signed APK to the Forgejo release, and publish a signed update manifest that the desktop apps check for updates. |
+| IR-11 | `mosaic-ui` shall be an npm workspace of the TypeScript packages of §2.3: the core, the app (Vite and React, with a Tauri project building for Windows, Linux and Android, and a web build) and the CLI. |
+| IR-12 | `mosaic-ui`'s core shall reach SQLite, vault files, secure storage, notifications and its remote only through interfaces, with implementations for Tauri desktop, Tauri Android (with the Kotlin Storage Access Framework plugin), the web (OPFS and SQLite in WebAssembly) and Node.js for the CLI, and remote implementations for a Mosaic server, a folder, Dropbox and OneDrive. |
+| IR-13 | `mosaic-ui` shall define its database with Drizzle and apply its migrations at start on every platform, the CLI included. |
+| IR-14 | `mosaic-ui`'s web build shall be a progressive web app with a manifest and a service worker that caches the app for offline use, served by a small static server image answering `/healthz`, which also serves the public page with the features, prices, terms, refund policy and privacy notice. |
+| IR-15 | `mosaic-ui` shall have Vitest with a coverage gate at 90% line coverage across the workspace, Playwright with the containerized server of the Testing Specification, the CLI's end-to-end suite against the built executable, and lint and type checks. |
+| IR-16 | `mosaic-ui` shall have a `yggdrasil.yml` defining the checks `lint-and-test`, `e2e` (Playwright and the CLI's end-to-end suite), `build-web`, `cli`, `linux`, `windows` and `android`, and an optional `drives` check that runs on release branches only; the file is the Owner's to merge. |
+| IR-17 | `mosaic-ui`'s release build shall attach an NSIS installer, an AppImage, a `.deb`, a signed APK and the `mosaic` executables for Linux and Windows to the Forgejo release, and publish a signed update manifest that the desktop apps check for updates. |
 | IR-18 | `mosaic-ui` shall open Heimdall's password-reset and invitation links in the app on installed platforms (deep links) and on the web version's own pages. |
 | IR-19 | Heimdall shall have a Mosaic scope owned by the Owner, with registration mode `InviteOnly`, Google Sign-In enabled, and its password-reset and invitation link bases pointing to the web version's pages, documented in `mosaic-api`'s README. |
 | IR-20 | The hosted service shall back up PostgreSQL and the storage volume daily, with a written restore procedure tested once before the first release. |
 | IR-21 | Both code repositories shall have Renovate, a CHANGELOG with an `[Unreleased]` section, a CONTRIBUTING.md with the branch, pull request and release flow, a LICENSE and a README. |
 | IR-22 | yggdrasil's catalog shall define a `mosaic` system with the applications `mosaic-api` (host `mosaic-api`) and `mosaic-ui` (host `mosaic`), in the development, homologation and production environments, production behind an approval; the catalog change is the Owner's to merge. |
+| IR-23 | `mosaic-api` shall reach Paddle Billing through one typed client, and receive Paddle's notifications on an anonymous endpoint that verifies their signature and timestamp before anything else, records each notification once, and is turned off with payments. |
+| IR-24 | `mosaic-api` shall run without payments unless `MOSAIC_PAYMENTS_ENABLED` is true, taking its limits from configuration, and refuse to start with payments enabled but a Paddle setting missing. |
+| IR-25 | `mosaic-ui`'s CLI shall build as a Node.js single executable application for Linux and Windows through one npm script, used by the `cli` check and the release build. |
+
+### 2.5 Owner Tasks
+
+These are the Owner's, outside the code; the foundation issue lists them so that each is done before the
+use case that needs it.
+
+- Create the Paddle account, with a sandbox for development and homologation and a live account for
+  production; submit the domain and the public page for Paddle's review; create the products and the six
+  prices of the plans (§4.9.1 of the
+  [System Requirements Document](System%20Requirements%20Document.md#491-plans)), each with its BRL price;
+  and add the API key and the notification secret to Jenkins.
+- Register the Dropbox app with access to its app folder only, and apply for production status once it
+  reaches 50 users.
+- Register the Microsoft app for OneDrive with access to its app folder only, and decide whether to have it
+  verified as a publisher, which is free but needs a partner account and a domain.
+- Create Dropbox and OneDrive test accounts for the optional `drives` check, and add their credentials to
+  Jenkins.
+- See an accountant in Brazil about invoicing Paddle's payouts and the tax regime before the first sale.
 
 ---
 
@@ -192,8 +234,12 @@ environment, never from a committed file.
 | Storage | `MOSAIC_STORAGE_PATH` | The volume holding encrypted contents |
 | Heimdall | `MOSAIC_HEIMDALL_BASE_URL`, `MOSAIC_HEIMDALL_SCOPE_ID`, `MOSAIC_HEIMDALL_TOKEN_ISSUER`, `MOSAIC_HEIMDALL_TOKEN_AUDIENCE`, `MOSAIC_HEIMDALL_TOKEN_KEY` (secret) | How the server reaches Heimdall and validates the tokens it relays |
 | Device sessions | `MOSAIC_AUTH_SIGNING_KEY` (secret), `MOSAIC_AUTH_SIGNING_KEY_PREVIOUS` (secret, optional), `MOSAIC_AUTH_ISSUER`, `MOSAIC_AUTH_AUDIENCE`, `MOSAIC_AUTH_ACCESS_TOKEN_SECONDS`, `MOSAIC_AUTH_RENEWAL_TOKEN_DAYS` | The previous key lets a rotation keep sessions alive |
-| Limits | `MOSAIC_QUOTA_ACCOUNT_BYTES`, `MOSAIC_QUOTA_ITEM_BYTES` | 1 GB and 50 MB on the hosted service; unset means no limit, for self-hosters |
-| Pairing | `MOSAIC_PAIRING_LIFETIME_SECONDS` | How long a QR code works |
+| Limits | `MOSAIC_QUOTA_ACCOUNT_BYTES`, `MOSAIC_QUOTA_ITEM_BYTES` | Used only when payments are disabled; unset means no limit, for self-hosters. With payments, the plan's limits apply |
+| Payments | `MOSAIC_PAYMENTS_ENABLED` | `false` by default; `true` only on the hosted service |
+| Paddle | `MOSAIC_PADDLE_ENVIRONMENT` (`sandbox` or `production`), `MOSAIC_PADDLE_API_KEY` (secret), `MOSAIC_PADDLE_NOTIFICATION_SECRET` (secret), `MOSAIC_PADDLE_CLIENT_TOKEN` | Required when payments are enabled; the sandbox in development and homologation, live in production. The client token is public and passed to the app for the checkout |
+| Plan prices | `MOSAIC_PADDLE_PRICE_<PLAN>_<PERIOD>`, such as `MOSAIC_PADDLE_PRICE_SYNCPLUS_YEARLY` | Paddle's price identifier of each plan and period |
+| Subscriptions | `MOSAIC_SUBSCRIPTION_VAULT_RETENTION_DAYS`, `MOSAIC_SUBSCRIPTION_DOWNGRADE_WARNING_DAYS` | 30, and 7 days before a renewal |
+| Pairing | `MOSAIC_PAIRING_LIFETIME_SECONDS` | How long a QR code and its typed code work |
 | Trash | `MOSAIC_TRASH_RETENTION_DAYS` | 30 |
 | Calendar pass-through | `MOSAIC_CALENDAR_FEED_MAX_BYTES`, `MOSAIC_CALENDAR_FEED_TIMEOUT_SECONDS` | Bounds on each fetch |
 | Rate limits | `MOSAIC_RATE_LIMIT_*` | Per address and per target on the anonymous endpoints |
@@ -201,8 +247,9 @@ environment, never from a committed file.
 | Logging | `MOSAIC_LOG_PATH`, `MOSAIC_LOG_RETENTION_DAYS` | |
 | Metrics | `MOSAIC_METRICS_PORT` | 9464, never published |
 
-The app's builds read `VITE_MOSAIC_API_URL` (the hosted server's address, which a self-hoster overrides in
-the app's settings) and `VITE_GOOGLE_CLIENT_ID` at build time. Release signing keys for Android and for the
+The app's and the CLI's builds read `VITE_MOSAIC_API_URL` (the hosted server's address, which a self-hoster
+overrides in the settings), `VITE_GOOGLE_CLIENT_ID`, `VITE_DROPBOX_APP_KEY` and `VITE_MICROSOFT_CLIENT_ID` at
+build time; all four are public values. Release signing keys for Android and for the
 update manifest are Jenkins credentials bound only on the release build.
 
 ---
@@ -215,11 +262,11 @@ update manifest are Jenkins credentials bound only on the release build.
 | Destination | Console, collected by the host's Loki, and the rolling files under `MOSAIC_LOG_PATH` |
 | Levels | Information for requests and jobs, Warning for refused requests and Heimdall failures, Error for unexpected failures |
 | Correlation | Each request's trace identifier in every line |
-| Metrics | ASP.NET Core, HTTP client, runtime, EF Core and Npgsql meters, plus Mosaic's own: uploads, conflicts, quota refusals, hub connections, purged items; scraped by Prometheus |
-| Never logged | Tokens, passwords, two-factor and recovery codes, envelopes, encrypted contents, invitation codes, calendar addresses, request and response bodies of the Heimdall client |
+| Metrics | ASP.NET Core, HTTP client, runtime, EF Core and Npgsql meters, plus Mosaic's own: uploads, conflicts, quota refusals, refusals to agent devices, hub connections, purged items, subscriptions by plan and status, Paddle notifications applied and refused; scraped by Prometheus |
+| Never logged | Tokens, passwords, two-factor and recovery codes, pairing codes, envelopes, keys, signatures, encrypted contents, invitation codes, calendar addresses, request and response bodies of the Heimdall and Paddle clients, and Paddle notification bodies |
 
-The app keeps a local diagnostic log of sync errors for the sync state screen; it never contains decrypted
-content.
+The app and the CLI keep a local diagnostic log of sync errors for the sync state; it never contains
+decrypted content, keys or drive tokens.
 
 ---
 
@@ -231,7 +278,7 @@ content.
 | --- | --- | --- |
 | `GET /healthcheck` (`mosaic-api`, public port) | Liveness and readiness: the database and the storage volume answer | Public |
 | `GET /api/about` (`mosaic-api`) | The running version | Public |
-| `GET /internal/health` (`mosaic-api`, metrics port) | Detailed health, Heimdall's reachability included | Private port only |
+| `GET /internal/health` (`mosaic-api`, metrics port) | Detailed health, Heimdall's and, with payments, Paddle's reachability included | Private port only |
 | `GET /metrics` (`mosaic-api`, metrics port) | Prometheus metrics | Private port only |
 | `GET /healthz` (`mosaic-ui` web image) | The static server is up | Public |
 
@@ -256,10 +303,10 @@ failing Heimdall makes the server degraded, not unhealthy: signed-in devices kee
 | Environment | Purpose | Differences |
 | --- | --- | --- |
 | Local | Development on a workstation | `mosaic-api` with a local PostgreSQL container and a fake Heimdall or a local Heimdall; the app against it with `npm run dev` or `tauri dev` |
-| Development | Integration of `develop` | Deployed by Jenkins on every push to `develop`; hosts `mosaic-dev` and `mosaic-api-dev`; on demand, like the owner's other development environments; Heimdall's development scope |
-| Homologation | Release candidates | Deployed from `release/*`; hosts `mosaic-hml` and `mosaic-api-hml`; Heimdall's homologation scope |
-| Production | The hosted service | Deployed from a release after the Owner's approval; hosts `mosaic` and `mosaic-api`; quotas on; daily backups |
-| Self-hosted | Someone else's server | The published image and Compose file, their own Heimdall and PostgreSQL; quotas off unless configured |
+| Development | Integration of `develop` | Deployed by Jenkins on every push to `develop`; hosts `mosaic-dev` and `mosaic-api-dev`; on demand, like the owner's other development environments; Heimdall's development scope; Paddle's sandbox |
+| Homologation | Release candidates | Deployed from `release/*`; hosts `mosaic-hml` and `mosaic-api-hml`; Heimdall's homologation scope; Paddle's sandbox |
+| Production | The hosted service | Deployed from a release after the Owner's approval; hosts `mosaic` and `mosaic-api`; payments on with Paddle's live account; daily backups |
+| Self-hosted | Someone else's server | The published image and Compose file, their own Heimdall and PostgreSQL; payments off; limits off unless configured |
 
 All hosted environments run on the owner's Application Server through yggdrasil, under its domain.
 
@@ -270,17 +317,18 @@ All hosted environments run on the owner's Application Server through yggdrasil,
 - **Checks.** Jenkins runs every check of each repository's `yggdrasil.yml` on every pull request and push,
   in the check's container image, and posts each as a commit status on Forgejo. `mosaic-api`: `test` (unit
   and functional suites and the coverage gate) and `docker` (the image builds). `mosaic-ui`: `lint-and-test`
-  (lint, types, Vitest and its coverage gate), `e2e` (Playwright against the containerized server),
-  `build-web`, and the `linux`, `windows` and `android` builds.
+  (lint, types, Vitest and its coverage gate), `e2e` (Playwright and the CLI's end-to-end suite against the
+  containerized server), `build-web`, `cli` (the `mosaic` executables), and the `linux`, `windows` and
+  `android` builds. The optional `drives` check runs against real test accounts on release branches only.
 - **Deployment.** yggdrasil deploys `mosaic-api` and the `mosaic-ui` web image as containers on the
   Application Server: development from `develop`, homologation from `release/*`, production from the
   release after the Owner's approval. Jenkins then merges the release into `main` and tags it.
 - **Releases of the installed apps.** The tag build of `mosaic-ui` signs the Android package and the update
-  manifest on the release agent, and attaches the NSIS installer, the AppImage, the `.deb`, the APK and the
-  manifest to the Forgejo release, which the mirror copies to GitHub. Google Play comes after the first
-  release.
+  manifest on the release agent, and attaches the NSIS installer, the AppImage, the `.deb`, the APK, the
+  `mosaic` executables for Linux and Windows and the manifest to the Forgejo release, which the mirror copies
+  to GitHub. Google Play comes after the first release.
 - **Self-hosting.** Each `mosaic-api` release publishes its Docker image; the Compose file in
-  `deploy/self-host/` runs it with Heimdall and PostgreSQL.
+  `deploy/self-host/` runs it with Heimdall and PostgreSQL, with payments off.
 - **Backups.** The hosted service's PostgreSQL database and storage volume are backed up daily, and the
   restore procedure is kept in `mosaic-api`'s operations documentation.
 - **Branches.** `develop` and `main` are protected in all three repositories; work arrives through pull
@@ -294,7 +342,8 @@ All hosted environments run on the owner's Application Server through yggdrasil,
 | Platform capability | Requirements |
 | --- | --- |
 | Server foundation | IR-01 through IR-10 |
-| App foundation | IR-11 through IR-18 |
+| App and CLI foundation | IR-11 through IR-18, IR-25 |
 | Identity configuration | IR-19 |
+| Payments foundation | IR-23, IR-24 |
 | Operations and repository hygiene | IR-20 through IR-22 |
-| Non-functional requirements realized by the platform | NFR-05, NFR-08, NFR-10, NFR-12, NFR-14, NFR-15, NFR-17, NFR-18 of the [System Requirements Document](System%20Requirements%20Document.md) |
+| Non-functional requirements realized by the platform | NFR-05, NFR-08, NFR-10, NFR-12, NFR-14, NFR-15, NFR-17, NFR-18, NFR-22, NFR-23 of the [System Requirements Document](System%20Requirements%20Document.md) |

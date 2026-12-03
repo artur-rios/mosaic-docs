@@ -129,6 +129,7 @@ dotnet test --filter "Category=Functional"
 # mosaic-ui, at the workspace root
 npm test
 npx playwright test
+npm run test:cli-e2e
 ```
 
 Report the passing results and the coverage. **Do not open the pull requests yet: stop and ask.**

@@ -11,19 +11,28 @@ of the [System Requirements Document](System%20Requirements%20Document.md) it im
 Every `{id}` in these flows is a public identifier: an item's UUID generated on the device, or the
 server's public UUID of an account, device or pairing
 ([identifier strategy](System%20Requirements%20Document.md#40-identifier-strategy)). Most use cases run on
-the device over the account's own data and reach the server only through sync (UC-15).
+the device over the vault's own data and reach the remote only through sync (UC-15).
+
+**The app and the CLI.** Every use case covers both. Where a flow says "the app", the CLI offers the same
+operation as a command (FR-CL-02), unless the use case says otherwise; the CLI's commands are designed in
+each use case's design step, with their JSON output. Where a use case's actors include the Agent device,
+an agent device may run it through the CLI in its own projects, within the limits of FR-CL-12.
 
 ### 1.2 Actors
 
 | Actor | Description |
 | --- | --- |
-| **Visitor** | A person who is not signed in: may read the privacy notice, register with an invitation, sign in and recover a password |
-| **User** | A signed-in person with a Mosaic account, working on one of their devices; the Owner is a User too |
-| **Other device** | Another signed-in device of the same account, receiving changes and able to approve a pairing |
+| **Visitor** | A person who is not signed in to a Mosaic server: may read the public page and the privacy notice, register with an invitation, sign in and recover a password |
+| **User** | A person using Mosaic on one of their full devices, with or without a Mosaic account; a Subscriber and the Owner are Users too |
+| **Agent device** | A CLI device paired for an agent such as Claude, holding only the keys of the projects it was given |
+| **Other device** | Another device of the same vault, receiving changes and able to approve a pairing |
+| **Owner** | The Scope Admin of Mosaic's scope, who grants plans on the hosted server |
+| **Paddle** | The merchant of record, which takes payments and sends signed notifications to the server |
+| **Drive** | Dropbox or OneDrive, holding the encrypted vault in Mosaic's app folder |
 | **Heimdall** | The identity service, which `mosaic-api` calls for registration, sign-in, challenges, recovery and identity checks |
 | **Calendar provider** | A service publishing an iCalendar feed the User subscribed to |
 | **Other app** | An editor, file manager or backup tool changing files in the vault folder |
-| **Scheduler** | The server's daily job that purges expired Trash items |
+| **Scheduler** | The server's daily jobs: purging expired Trash items, ending subscriptions and deleting the vaults of ended ones |
 
 ### 1.3 Use Case Overview
 
@@ -32,11 +41,15 @@ graph LR
     subgraph Actors
         V(("Visitor"))
         U(("User"))
+        AG(("Agent device"))
         OD(("Other device"))
         H(("Heimdall"))
         CP(("Calendar provider"))
         OA(("Other app"))
         S(("Scheduler"))
+        OW(("Owner"))
+        PD(("Paddle"))
+        DR(("Drive"))
     end
 
     subgraph "Accounts and Identity"
@@ -51,9 +64,9 @@ graph LR
     end
 
     subgraph "Vault and Devices"
-        UC09[UC-09: Create the vault]
+        UC09[UC-09: Create the vault's keys]
         UC10[UC-10: Unlock the vault on a device]
-        UC11[UC-11: Pair a device with a QR code]
+        UC11[UC-11: Pair a device]
         UC12[UC-12: Change the vault passphrase]
         UC13[UC-13: Recover the vault]
         UC14[UC-14: Manage devices]
@@ -85,18 +98,18 @@ graph LR
         UC31[UC-31: Delete a project]
         UC32[UC-32: Create a task]
         UC33[UC-33: Edit a task]
-        UC34[UC-34: Move a task on its board or list]
+        UC34[UC-34: Move a work item across columns]
         UC35[UC-35: Make a task repeat]
         UC36[UC-36: Complete a task]
-        UC37[UC-37: Turn a checklist line into a task]
+        UC37[UC-37: Turn a checklist line into a work item]
     end
 
     subgraph "Today and Calendar"
         UC38[UC-38: View the Today dashboard]
-        UC39[UC-39: Plan a task for today]
+        UC39[UC-39: Plan a work item for today]
         UC40[UC-40: Browse the calendar]
         UC41[UC-41: Manage an event]
-        UC42[UC-42: Reschedule a task on the calendar]
+        UC42[UC-42: Reschedule a work item on the calendar]
         UC43[UC-43: Subscribe to a calendar]
         UC44[UC-44: Remove a subscription]
     end
@@ -116,18 +129,57 @@ graph LR
         UC53[UC-53: Purge expired Trash items]
     end
 
+    subgraph "Remotes, Keys and Agents"
+        UC54[UC-54: Choose where to keep the data]
+        UC55[UC-55: Move the vault to another remote]
+        UC56[UC-56: Sync through a folder on the computer]
+        UC57[UC-57: Sync through Dropbox]
+        UC58[UC-58: Sync through OneDrive]
+        UC59[UC-59: Replace keys after removing a device]
+        UC60[UC-60: Change an agent device's projects]
+    end
+
+    subgraph "Issue Projects, Views and History"
+        UC61[UC-61: Create an issue]
+        UC62[UC-62: Edit an issue]
+        UC63[UC-63: Close or reopen an issue]
+        UC64[UC-64: Comment on an issue]
+        UC65[UC-65: Manage milestones]
+        UC66[UC-66: Manage a project's views]
+        UC67[UC-67: Work in a table]
+        UC68[UC-68: Plan on the roadmap]
+        UC69[UC-69: Review and undo an item's history]
+    end
+
+    subgraph "Command-Line Interface"
+        UC70[UC-70: Set up the CLI]
+    end
+
+    subgraph "Paid Hosting"
+        UC71[UC-71: Read the plans and policies]
+        UC72[UC-72: Subscribe to a plan]
+        UC73[UC-73: Change the plan]
+        UC74[UC-74: Manage billing in Paddle's portal]
+        UC75[UC-75: Apply a payment notification]
+        UC76[UC-76: End a subscription]
+        UC77[UC-77: Grant or remove a plan]
+    end
+
     V --> UC01
+    H --> UC01
     V --> UC02
+    H --> UC02
     V --> UC03
+    H --> UC03
     V --> UC04
-    UC01 --> H
-    UC02 --> H
-    UC03 --> H
-    UC04 --> H
-    UC05 --> H
+    H --> UC04
+    U --> UC05
+    H --> UC05
     U --> UC06
+    H --> UC06
     U --> UC07
     U --> UC08
+    H --> UC08
     U --> UC09
     U --> UC10
     U --> UC11
@@ -135,10 +187,12 @@ graph LR
     U --> UC12
     U --> UC13
     U --> UC14
+    OD --> UC14
     U --> UC15
     OD --> UC15
     U --> UC16
     OA --> UC17
+    U --> UC17
     U --> UC18
     U --> UC19
     U --> UC20
@@ -154,10 +208,14 @@ graph LR
     U --> UC30
     U --> UC31
     U --> UC32
+    AG --> UC32
     U --> UC33
+    AG --> UC33
     U --> UC34
+    AG --> UC34
     U --> UC35
     U --> UC36
+    AG --> UC36
     U --> UC37
     U --> UC38
     U --> UC39
@@ -165,18 +223,66 @@ graph LR
     U --> UC41
     U --> UC42
     U --> UC43
-    UC43 --> CP
+    CP --> UC43
     U --> UC44
     U --> UC45
+    OD --> UC45
     U --> UC46
     OD --> UC46
     U --> UC47
+    OD --> UC47
     U --> UC48
     U --> UC49
     U --> UC50
     U --> UC51
     U --> UC52
     S --> UC53
+    OD --> UC53
+    U --> UC54
+    U --> UC55
+    OD --> UC55
+    U --> UC56
+    OD --> UC56
+    U --> UC57
+    DR --> UC57
+    OD --> UC57
+    U --> UC58
+    DR --> UC58
+    OD --> UC58
+    U --> UC59
+    OD --> UC59
+    U --> UC60
+    OD --> UC60
+    U --> UC61
+    AG --> UC61
+    U --> UC62
+    AG --> UC62
+    U --> UC63
+    AG --> UC63
+    U --> UC64
+    AG --> UC64
+    U --> UC65
+    AG --> UC65
+    U --> UC66
+    AG --> UC66
+    U --> UC67
+    U --> UC68
+    U --> UC69
+    U --> UC70
+    AG --> UC70
+    OD --> UC70
+    V --> UC71
+    U --> UC71
+    U --> UC72
+    PD --> UC72
+    U --> UC73
+    PD --> UC73
+    U --> UC74
+    PD --> UC74
+    PD --> UC75
+    S --> UC76
+    U --> UC76
+    OW --> UC77
 ```
 
 ---
@@ -196,7 +302,7 @@ graph LR
 | **Actors** | Visitor, Heimdall |
 | **Description** | A person invited by the Owner creates their identity in Mosaic's scope and signs in their first device |
 | **Preconditions** | The Visitor holds an invitation code for Mosaic's scope, from the link in Heimdall's invitation email |
-| **Postconditions** | A Heimdall User exists in Mosaic's scope, a Mosaic account is linked to it, the device is registered and holds a device session, and the app continues to UC-09 |
+| **Postconditions** | A Heimdall User exists in Mosaic's scope, a Mosaic account is linked to it, the device is registered and holds a device session, and the app continues to UC-09 or UC-10 |
 | **Requirements** | FR-AC-01, FR-AC-02, FR-AC-08, FR-AC-09, FR-AC-16, FR-AC-17 |
 
 **Main Flow**
@@ -207,7 +313,7 @@ graph LR
 3. The Visitor enters a name, an email and a password, accepts the privacy notice, and submits.
 4. The server relays the registration to Heimdall in Mosaic's scope; Heimdall creates the User.
 5. The server signs the identity in through Heimdall, creates the Mosaic account, registers the device with
-   its name and platform, and returns a device session.
+   its name, platform and public keys, and returns a device session.
 6. The app stores the device session in secure storage and continues to vault creation (UC-09).
 
 **Alternative Flows**
@@ -387,7 +493,7 @@ graph LR
 | **ID** | UC-07 |
 | **Name** | View the account |
 | **Actors** | User |
-| **Description** | The User sees their identity details, their storage use and the privacy notice |
+| **Description** | The User sees their identity details, their plan, their storage use and the privacy notice |
 | **Preconditions** | The device is signed in |
 | **Postconditions** | None |
 | **Requirements** | FR-AC-14, FR-AC-16 |
@@ -395,8 +501,8 @@ graph LR
 **Main Flow**
 
 1. The User opens the account screen.
-2. The server returns the identity's name and email, the account's creation date, and the stored bytes and
-   quota.
+2. The server returns the identity's name and email, the account's creation date, the plan and its renewal
+   date on the hosted server, and the stored bytes and quota.
 3. The app shows them, with links to the privacy notice, the devices (UC-14), the passphrase (UC-12) and
    account closure (UC-08).
 
@@ -418,7 +524,7 @@ graph LR
 | **Actors** | User, Heimdall |
 | **Description** | The User deletes everything Mosaic's server stores for them |
 | **Preconditions** | The device is signed in and online |
-| **Postconditions** | The account's items, revisions, envelopes, devices, sessions and pairings are deleted from the server; vault folders on devices stay as plain files; the Heimdall identity is not deleted |
+| **Postconditions** | The account's items, revisions, envelopes, content keys, devices, sessions and pairings are deleted from the server, and its Paddle subscription is cancelled; vault folders on devices stay as plain files; the Heimdall identity is not deleted |
 | **Requirements** | FR-AC-15, FR-AC-17 |
 
 **Main Flow**
@@ -426,8 +532,8 @@ graph LR
 1. The User asks to close the account; the app explains what is deleted and what stays on devices.
 2. The User re-authenticates with their password (and challenge) or Google, and confirms.
 3. The server verifies the re-authentication through Heimdall.
-4. The server deletes every record and stored content of the account in one operation, and closes the live
-   connections of its devices.
+4. The server cancels the account's Paddle subscription, deletes every record and stored content of the
+   account in one operation, and closes the live connections of its devices.
 5. Every device of the account, on its next contact, removes its secrets and shows the sign-in screen.
 
 **Alternative Flows**
@@ -445,43 +551,40 @@ graph LR
 
 ---
 
-### UC-09: Create the vault
+### UC-09: Create the vault's keys
 
 | Field | Value |
 | --- | --- |
 | **ID** | UC-09 |
-| **Name** | Create the vault |
+| **Name** | Create the vault's keys |
 | **Actors** | User |
-| **Description** | On the account's first device, the User chooses the vault folder and a vault passphrase, saves the recovery key, and the vault is created |
-| **Preconditions** | The device is signed in; the account has no vault |
-| **Postconditions** | The server holds both envelopes; the device holds the vault key; the Inbox exists with three columns; the vault's existing files are uploaded |
-| **Requirements** | FR-VK-01, FR-VK-02, FR-VK-03, FR-VK-04, FR-VK-05, FR-VK-06, FR-VK-08, FR-VK-13, FR-VK-14, FR-PJ-03, FR-PJ-04 |
+| **Description** | When sync is first turned on for a vault, the User chooses a vault passphrase and saves the recovery key, and the vault's keys are created and stored in the remote |
+| **Preconditions** | The vault has a remote (UC-54) that holds no keys yet: a signed-in server account without a vault, or an empty folder or drive |
+| **Postconditions** | The remote holds both envelopes and the content keys wrapped by the vault key; the device holds the vault key and every content key; the vault's existing data is encrypted and uploaded |
+| **Requirements** | FR-VK-01, FR-VK-02, FR-VK-03, FR-VK-04, FR-VK-05, FR-VK-08, FR-VK-13, FR-VK-14, FR-VK-15, FR-VK-16 |
 
 **Main Flow**
 
-1. On an installed app, the User picks the vault folder, empty or already holding notes; on Android the
-   folder is in shared storage, picked through the system picker. The web version has no folder.
-2. The User chooses a vault passphrase and enters it twice.
-3. The app creates a random vault key, derives a key from the passphrase with Argon2id and wraps the vault
-   key with it.
-4. The app generates a recovery key, wraps the vault key with it too, shows the recovery key once with the
-   warning that losing both makes the vault unrecoverable, and asks the User to confirm they saved it.
-5. The app sends both envelopes to the server, which stores them.
-6. The app stores the vault key in secure storage, creates the Inbox with *To do*, *Doing* and *Done*, and
-   indexes the folder.
-7. Sync (UC-15) encrypts and uploads the folder's files and the Inbox; the app opens the Today dashboard.
+1. The User chooses a vault passphrase and enters it twice; the app says that losing both the passphrase and
+   the recovery key makes the vault unrecoverable.
+2. The app creates a random vault key, a personal content key and a content key for each project, derives a
+   key from the passphrase with Argon2id and wraps the vault key with it.
+3. The app generates a recovery key, wraps the vault key with it too, shows the recovery key once with the
+   same warning, and asks the User to confirm they saved it.
+4. The app wraps each content key with the vault key and stores the envelopes and the wrapped content keys
+   in the remote: through the server, which keeps them per account, or as files in the folder or drive.
+5. The app keeps the vault key and the content keys in secure storage.
+6. Sync (UC-15) encrypts each item with its content key, naming the key, and uploads the vault.
 
 **Alternative Flows**
 
 | ID | Condition | Outcome |
 | --- | --- | --- |
 | AF-01 | The two passphrase entries differ, or the passphrase is empty | The app asks again |
-| AF-02 | The User does not confirm saving the recovery key | The app does not continue |
-| AF-03 | The account already has a vault (another device created it meanwhile) | The server refuses with 409; the app continues to UC-10 |
-| AF-04 | The chosen folder cannot be read or written | The app says so and asks for another folder |
-| AF-05 | The folder's files exceed the quota | Sync reports the quota error (UC-15 AF-04); the vault exists and the files stay local |
-| AF-06 | The device is offline | The app says creating the vault needs a connection |
-
+| AF-02 | The User does not confirm saving the recovery key | The app does not continue; the vault stays on the device, unencrypted |
+| AF-03 | The remote already holds keys (another device created them meanwhile) | The server refuses with 409, or the app finds the envelope files; the app continues to UC-10 |
+| AF-04 | The vault's data exceeds the remote's quota | Sync reports the quota error (UC-15 AF-04); the keys exist and the data stays local |
+| AF-05 | The device is offline | The app says turning on sync needs a connection |
 ---
 
 ### UC-10: Unlock the vault on a device
@@ -491,17 +594,22 @@ graph LR
 | **ID** | UC-10 |
 | **Name** | Unlock the vault on a device |
 | **Actors** | User |
-| **Description** | On a signed-in device without the vault key, the User enters the vault passphrase once |
-| **Preconditions** | The device is signed in; the account has a vault; the device has no vault key |
-| **Postconditions** | The device holds the vault key in secure storage and syncs the vault into its folder |
-| **Requirements** | FR-VK-06, FR-VK-07, FR-VK-08, FR-VK-14 |
+| **Description** | On a device connected to a remote that already holds the vault, the User enters the vault passphrase once and the device joins as a full device |
+| **Preconditions** | The device is connected to the vault's remote (signed in to the server, or connected to the folder or drive); it has no vault key |
+| **Postconditions** | The device holds its own key pairs, the vault key and every content key in secure storage, is on the vault's device list, and syncs the vault |
+| **Requirements** | FR-VK-06, FR-VK-07, FR-VK-08, FR-VK-14, FR-VK-17, FR-DV-07 |
 
 **Main Flow**
 
-1. On an installed app, the User picks the folder the vault syncs into.
+1. On an installed app, the User picks the folder the vault syncs into; the CLI uses its own data folder.
 2. The app fetches the envelopes and the User enters the vault passphrase.
-3. The app derives the key with the envelope's salt and parameters and unwraps the vault key, on the device.
-4. The app stores the vault key in secure storage, and sync (UC-15) downloads the vault.
+3. The app derives the key with the envelope's salt and parameters and unwraps the vault key, on the device,
+   and then the content keys.
+4. The app creates the device's encryption and signing key pairs and keeps the private keys, the vault key
+   and the content keys in secure storage.
+5. With a server, the device's public keys were registered at sign-in; in a folder or drive, the app adds
+   the device to the signed device list, signing it with its own key.
+6. Sync (UC-15) downloads the vault.
 
 **Alternative Flows**
 
@@ -511,44 +619,47 @@ graph LR
 | AF-02 | The User prefers to pair from another device | The app offers UC-11 |
 | AF-03 | The chosen folder already holds files | The app merges them into the vault through sync, as new items or conflict copies |
 | AF-04 | The device is offline | The app says unlocking needs a connection the first time |
-
 ---
 
-### UC-11: Pair a device with a QR code
+### UC-11: Pair a device
 
 | Field | Value |
 | --- | --- |
 | **ID** | UC-11 |
-| **Name** | Pair a device with a QR code |
+| **Name** | Pair a device |
 | **Actors** | User, Other device |
-| **Description** | A new device signs in and receives the vault key by scanning a QR code shown on an unlocked device, with no password or passphrase typed |
-| **Preconditions** | The Other device is signed in and unlocked; the new device has a camera (Android or a browser) |
-| **Postconditions** | The new device holds a device session and the vault key; the pairing is claimed and can no longer be used |
-| **Requirements** | FR-VK-08, FR-VK-09, FR-VK-10, FR-AC-09 |
+| **Description** | A new device joins the vault, as a full device or as an agent device limited to chosen projects, by scanning a QR code or typing a code shown on an unlocked full device, with no password or passphrase typed |
+| **Preconditions** | The Other device is an unlocked full device; the new device can reach the vault's remote |
+| **Postconditions** | The new device holds its key pairs and the keys sealed to it (the vault key, or the chosen projects' content keys) and, with a server, a device session; the pairing is used and can no longer be used again |
+| **Requirements** | FR-VK-08, FR-VK-09, FR-VK-10, FR-VK-18, FR-AC-09, FR-DV-05, FR-DV-08, FR-RM-06 |
 
 **Main Flow**
 
-1. On the Other device, the User chooses to add a device; the server opens a pairing and the device shows a
-   QR code with the pairing identifier and a one-time secret.
-2. The new device scans it, creates a key pair, and sends its public key, its name and platform with the
-   secret.
-3. The server notifies the Other device, which shows the new device's name and asks the User to approve.
-4. The Other device encrypts the vault key to the new device's public key and sends it with the approval.
-5. The new device claims the pairing with the secret; the server registers it, returns a device session and
-   the encrypted vault key, and marks the pairing claimed.
-6. The new device decrypts the vault key, stores both in secure storage, and continues as in UC-10 step 1
-   and step 4.
+1. On the Other device, the User chooses to add a device and picks its kind: a full device, or an agent
+   device and the projects it gets.
+2. The remote opens a pairing; the Other device shows a QR code with the pairing identifier and a one-time
+   secret, and an 8-character code without look-alike characters.
+3. The new device scans the QR code, or the User types the code (the CLI's only way); it creates its key
+   pairs and sends its public keys, its name, platform and client with the secret or the code.
+4. The Other device shows the new device's name and kind and asks the User to approve.
+5. The Other device seals the vault key, or the chosen projects' content keys, to the new device's
+   encryption key and sends them with the approval.
+6. The new device claims the pairing; with a server, the server registers it with its kind and projects
+   and returns a device session; in a folder or drive, the Other device adds it to the signed device list.
+7. The new device opens the keys sealed to it, stores them in secure storage, and continues as in UC-10
+   step 1 and step 6.
 
 **Alternative Flows**
 
 | ID | Condition | Outcome |
 | --- | --- | --- |
-| AF-01 | The pairing expired before it was claimed | The server refuses; both devices say to start again |
-| AF-02 | The secret is wrong | The server refuses without saying whether the pairing exists |
+| AF-01 | The pairing expired before it was claimed | The remote refuses; both devices say to start again |
+| AF-02 | The secret or code is wrong | The remote refuses without saying whether the pairing exists |
 | AF-03 | The User declines on the Other device | The pairing is closed; the new device says it was declined |
-| AF-04 | A second device tries to request an already requested pairing | The server refuses |
-| AF-05 | The new device has no camera | The app offers sign-in and the passphrase instead (UC-02, UC-10) |
-
+| AF-04 | A second device tries to request an already requested pairing | The remote refuses |
+| AF-05 | The new device has no camera | The User types the code instead |
+| AF-06 | An agent device is paired through a folder or drive | The Other device warns that it can reach every file of Mosaic's folder there, though it can decrypt only its projects, before showing the code |
+| AF-07 | An agent device is chosen with no project | The app asks for at least one project |
 ---
 
 ### UC-12: Change the vault passphrase
@@ -559,8 +670,8 @@ graph LR
 | **Name** | Change the vault passphrase |
 | **Actors** | User |
 | **Description** | The User replaces the vault passphrase without re-encrypting the vault |
-| **Preconditions** | The device is signed in, unlocked and online |
-| **Postconditions** | The server holds a new passphrase envelope; the recovery envelope and every item are unchanged |
+| **Preconditions** | The device is an unlocked full device, online |
+| **Postconditions** | The remote holds a new passphrase envelope; the recovery envelope and every item are unchanged |
 | **Requirements** | FR-VK-11 |
 
 **Main Flow**
@@ -568,7 +679,7 @@ graph LR
 1. The User enters the current passphrase and the new one twice.
 2. The app checks the current passphrase by unwrapping the current envelope.
 3. The app wraps the vault key with a key derived from the new passphrase, with a new salt.
-4. The server replaces the passphrase envelope.
+4. The remote replaces the passphrase envelope.
 5. The app says the passphrase changed on every device, which keep their vault key.
 
 **Alternative Flows**
@@ -589,15 +700,15 @@ graph LR
 | **Name** | Recover the vault |
 | **Actors** | User |
 | **Description** | The User who forgot the passphrase unlocks the vault with the recovery key and sets a new passphrase |
-| **Preconditions** | The device is signed in and online; the User has the recovery key |
-| **Postconditions** | The device holds the vault key; the server holds a new passphrase envelope |
+| **Preconditions** | The device is connected to the vault's remote and online; the User has the recovery key |
+| **Postconditions** | The device holds the vault key; the remote holds a new passphrase envelope |
 | **Requirements** | FR-VK-05, FR-VK-12 |
 
 **Main Flow**
 
 1. The User chooses to use the recovery key and enters it.
 2. The app unwraps the recovery envelope with it.
-3. The User chooses a new passphrase; the app wraps the vault key with it, and the server replaces the
+3. The User chooses a new passphrase; the app wraps the vault key with it, and the remote replaces the
    passphrase envelope.
 4. The app stores the vault key and continues to sync, reminding the User to keep the recovery key safe.
 
@@ -618,18 +729,21 @@ graph LR
 | **ID** | UC-14 |
 | **Name** | Manage devices |
 | **Actors** | User, Other device |
-| **Description** | The User sees every signed-in device and signs out one that is lost or unused |
-| **Preconditions** | The device is signed in and online |
-| **Postconditions** | The chosen device's session is ended and it has removed its secrets at its next contact |
-| **Requirements** | FR-DV-01, FR-DV-02, FR-DV-03, FR-DV-04 |
+| **Description** | The User sees every device of the vault and removes one that is lost, unused or no longer trusted |
+| **Preconditions** | The device is an unlocked full device and online |
+| **Postconditions** | The removed device's session is ended, it is off the device list, the keys it held are being replaced (UC-59), and it removes its secrets at its next contact |
+| **Requirements** | FR-DV-01, FR-DV-02, FR-DV-03, FR-DV-04, FR-DV-05, FR-DV-09, FR-VK-22 |
 
 **Main Flow**
 
-1. The User opens the devices list; the server returns each device's name, platform, sign-in date and last
-   activity, marking the current device.
-2. The User chooses to sign out another device and confirms.
-3. The server ends that device's session, sends `DeviceSignedOut` on its live connection and closes it.
-4. The signed-out device removes its tokens and vault key, and in the browser its cached vault, leaving an
+1. The User opens the devices list; the remote returns each device's name, platform, kind, an agent
+   device's projects, sign-in date and last activity, marking the current device.
+2. The User chooses to remove another device and confirms.
+3. With a server, the server ends that device's session, sends `DeviceSignedOut` on its live connection and
+   closes it; in a folder or drive, the app removes the device from the signed device list.
+4. The app starts the key replacement (UC-59) and offers to change the vault passphrase (UC-12) and, with a
+   server, reminds the User to change their account password.
+5. The removed device removes its tokens and keys, and in the browser its copy of the vault, leaving an
    installed app's vault folder in place.
 
 **Alternative Flows**
@@ -638,8 +752,9 @@ graph LR
 | --- | --- | --- |
 | AF-01 | The User picks the current device | The app offers to sign out (UC-06) instead |
 | AF-02 | The device belongs to another account | The server answers 404 |
-| AF-03 | The signed-out device is offline | It finds its session ended at its next renewal (UC-05 AF-01) and removes its secrets then |
-
+| AF-03 | The removed device is offline | It finds its session ended at its next renewal (UC-05 AF-01), or itself off the device list, and removes its secrets then |
+| AF-04 | The current device is an agent device | Removing devices is not offered |
+| AF-05 | The User changes an agent device's projects | The app continues in UC-60 |
 ---
 
 ### 2.3 Sync
@@ -653,34 +768,37 @@ graph LR
 | **ID** | UC-15 |
 | **Name** | Sync changes |
 | **Actors** | User, Other device |
-| **Description** | Every change on a device is encrypted, uploaded and announced, and every other device fetches, decrypts and merges it, within seconds when online |
-| **Preconditions** | The device is signed in and unlocked |
-| **Postconditions** | Every device of the account holds the same current version of every item, merged |
-| **Requirements** | FR-SY-01, FR-SY-02, FR-SY-03, FR-SY-04, FR-SY-06, FR-SY-08, FR-SY-09, FR-SY-10, FR-SY-11, FR-SY-12, FR-SY-13, FR-SY-14, FR-SY-15, FR-SY-16, FR-SY-18, FR-VK-13 |
+| **Description** | Every change on a device is encrypted, signed and uploaded to the remote, and every other device fetches, checks, decrypts and merges it, within seconds when online |
+| **Preconditions** | The device is unlocked and connected to the vault's remote |
+| **Postconditions** | Every device holds the same current version of every item it may receive, merged |
+| **Requirements** | FR-SY-01, FR-SY-02, FR-SY-03, FR-SY-04, FR-SY-06, FR-SY-08, FR-SY-09, FR-SY-10, FR-SY-11, FR-SY-12, FR-SY-13, FR-SY-14, FR-SY-15, FR-SY-16, FR-SY-18, FR-SY-20, FR-SY-21, FR-SY-22, FR-VK-13, FR-VK-16, FR-BL-02 |
 
 **Main Flow**
 
 1. The User changes something: a note, a file, or a record.
-2. The app encrypts the item's content and name with the vault key and uploads it, naming the revision it
-   was based on.
-3. The server checks the base, the item limit and the quota, stores the content as the item's only
-   revision with the account's next revision number, and announces `ItemsChanged`.
-4. Each Other device online fetches the announced revision, decrypts it, applies it, and for notes stores
-   it as the new merge base.
+2. The app encrypts the item's content and name with its content key, signs the revision with the device's
+   signing key, and uploads it, naming the revision it was based on and the content key.
+3. A server checks the base, the device's rights, the plan's item limit and quota, stores the content as
+   the item's only revision with the account's next revision number, and announces `ItemsChanged` to the
+   devices that may receive the item; a folder or drive stores it only if unchanged (UC-56 to UC-58).
+4. Each Other device online fetches the new revision, checks that its signature belongs to a device of the
+   vault allowed to make that change, decrypts it, applies it, and for notes stores it as the new merge base.
 5. The app shows the state as synced.
 
 **Alternative Flows**
 
 | ID | Condition | Outcome |
 | --- | --- | --- |
-| AF-01 | The base revision is stale (another device uploaded first) | The server answers 409 with the current revision; the app downloads it, merges (notes three-way, records field by field, files as a conflict copy, see UC-16) and uploads again |
+| AF-01 | The base revision is stale (another device uploaded first) | The remote refuses with the current revision; the app downloads it, merges (notes three-way, records field by field, files as a conflict copy, see UC-16) and uploads again |
 | AF-02 | The device is offline | The app queues the change, shows offline, and uploads when the connection returns |
 | AF-03 | The device reconnects | The app fetches the change feed from the last revision it saw and applies every newer item |
-| AF-04 | The upload would exceed the quota | The server answers 413 with the use and the quota; the app keeps the change local and shows the quota error |
+| AF-04 | The upload would exceed the quota | The server answers 413 with the use and the quota; the app keeps the change local, shows the quota error and, on the hosted server, offers a bigger plan (UC-73) |
 | AF-05 | The item is larger than the item limit | The server answers 413; the app shows which file is too large |
 | AF-06 | The access token is rejected | The app renews the session (UC-05) and retries |
-| AF-07 | The web version is installed and offline | It opens with the notes and records it cached and queues changes |
-
+| AF-07 | The web version is installed and offline | It opens with the notes and records it holds and queues changes |
+| AF-08 | A downloaded revision's signature is missing, invalid, or from a device not allowed to make the change | The app rejects it, keeps its own version, and reports the rejection in the sync state |
+| AF-09 | The device is an agent device | The server sends it only its projects' items and refuses its other uploads and every deletion |
+| AF-10 | The account on the hosted server has no active subscription | The server refuses the upload; the app keeps working on the device and offers the plans (UC-72) |
 ---
 
 ### UC-16: Resolve a conflict copy
@@ -722,7 +840,7 @@ graph LR
 | **Actors** | Other app, User |
 | **Description** | Files changed, added, moved or deleted in the vault folder by other apps are detected, indexed and synced |
 | **Preconditions** | An installed app with a vault folder |
-| **Postconditions** | The index and the server match the folder |
+| **Postconditions** | The index and the remote match the folder |
 | **Requirements** | FR-SY-17, FR-NO-19 |
 
 **Main Flow**
@@ -786,7 +904,7 @@ graph LR
 | **Description** | The User writes in live preview or in edit and read modes, with or without the toolbar |
 | **Preconditions** | A note is open |
 | **Postconditions** | The note's file holds the User's Markdown, unchanged elsewhere |
-| **Requirements** | FR-NO-04, FR-NO-05, FR-NO-06, FR-NO-07, FR-NO-08 |
+| **Requirements** | FR-NO-04, FR-NO-05, FR-NO-06, FR-NO-07, FR-NO-08, FR-CL-04 |
 
 **Main Flow**
 
@@ -803,6 +921,7 @@ graph LR
 | --- | --- | --- |
 | AF-01 | The file changed on disk while open (another app or a sync) | The app merges the outside change into the editor, or writes a conflict copy (UC-16) |
 | AF-02 | The file can no longer be written | The app keeps the text in the editor and says why |
+| AF-03 | The User writes the note from the CLI (`mosaic note edit`) | The CLI opens it in the editor named by `$VISUAL` or `$EDITOR`, or reads it from a file or standard input, and saves and syncs it when the editor closes |
 
 ---
 
@@ -913,7 +1032,7 @@ graph LR
 
 | ID | Condition | Outcome |
 | --- | --- | --- |
-| AF-01 | The file is larger than the item limit | The app refuses it before copying and says the limit |
+| AF-01 | The file is larger than the item limit (the plan's, on the hosted server) | The app refuses it before copying and says the limit |
 | AF-02 | The upload would exceed the quota | The file stays local; sync shows the quota error (UC-15 AF-04) |
 | AF-03 | The file type cannot be shown inside notes | The embed shows as a link that opens it with the system |
 
@@ -1026,6 +1145,7 @@ graph LR
 | --- | --- | --- |
 | AF-01 | The diagram is invalid | Export is not offered |
 | AF-02 | The User saves the image into the vault | It becomes an attachment and syncs |
+| AF-03 | The User exports a drawing from the CLI | The CLI writes the PNG or SVG file; drawings cannot be edited in a terminal |
 
 ---
 
@@ -1040,17 +1160,20 @@ graph LR
 | **ID** | UC-28 |
 | **Name** | Create a project |
 | **Actors** | User |
-| **Description** | The User creates a project to organize a body of work, and sees it among their projects |
-| **Preconditions** | The vault is unlocked |
-| **Postconditions** | The project exists with *To do*, *Doing* and *Done*, and syncs |
-| **Requirements** | FR-PJ-01, FR-PJ-04, FR-PJ-09 |
+| **Description** | The User creates a normal project of tasks or an issue project of issues and milestones, with a name and a key, and sees it among their projects |
+| **Preconditions** | The vault is unlocked on a full device |
+| **Postconditions** | The project exists with its kind, key, content key, three columns and a *Board* view, and syncs |
+| **Requirements** | FR-PJ-01, FR-PJ-04, FR-PJ-09, FR-PJ-11, FR-PJ-12, FR-VW-02, FR-VK-15 |
 
 **Main Flow**
 
-1. The User opens the projects list, which shows each project with its open tasks, and chooses to create
-   one.
-2. The User enters a name.
-3. The app checks the name is unique ignoring case, and creates the project and its three columns.
+1. The User opens the projects list, which shows each project with its kind, key and open work items, and
+   chooses to create one.
+2. The User picks the kind, normal or issue, and enters a name; the app suggests a key from the name, which
+   the User may change.
+3. The app checks the name is unique ignoring case and the key is valid and unique, creates the project
+   with a new content key, its columns (*To do*, *Doing* and *Done*, or *To do*, *Doing* and *Closed*) and a
+   board view named *Board*, and, for an issue project, its issue counter.
 4. The app opens the new project's board.
 
 **Alternative Flows**
@@ -1059,7 +1182,8 @@ graph LR
 | --- | --- | --- |
 | AF-01 | The name is empty | The app asks for one |
 | AF-02 | Another project has the name, ignoring case | The app says so |
-
+| AF-03 | The key is empty, longer than 20 characters, has other characters than lowercase letters, digits and hyphens, or is taken | The app says why |
+| AF-04 | The device is an agent device | The CLI refuses: an agent device cannot create a project |
 ---
 
 ### UC-29: Rename a project
@@ -1069,21 +1193,23 @@ graph LR
 | **ID** | UC-29 |
 | **Name** | Rename a project |
 | **Actors** | User |
-| **Description** | The User changes a project's name |
+| **Description** | The User changes a project's name or key |
 | **Preconditions** | The project exists |
-| **Postconditions** | The project has the new name |
-| **Requirements** | FR-PJ-02 |
+| **Postconditions** | The project has the new name or key; its issues are addressed by the new key |
+| **Requirements** | FR-PJ-02, FR-PJ-11 |
 
 **Main Flow**
 
 1. The User renames the project.
 2. The app checks the new name is unique ignoring case, and saves it.
+3. The User may change the project's key; the app checks it is valid and unique, and saves it.
 
 **Alternative Flows**
 
 | ID | Condition | Outcome |
 | --- | --- | --- |
 | AF-01 | The name is empty or taken | The app says why |
+| AF-02 | The key is invalid or taken | The app says why |
 
 ---
 
@@ -1096,14 +1222,14 @@ graph LR
 | **Actors** | User |
 | **Description** | The User adds, renames, reorders and removes a board's columns, keeping between 2 and 8 |
 | **Preconditions** | The project's board is open |
-| **Postconditions** | The board has the User's columns; no task was lost |
+| **Postconditions** | The board has the User's columns; no work item was lost |
 | **Requirements** | FR-PJ-05, FR-PJ-06, FR-PJ-07, FR-PJ-08 |
 
 **Main Flow**
 
 1. The User adds a column with a name, renames one, or drags one to another position.
 2. The app checks the count and the name's uniqueness, and saves.
-3. The User removes a column; if it holds tasks, the app asks which column they move to, suggesting the
+3. The User removes a column; if it holds work items, the app asks which column they move to, suggesting the
    one to its left (or the right one for the first column), moves them, and removes the column.
 
 **Alternative Flows**
@@ -1113,7 +1239,7 @@ graph LR
 | AF-01 | The board already has 8 columns | Adding is not offered |
 | AF-02 | The board has 2 columns | Removing is not offered |
 | AF-03 | The name is empty or used in the board | The app says why |
-| AF-04 | A reorder changes which column is last | Tasks in the new last column become done; tasks in the old last column reopen (UC-34) |
+| AF-04 | A reorder changes which column is last | Tasks in the new last column become done and issues there close as *completed*; those in the old last column reopen (UC-34, UC-63) |
 
 ---
 
@@ -1124,25 +1250,29 @@ graph LR
 | **ID** | UC-31 |
 | **Name** | Delete a project |
 | **Actors** | User |
-| **Description** | The User deletes a project, choosing what happens to its tasks |
-| **Preconditions** | The project exists and is not the Inbox |
-| **Postconditions** | The project is in the Trash; its tasks are in the Inbox or in the Trash |
-| **Requirements** | FR-PJ-03, FR-PJ-10, FR-TR-01 |
+| **Description** | The User deletes a project, choosing what happens to its work items |
+| **Preconditions** | The project exists and is not the Inbox; the device is a full device |
+| **Postconditions** | The project is in the Trash; a normal project's tasks are in the Inbox or the Trash; an issue project's issues and milestones are in another issue project or the Trash |
+| **Requirements** | FR-PJ-03, FR-PJ-10, FR-TR-01, FR-IS-06 |
 
 **Main Flow**
 
 1. The User asks to delete the project.
-2. The app asks whether its tasks move to the Inbox or go to the Trash with it.
-3. The app moves the tasks to the Inbox's first column, or trashes them, and trashes the project.
+2. For a normal project, the app asks whether its tasks move to the Inbox or go to the Trash with it; for an
+   issue project, whether its issues and milestones move to another issue project the User picks or go to
+   the Trash with it.
+3. The app moves the tasks to the Inbox's first column, or the issues and milestones to the other project,
+   where the issues get new numbers on their next sync, or trashes them, and trashes the project.
 
 **Alternative Flows**
 
 | ID | Condition | Outcome |
 | --- | --- | --- |
 | AF-01 | The project is the Inbox | Deleting is not offered |
-| AF-02 | The project has no tasks | The app trashes it without asking |
+| AF-02 | The project has no work items | The app trashes it without asking |
 | AF-03 | The User cancels | Nothing changes |
-
+| AF-04 | No other issue project exists | Moving the issues is not offered |
+| AF-05 | The device is an agent device | The CLI refuses: an agent device cannot delete |
 ---
 
 ### UC-32: Create a task
@@ -1151,7 +1281,7 @@ graph LR
 | --- | --- |
 | **ID** | UC-32 |
 | **Name** | Create a task |
-| **Actors** | User |
+| **Actors** | User, Agent device |
 | **Description** | The User creates a task with a title and any details |
 | **Preconditions** | The vault is unlocked |
 | **Postconditions** | The task is in its project's first column and syncs |
@@ -1159,9 +1289,9 @@ graph LR
 
 **Main Flow**
 
-1. The User creates a task from the dashboard, a list or a board, and enters its title.
-2. The User optionally sets a description, due date and time, tags, a Pomodoro estimate, links to notes and
-   subtasks, and picks a project.
+1. The User creates a task from the dashboard or any view of a normal project, and enters its title.
+2. The User optionally sets a description, start date, due date and time, tags, a Pomodoro estimate, links to
+   notes and subtasks, and picks a project.
 3. The app validates and saves the task in the project's first column, or the Inbox's if no project was
    picked.
 
@@ -1173,6 +1303,7 @@ graph LR
 | AF-02 | A time is set without a date | The app asks for the date |
 | AF-03 | The estimate is below 1 | The app refuses it |
 | AF-04 | A linked note does not exist | The app offers to create it (UC-18) |
+| AF-05 | The start date is after the due date | The app says why |
 
 ---
 
@@ -1182,7 +1313,7 @@ graph LR
 | --- | --- |
 | **ID** | UC-33 |
 | **Name** | Edit a task |
-| **Actors** | User |
+| **Actors** | User, Agent device |
 | **Description** | The User changes a task's details, subtasks, links or project |
 | **Preconditions** | The task exists |
 | **Postconditions** | The task holds the changes and syncs |
@@ -1203,31 +1334,31 @@ graph LR
 
 ---
 
-### UC-34: Move a task on its board or list
+### UC-34: Move a work item across columns
 
 | Field | Value |
 | --- | --- |
 | **ID** | UC-34 |
-| **Name** | Move a task on its board or list |
-| **Actors** | User |
-| **Description** | The User works a project's tasks in the list or on the board, moving them between columns, which completes or reopens them at the last column |
-| **Preconditions** | The project's list or board is open |
-| **Postconditions** | The task is in its new column and position; its done state matches the column |
+| **Name** | Move a work item across columns |
+| **Actors** | User, Agent device |
+| **Description** | The User works a project's work items in its views, moving them between columns, which completes or closes them at the last column and reopens them out of it |
+| **Preconditions** | A view of the project is open |
+| **Postconditions** | The work item is in its new column and position; its done or closed state matches the column |
 | **Requirements** | FR-TK-09, FR-TK-10, FR-TK-11, FR-TK-12 |
 
 **Main Flow**
 
-1. The User switches between the list and the board; both show the same tasks.
+1. The User opens any view of the project; every view shows the same work items.
 2. The User drags a card to another column or position, or moves it with the keyboard.
-3. The app saves the column and position; a task moved into the last column is done, and one moved out of
-   it is reopened.
+3. The app saves the column and position; a task moved into the last column is done, an issue is closed as
+   *completed* (UC-63), and one moved out of it is reopened.
 
 **Alternative Flows**
 
 | ID | Condition | Outcome |
 | --- | --- | --- |
-| AF-01 | The User ticks a task in the list | It moves to the last column and is done (UC-36) |
-| AF-02 | The User unticks a done task in the list | It moves to the first column and reopens |
+| AF-01 | The User ticks a task in a list or table | It moves to the last column and is done (UC-36) |
+| AF-02 | The User unticks a done task in a list or table | It moves to the first column and reopens |
 | AF-03 | The task repeats and enters the last column | The next occurrence is created (UC-36) |
 
 ---
@@ -1268,7 +1399,7 @@ graph LR
 | --- | --- |
 | **ID** | UC-36 |
 | **Name** | Complete a task |
-| **Actors** | User |
+| **Actors** | User, Agent device |
 | **Description** | The User marks a task done; a repeating task gets its next occurrence |
 | **Preconditions** | The task is open |
 | **Postconditions** | The task is in the last column and done; a repeating task has a new open occurrence |
@@ -1276,7 +1407,7 @@ graph LR
 
 **Main Flow**
 
-1. The User ticks the task, from the dashboard, the list or the board.
+1. The User ticks the task, from the dashboard or any view.
 2. The app moves it to its board's last column and records its completion time.
 3. If the task repeats, the app creates the next occurrence with the next due date (from the schedule, or
    the completion date plus the days), in the first column, carrying the task's details.
@@ -1290,32 +1421,32 @@ graph LR
 
 ---
 
-### UC-37: Turn a checklist line into a task
+### UC-37: Turn a checklist line into a work item
 
 | Field | Value |
 | --- | --- |
 | **ID** | UC-37 |
-| **Name** | Turn a checklist line into a task |
+| **Name** | Turn a checklist line into a work item |
 | **Actors** | User |
-| **Description** | The User promotes a checklist line in a note to a full task |
-| **Preconditions** | A note with a checklist line is open |
-| **Postconditions** | A task exists with the line's text; the line is a link to it |
+| **Description** | The User promotes a checklist line in a note to a task, or to an issue in an issue project |
+| **Preconditions** | A note with a checklist line is open on a full device |
+| **Postconditions** | A task or an issue exists with the line's text; the line is a link to it |
 | **Requirements** | FR-TK-17, FR-TK-18 |
 
 **Main Flow**
 
-1. The User chooses *turn into task* on a checklist line.
+1. The User chooses *turn into a work item* on a checklist line.
 2. The app offers the Inbox, or another project the User picks.
-3. The app creates the task titled with the line's text in that project's first column.
-4. The app rewrites the line as a link to the task, and saves the note.
+3. The app creates a task titled with the line's text in that project's first column, or an issue when the
+   project is an issue project (UC-61).
+4. The app rewrites the line as a link to the work item, and saves the note.
 
 **Alternative Flows**
 
 | ID | Condition | Outcome |
 | --- | --- | --- |
 | AF-01 | The line's text is longer than 200 characters | The app proposes the first 200 for the title and puts the rest in the description |
-| AF-02 | The User only ticks the line | Only the note changes; no task is touched or shown elsewhere |
-
+| AF-02 | The User only ticks the line | Only the note changes; no work item is touched or shown elsewhere |
 ---
 
 ### 2.6 Today and Calendar
@@ -1329,7 +1460,7 @@ graph LR
 | **ID** | UC-38 |
 | **Name** | View the Today dashboard |
 | **Actors** | User |
-| **Description** | The app opens on today: tasks, events, notes, tools and Pomodoro |
+| **Description** | The app opens on today: work items, events, notes, tools and Pomodoro |
 | **Preconditions** | The vault is unlocked |
 | **Postconditions** | None |
 | **Requirements** | FR-TD-01, FR-TD-02, FR-TD-03, FR-TD-06, FR-TD-07, FR-TD-08 |
@@ -1337,46 +1468,48 @@ graph LR
 **Main Flow**
 
 1. The User opens the app on any platform; it shows the Today dashboard.
-2. The app lists the open tasks due today or overdue from every project, marking overdue ones, and the open
-   tasks planned for today or an earlier day.
+2. The app lists the open work items due today or overdue from every project, the open issues of milestones
+   due today or overdue, marking overdue ones, and the open work items planned for today or an earlier day.
 3. The app lists today's events from Mosaic's calendar and the subscribed calendars.
-4. The app shows the recent and pinned notes, a new-note action, links to the calendar, boards, drawings
+4. The app shows the recent and pinned notes, a new-note action, links to the calendar, projects, drawings
    and Pomodoro, and the Focus button.
 
 **Alternative Flows**
 
 | ID | Condition | Outcome |
 | --- | --- | --- |
-| AF-01 | Nothing is due or planned | The app says the day is clear and offers to plan a task (UC-39) |
+| AF-01 | Nothing is due or planned | The app says the day is clear and offers to plan a work item (UC-39) |
 | AF-02 | A subscription could not refresh | Its events show from the cache, marked as possibly out of date |
 | AF-03 | The day changes while the dashboard is open | The lists refresh for the new day |
+| AF-04 | The User runs `mosaic today` | The CLI prints the same lists, and JSON with `--json` |
 
 ---
 
-### UC-39: Plan a task for today
+### UC-39: Plan a work item for today
 
 | Field | Value |
 | --- | --- |
 | **ID** | UC-39 |
-| **Name** | Plan a task for today |
+| **Name** | Plan a work item for today |
 | **Actors** | User |
-| **Description** | The User adds an open task to today's list by hand, or takes it off |
-| **Preconditions** | The task is open |
-| **Postconditions** | The task has a today plan for today, or none |
+| **Description** | The User adds an open work item to today's list by hand, or takes it off |
+| **Preconditions** | The work item is open |
+| **Postconditions** | The work item has a today plan for today, or none |
 | **Requirements** | FR-TD-04, FR-TD-05 |
 
 **Main Flow**
 
-1. The User chooses *add to today* on a task, from a list, a board or the dashboard's suggestions.
-2. The app records a today plan with today's date; the task appears on the dashboard until done.
+1. The User chooses *add to today* on a work item, from any view or the dashboard's suggestions.
+2. The app records a today plan with today's date; the work item appears on the dashboard until done
+   or closed.
 3. The User may remove it from today; the app deletes the plan.
 
 **Alternative Flows**
 
 | ID | Condition | Outcome |
 | --- | --- | --- |
-| AF-01 | The task is already due today or overdue | It is already listed; the action is not offered |
-| AF-02 | The task is done | The action is not offered |
+| AF-01 | The work item is already due today or overdue | It is already listed; the action is not offered |
+| AF-02 | The work item is done or closed | The action is not offered |
 
 ---
 
@@ -1387,7 +1520,7 @@ graph LR
 | **ID** | UC-40 |
 | **Name** | Browse the calendar |
 | **Actors** | User |
-| **Description** | The User looks at events and due tasks by month, week, day or agenda |
+| **Description** | The User looks at events and due work items by month, week, day or agenda |
 | **Preconditions** | The vault is unlocked |
 | **Postconditions** | None |
 | **Requirements** | FR-CA-01, FR-CA-05, FR-CA-06 |
@@ -1396,7 +1529,7 @@ graph LR
 
 1. The User opens the calendar and picks a view.
 2. The app shows Mosaic's events, the occurrences of repeating events, the subscribed calendars' events and
-   the tasks with a due date, each in its color.
+   the work items with a due date, each in its color.
 3. The User moves between periods and opens an entry.
 
 **Alternative Flows**
@@ -1404,7 +1537,7 @@ graph LR
 | ID | Condition | Outcome |
 | --- | --- | --- |
 | AF-01 | The User opens a subscribed event | It shows read-only |
-| AF-02 | The User opens a task | It opens in the task view (UC-33) |
+| AF-02 | The User opens a work item | It opens in its detail view (UC-33 or UC-62) |
 
 ---
 
@@ -1425,7 +1558,7 @@ graph LR
 1. The User creates an event, or opens one, and sets its title, start and end or all-day date, and
    optionally place, notes, reminders and repeat rule.
 2. The app validates and saves it; each device schedules a notification for each reminder.
-3. At a reminder's time, each signed-in device notifies the User.
+3. At a reminder's time, each full device notifies the User.
 
 **Alternative Flows**
 
@@ -1437,22 +1570,22 @@ graph LR
 
 ---
 
-### UC-42: Reschedule a task on the calendar
+### UC-42: Reschedule a work item on the calendar
 
 | Field | Value |
 | --- | --- |
 | **ID** | UC-42 |
-| **Name** | Reschedule a task on the calendar |
+| **Name** | Reschedule a work item on the calendar |
 | **Actors** | User |
-| **Description** | The User drags a due-dated task to another day |
-| **Preconditions** | The task has a due date and shows on the calendar |
-| **Postconditions** | The task's due date is the new day, its time unchanged |
+| **Description** | The User drags a due-dated work item to another day |
+| **Preconditions** | The work item has a due date and shows on the calendar |
+| **Postconditions** | The work item's due date is the new day, its time unchanged |
 | **Requirements** | FR-CA-07 |
 
 **Main Flow**
 
-1. The User drags the task to another day.
-2. The app changes the task's due date, keeping its time, and saves.
+1. The User drags the work item to another day.
+2. The app changes the work item's due date, keeping its time, and saves.
 
 **Alternative Flows**
 
@@ -1492,6 +1625,7 @@ graph LR
 | AF-03 | The feed cannot be fetched or parsed | The app says why and does not save the subscription |
 | AF-04 | The feed is too large or too slow (web version) | The server stops and answers with an error |
 | AF-05 | A later refresh fails | The cached events stay, marked as possibly out of date |
+| AF-06 | The web version has no Mosaic server | The app says subscribed calendars cannot be shown on the web without one; installed apps and the CLI still fetch them |
 
 ---
 
@@ -1532,16 +1666,16 @@ graph LR
 | **ID** | UC-45 |
 | **Name** | Start a session |
 | **Actors** | User, Other device |
-| **Description** | The User starts a focus session, alone or for a task, from the dashboard or the Pomodoro view |
+| **Description** | The User starts a focus session, alone or for a work item, from the dashboard or the Pomodoro view |
 | **Preconditions** | The vault is unlocked |
-| **Postconditions** | One running session exists with its end time; every signed-in device shows it and has a notification scheduled |
+| **Postconditions** | One running session exists with its end time; every full device shows it and has a notification scheduled |
 | **Requirements** | FR-PO-01, FR-PO-02, FR-PO-03, FR-PO-04, FR-PO-05, FR-TD-09 |
 
 **Main Flow**
 
-1. The User presses Focus, or ▶ on a task.
-2. The app creates a running focus session with its end time (now plus the focus length), tied to the task
-   if one was chosen, and schedules a notification for the end.
+1. The User presses Focus, or ▶ on a work item.
+2. The app creates a running focus session with its end time (now plus the focus length), tied to the work
+   item if one was chosen, and schedules a notification for the end.
 3. Sync announces the session; each Other device shows the countdown computed from the end time and
    schedules its own notification.
 
@@ -1562,7 +1696,7 @@ graph LR
 | **ID** | UC-46 |
 | **Name** | Pause, resume or stop a session |
 | **Actors** | User, Other device |
-| **Description** | The User pauses, resumes or stops the running session from any signed-in device |
+| **Description** | The User pauses, resumes or stops the running session from any full device |
 | **Preconditions** | A session is running or paused |
 | **Postconditions** | Every device shows the session's new state; notifications match it |
 | **Requirements** | FR-PO-06, FR-PO-07 |
@@ -1590,16 +1724,17 @@ graph LR
 | **ID** | UC-47 |
 | **Name** | Finish a session |
 | **Actors** | User, Other device |
-| **Description** | A session reaches its end; the end rings everywhere, the focus counts toward its task, and a break is offered |
+| **Description** | A session reaches its end; the end rings everywhere, the focus counts toward its work item, and a break is offered |
 | **Preconditions** | A session is running |
-| **Postconditions** | The session is completed; a focus session tied to a task counts toward its estimate |
+| **Postconditions** | The session is completed; a focus session tied to a work item counts toward its estimate |
 | **Requirements** | FR-PO-04, FR-PO-08, FR-PO-11 |
 
 **Main Flow**
 
-1. The end time arrives; every signed-in device's scheduled notification rings, even in the background.
+1. The end time arrives; every full device's scheduled notification rings, even in the background.
 2. The first device to see it marks the session completed.
-3. For a focus session tied to a task, the app adds it to the task's count shown against its estimate.
+3. For a focus session tied to a work item, the app adds it to the work item's count shown against its
+   estimate.
 4. The app offers a short break, or a long break after the configured number of focus sessions; the User
    starts it or skips it.
 
@@ -1609,7 +1744,7 @@ graph LR
 | --- | --- | --- |
 | AF-01 | No device was running when the end passed | The next device to open marks it completed |
 | AF-02 | The session was a break | The app offers the next focus session |
-| AF-03 | The task now exceeds its estimate | The count shows above the estimate |
+| AF-03 | The work item now exceeds its estimate | The count shows above the estimate |
 
 ---
 
@@ -1628,14 +1763,14 @@ graph LR
 **Main Flow**
 
 1. The User opens the focus history and picks a period.
-2. The app sums the completed focus sessions per day, per project and per task, and shows them.
+2. The app sums the completed focus sessions per day, per project and per work item, and shows them.
 
 **Alternative Flows**
 
 | ID | Condition | Outcome |
 | --- | --- | --- |
 | AF-01 | No sessions in the period | The app says so |
-| AF-02 | A session's task was deleted | Its time shows under "deleted task" |
+| AF-02 | A session's work item was deleted | Its time shows under "deleted work item" |
 
 ---
 
@@ -1676,10 +1811,10 @@ graph LR
 | **ID** | UC-50 |
 | **Name** | Delete to the Trash |
 | **Actors** | User |
-| **Description** | The User deletes a note, drawing, attachment, folder, task or event; it goes to the Trash |
+| **Description** | The User deletes a note, drawing, attachment, folder, work item, milestone or event; it goes to the Trash |
 | **Preconditions** | The item exists |
-| **Postconditions** | The item is trashed on every device and on the server, with its deletion time |
-| **Requirements** | FR-TR-01, FR-TR-05 |
+| **Postconditions** | The item is trashed on every device and in the remote, with its deletion time |
+| **Requirements** | FR-TR-01, FR-TR-05, FR-IS-11 |
 
 **Main Flow**
 
@@ -1695,6 +1830,8 @@ graph LR
 | AF-01 | A folder is deleted | Its contents go to the Trash with it |
 | AF-02 | A project is deleted | As UC-31 |
 | AF-03 | The Inbox | Cannot be deleted |
+| AF-04 | A milestone is deleted | It is cleared from its issues |
+| AF-05 | The device is an agent device | The CLI refuses: an agent device cannot delete |
 
 ---
 
@@ -1723,6 +1860,8 @@ graph LR
 | AF-01 | A file with the same name now exists in the folder | The app restores it with a numbered name |
 | AF-02 | A task's project no longer exists | The task is restored to the Inbox's first column |
 | AF-03 | A task's column no longer exists | The task is restored to its project's first column |
+| AF-04 | An issue's or a milestone's project is in the Trash | The project is restored with it |
+| AF-05 | An issue's or a milestone's project is gone for good | The app asks for an issue project to restore it into |
 
 ---
 
@@ -1735,13 +1874,13 @@ graph LR
 | **Actors** | User |
 | **Description** | The User removes an item from the Trash for good, or empties the Trash |
 | **Preconditions** | The item is in the Trash; the device is online |
-| **Postconditions** | The item is gone from every device and the server |
+| **Postconditions** | The item and its history are gone from every device and the remote |
 | **Requirements** | FR-TR-04 |
 
 **Main Flow**
 
 1. The User deletes an item permanently, or empties the Trash, and confirms.
-2. The server deletes each item and its content, and announces the change.
+2. The remote deletes each item, its content and its history, and the change reaches the other devices.
 3. Every device removes it from its Trash.
 
 **Alternative Flows**
@@ -1750,6 +1889,7 @@ graph LR
 | --- | --- | --- |
 | AF-01 | The device is offline | The app queues the deletion and runs it when online |
 | AF-02 | The item belongs to another account | The server answers 404 |
+| AF-03 | The device is an agent device | The CLI refuses: an agent device cannot delete |
 
 ---
 
@@ -1759,16 +1899,16 @@ graph LR
 | --- | --- |
 | **ID** | UC-53 |
 | **Name** | Purge expired Trash items |
-| **Actors** | Scheduler |
-| **Description** | Once a day, the server deletes every item trashed more than 30 days earlier |
-| **Preconditions** | The server is running |
-| **Postconditions** | No item trashed more than 30 days ago remains on the server |
-| **Requirements** | FR-TR-06 |
+| **Actors** | Scheduler, Other device |
+| **Description** | Once a day, every item trashed more than 30 days earlier is deleted: by the server's job, or in a folder or drive by the first full device to sync that day |
+| **Preconditions** | The server is running, or a full device syncs through a folder or drive |
+| **Postconditions** | No item trashed more than 30 days ago remains in the remote |
+| **Requirements** | FR-TR-06, FR-TR-07 |
 
 **Main Flow**
 
-1. The daily job finds every item whose trash time is more than 30 days old.
-2. It deletes each item and its stored content, lowering the account's stored total.
+1. The server's daily job finds every item whose trash time is more than 30 days old.
+2. It deletes each item, its stored content and its history, lowering the account's stored total.
 3. It announces the removals; devices remove the items from their Trash at their next sync.
 
 **Alternative Flows**
@@ -1777,6 +1917,787 @@ graph LR
 | --- | --- | --- |
 | AF-01 | An item was restored before the job ran | Its trash time is cleared, so it is not purged |
 | AF-02 | Deleting a stored content file fails | The job logs it and retries on its next run |
+| AF-03 | The vault syncs through a folder or drive | The first full device to sync each day deletes the expired items' files, and records the day so that other devices skip it |
+---
+
+### 2.9 Remotes, Keys and Agents
+
+---
+
+### UC-54: Choose where to keep the data
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-54 |
+| **Name** | Choose where to keep the data |
+| **Actors** | User |
+| **Description** | When the app or the CLI first opens, the User chooses how the vault is kept: on this device only, a folder on this computer, Dropbox, OneDrive, or a Mosaic server |
+| **Preconditions** | The app or the CLI opens with no vault on the device |
+| **Postconditions** | The device has its key pairs and a vault with the Inbox and its *Board* view, kept on the device or connected to the chosen remote |
+| **Requirements** | FR-RM-01, FR-RM-02, FR-VK-06, FR-VK-17, FR-VK-23, FR-PJ-03, FR-PJ-04, FR-VW-02 |
+
+**Main Flow**
+
+1. The app asks how to keep the data, offering a folder on this computer only on Linux and Windows, and a
+   Mosaic server at an address, the hosted one by default.
+2. On an installed app, the User picks the vault folder, empty or already holding notes such as an Obsidian
+   vault; the CLI uses its own data folder.
+3. The app creates the device's encryption and signing key pairs, the Inbox with its three columns and its
+   *Board* view, and indexes the folder.
+4. For a folder, Dropbox or OneDrive, the app connects to it (UC-56 to UC-58); for a Mosaic server, the User
+   registers or signs in (UC-01 to UC-03).
+5. If the remote holds no vault yet, the app continues to UC-09; if it does, to UC-10 or UC-11; on this
+   device only, the app opens the Today dashboard with the vault unencrypted.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The User picks *on this device only* in the web version | The app keeps the vault in the browser's storage and warns that clearing the site's data deletes it |
+| AF-02 | The chosen folder cannot be read or written | The app says so and asks for another folder |
+| AF-03 | The server address does not answer as a Mosaic server | The app says so and keeps the choice open |
+| AF-04 | The User changes the answer later | The app continues in UC-55 |
+
+---
+
+### UC-55: Move the vault to another remote
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-55 |
+| **Name** | Move the vault to another remote |
+| **Actors** | User, Other device |
+| **Description** | The User moves the whole vault from one way of keeping it to another, such as from this device to a drive, or from the hosted server to a drive when a subscription ends |
+| **Preconditions** | The device is an unlocked full device and online |
+| **Postconditions** | The vault and its keys are in the new remote; the old remote records the move; every other device asks to be connected to the new remote |
+| **Requirements** | FR-RM-05, FR-BL-10 |
+
+**Main Flow**
+
+1. The User chooses the new remote, and connects to it or signs in as in UC-54 step 4.
+2. If the vault has no keys yet, the app creates them (UC-09); otherwise it stores the existing envelopes,
+   wrapped content keys and device list in the new remote.
+3. The app uploads every item to the new remote, showing its progress.
+4. The app records the move in the old remote and stops using it.
+5. Each Other device, at its next sync with the old remote, finds the move and asks the User to connect it
+   to the new remote.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The new remote already holds a vault | The app refuses, so as not to mix two vaults |
+| AF-02 | The upload is interrupted | The app resumes it at its next start; the old remote stays in use until the move completes |
+| AF-03 | The vault exceeds the new remote's quota | The app says how much is over and stops before recording the move |
+| AF-04 | The old remote is the hosted server after the subscription ended | The server still serves the vault for download until it deletes it (UC-76) |
+| AF-05 | The User moves the vault back to this device only | The app keeps the vault on the device and stops syncing; the keys stay in secure storage |
+
+---
+
+### UC-56: Sync through a folder on the computer
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-56 |
+| **Name** | Sync through a folder on the computer |
+| **Actors** | User, Other device |
+| **Description** | The desktop app and the CLI on one Linux or Windows computer sync through an encrypted folder the User picks, with no account, drive or server |
+| **Preconditions** | The device is the desktop app or the CLI on Linux or Windows |
+| **Postconditions** | The folder holds the encrypted vault; each program sees the other's changes at once |
+| **Requirements** | FR-RM-02, FR-RM-04, FR-SY-24, FR-SY-25, FR-DV-07, FR-DV-08 |
+
+**Main Flow**
+
+1. The User picks a folder for the remote, other than the vault folder.
+2. The app writes there only encrypted items under random names, the envelopes, the wrapped content keys,
+   the signed device list and the issue counters.
+3. Each upload takes a short lock in the folder and writes the item only if its current revision is the one
+   the change was based on.
+4. Each program watches the folder and syncs the other's changes as they appear.
+5. A second program joins with the passphrase (UC-10) or a pairing carried as files (UC-11).
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The item changed since the change's base | The upload is refused as a conflict (UC-15 AF-01) |
+| AF-02 | A lock is left behind by a program that stopped | The lock expires after a short time and the next writer takes it |
+| AF-03 | The folder becomes unreachable | The app shows the sync state as failing with the reason and queues the changes |
+
+---
+
+### UC-57: Sync through Dropbox
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-57 |
+| **Name** | Sync through Dropbox |
+| **Actors** | User, Drive, Other device |
+| **Description** | The vault syncs, end-to-end encrypted, through Mosaic's app folder in the User's Dropbox, with no Mosaic account |
+| **Preconditions** | The User has a Dropbox account |
+| **Postconditions** | Mosaic's app folder holds the encrypted vault; changes reach the other online devices within 5 seconds |
+| **Requirements** | FR-RM-03, FR-RM-04, FR-RM-07, FR-SY-24, FR-SY-25, FR-SY-26 |
+
+**Main Flow**
+
+1. The User chooses Dropbox; the app signs in with OAuth and PKCE, asking only for Mosaic's app folder (in
+   the CLI, the User copies the code the browser shows), and keeps the tokens in secure storage.
+2. The app writes there only encrypted items under random names, key envelopes, the signed device list,
+   pairing files and the issue counters.
+3. Each upload is conditional on the file's current revision.
+4. The app waits on Dropbox's long polling and fetches the changed files as soon as it answers.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The file's revision changed since the change's base | Dropbox refuses; the app treats it as a conflict (UC-15 AF-01) |
+| AF-02 | Dropbox limits the requests | The app waits at least as long as Dropbox asks, and shows the sync state as delayed |
+| AF-03 | The sign-in expires or is revoked | The app asks the User to connect again and queues the changes |
+| AF-04 | The User disconnects Dropbox | The app removes its tokens; the vault stays on the device |
+| AF-05 | The Dropbox account is full | The app shows the drive's storage error |
+
+---
+
+### UC-58: Sync through OneDrive
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-58 |
+| **Name** | Sync through OneDrive |
+| **Actors** | User, Drive, Other device |
+| **Description** | The vault syncs, end-to-end encrypted, through Mosaic's app folder in the User's OneDrive, with no Mosaic account |
+| **Preconditions** | The User has a Microsoft account with OneDrive |
+| **Postconditions** | Mosaic's app folder holds the encrypted vault; changes reach the other online devices within 15 seconds |
+| **Requirements** | FR-RM-03, FR-RM-04, FR-RM-07, FR-SY-24, FR-SY-25, FR-SY-26 |
+
+**Main Flow**
+
+1. The User chooses OneDrive; the app signs in with OAuth and PKCE, asking only for Mosaic's app folder (in
+   the CLI, through the device code flow), and keeps the tokens in secure storage.
+2. The app writes there only encrypted items under random names, key envelopes, the signed device list,
+   pairing files and the issue counters.
+3. Each upload is conditional on the item's current version tag.
+4. The app checks the folder's delta every few seconds and fetches the changed files.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The item's version tag changed since the change's base | OneDrive refuses; the app treats it as a conflict (UC-15 AF-01) |
+| AF-02 | OneDrive limits the requests | The app waits at least as long as OneDrive asks, and shows the sync state as delayed |
+| AF-03 | The sign-in expires or is revoked | The app asks the User to connect again and queues the changes |
+| AF-04 | The User disconnects OneDrive | The app removes its tokens; the vault stays on the device |
+| AF-05 | The OneDrive account is full | The app shows the drive's storage error |
+
+The design step of this use case starts with a spike that confirms OneDrive refuses an upload whose
+version tag is stale; if it does not, the use case stops there and goes back to the owner.
+
+---
+
+### UC-59: Replace keys after removing a device
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-59 |
+| **Name** | Replace keys after removing a device |
+| **Actors** | User, Other device |
+| **Description** | After a device is removed, every key it held is replaced and what those keys protected is re-encrypted, so the removed device cannot read anything written afterwards |
+| **Preconditions** | A device was just removed (UC-14) or taken off a project (UC-60); the current device is an unlocked full device |
+| **Postconditions** | Every key the removed device held is replaced and retired; every affected item is re-encrypted; the remaining devices hold the new keys |
+| **Requirements** | FR-VK-19, FR-VK-20, FR-VK-21, FR-DV-09 |
+
+**Main Flow**
+
+1. The app lists the keys the removed device held: the content keys of an agent device's projects, or, for
+   a full device, the vault key and every content key.
+2. For a full device, the User enters the vault passphrase; the app creates a new vault key, wraps it with
+   the passphrase and a fresh salt, generates a new recovery key, shows it once and asks the User to confirm
+   they saved it.
+3. The app creates a new content key for each affected key, wraps it with the vault key, and seals it to
+   each remaining device that held the old one.
+4. The app re-encrypts every affected item with its new content key and uploads it, showing its progress.
+5. When every item is re-encrypted, the app retires the old keys; the remote deletes them.
+6. The Other devices receive the new keys at their next sync and continue.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The replacement is interrupted, the app quitting included | The app resumes it at its next start until it completes |
+| AF-02 | Another device changes an item during the replacement | Sync merges as usual; the item is re-encrypted with the new key |
+| AF-03 | The User does not confirm saving the new recovery key | The app does not continue past step 2 and asks again at its next start |
+| AF-04 | The device goes offline | The replacement pauses and resumes when the connection returns |
+
+---
+
+### UC-60: Change an agent device's projects
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-60 |
+| **Name** | Change an agent device's projects |
+| **Actors** | User, Other device |
+| **Description** | The User gives an agent device another project, or takes one away |
+| **Preconditions** | The current device is an unlocked full device; the vault has an agent device |
+| **Postconditions** | The agent device holds the content keys of exactly its projects; a project taken away has a new content key |
+| **Requirements** | FR-DV-01, FR-DV-06, FR-VK-18, FR-SY-22 |
+
+**Main Flow**
+
+1. The User opens the agent device in the devices list (UC-14), which shows its projects.
+2. To add a project, the app seals the project's content key to the agent device; the remote then sends it
+   that project's items.
+3. To take a project away, the app replaces that project's content key (UC-59) and seals the new key only to
+   the devices that keep it.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The User takes away the agent device's last project | The app offers to remove the device instead (UC-14) |
+| AF-02 | The agent device is offline | It receives the change at its next sync |
+
+---
+
+### 2.10 Issue Projects, Views and History
+
+---
+
+### UC-61: Create an issue
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-61 |
+| **Name** | Create an issue |
+| **Actors** | User, Agent device |
+| **Description** | The User or an agent creates an issue in an issue project, which gets its number on its first sync |
+| **Preconditions** | An issue project exists and the device holds its key |
+| **Postconditions** | The issue is in the project's first column, numbered once synced, with a first history entry |
+| **Requirements** | FR-IS-01, FR-IS-02, FR-IS-03, FR-SY-23, FR-CL-08, FR-HI-01 |
+
+**Main Flow**
+
+1. The User creates an issue from a view of the project, the dashboard or the CLI (`mosaic issue create`),
+   with a title and, optionally, a description, start and due dates, labels, an estimate, note links,
+   subtasks and a milestone.
+2. The app validates it and saves it in the project's first column as a draft, recording a signed history
+   entry.
+3. On its first sync, the app reads the project's issue counter, takes its number, and uploads the counter
+   incremented, on condition that it is unchanged; then it uploads the issue with its number.
+4. The app shows the issue as `#12`, and the CLI returns `app#12`.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The title is empty or longer than 200 characters | The app says why |
+| AF-02 | The start date is after the due date | The app says why |
+| AF-03 | Another device took the number first | The counter upload is refused; the app reads the current counter and tries again with the next number |
+| AF-04 | The app is offline | The issue stays a draft, shown without a number, until the next sync |
+| AF-05 | The CLI is offline | `issue create` fails unless `--draft` is given, which creates the draft |
+| AF-06 | The project is a normal project | The app creates a task instead (UC-32) |
+
+---
+
+### UC-62: Edit an issue
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-62 |
+| **Name** | Edit an issue |
+| **Actors** | User, Agent device |
+| **Description** | The User or an agent changes an issue's details, milestone or project |
+| **Preconditions** | The issue exists and the device holds its project's key |
+| **Postconditions** | The issue holds the changes, recorded in its history, and syncs |
+| **Requirements** | FR-IS-02, FR-IS-06, FR-IS-08, FR-HI-01 |
+
+**Main Flow**
+
+1. The User opens the issue (in the CLI, `app#12`) and changes any of its fields, sets or clears its
+   milestone, or ticks or adds subtasks.
+2. The app validates and saves the changes, recording a signed history entry with each field's old and new
+   values.
+3. If the User moved it to another issue project, the app puts it in that board's first column; it gets a
+   new number there on its next sync.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | A field is invalid | As UC-61 AF-01 and AF-02 |
+| AF-02 | The milestone belongs to another project | The app offers only the project's milestones |
+| AF-03 | Another device changed the issue meanwhile | Sync merges field by field, the later change to each field winning |
+| AF-04 | An agent device moves the issue to a project it was not given | The CLI refuses |
+
+---
+
+### UC-63: Close or reopen an issue
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-63 |
+| **Name** | Close or reopen an issue |
+| **Actors** | User, Agent device |
+| **Description** | The User or an agent closes an issue as completed or not planned, moving it to the last column, or reopens it |
+| **Preconditions** | The issue exists and the device holds its project's key |
+| **Postconditions** | The issue is closed with its reason in the last column, or open outside it |
+| **Requirements** | FR-IS-04, FR-IS-05 |
+
+**Main Flow**
+
+1. The User closes the issue, choosing *completed* or *not planned*.
+2. The app moves it to its board's last column, records the reason and the time, and a history entry.
+3. The User reopens it later; the app moves it to the first column and clears the reason.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The User drags an open issue into the last column | It closes as *completed*; the reason can be changed |
+| AF-02 | The User drags a closed issue out of the last column | It reopens in that column |
+| AF-03 | The issue's milestone is open | The milestone's progress changes accordingly |
+
+---
+
+### UC-64: Comment on an issue
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-64 |
+| **Name** | Comment on an issue |
+| **Actors** | User, Agent device |
+| **Description** | The User or an agent writes in an issue's thread, and edits or deletes a comment |
+| **Preconditions** | The issue exists and the device holds its project's key |
+| **Postconditions** | The thread holds the comment with its device and time, or no longer holds a deleted one, which stays in the history |
+| **Requirements** | FR-IS-12, FR-IS-13, FR-IS-14 |
+
+**Main Flow**
+
+1. The User opens the issue, which shows its comments in order with each one's device and time, marking
+   those written by agent devices.
+2. The User writes a comment in Markdown (in the CLI, `mosaic issue comment app#12 "…"`).
+3. The app saves it with the device and the time, and records a history entry.
+4. The User edits or deletes a comment; a deleted comment is removed at once and stays in the issue's
+   history.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The comment is empty or longer than 65,536 characters | The app says why |
+| AF-02 | An agent device edits or deletes a comment another device wrote | The CLI refuses, and other devices would reject the change |
+
+---
+
+### UC-65: Manage milestones
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-65 |
+| **Name** | Manage milestones |
+| **Actors** | User, Agent device |
+| **Description** | The User or an agent creates, edits, closes and reopens a project's milestones and follows their progress; the User deletes one |
+| **Preconditions** | An issue project exists and the device holds its key |
+| **Postconditions** | The project's milestones hold the changes, recorded in their history |
+| **Requirements** | FR-IS-07, FR-IS-09, FR-IS-10, FR-IS-11 |
+
+**Main Flow**
+
+1. The User opens the project's milestones, listed with their state, due date and progress (closed issues
+   over all of the milestone's issues).
+2. The User creates a milestone with a title and, optionally, a description and a due date, or edits one.
+3. The User closes a milestone, whether or not it has open issues, or reopens it.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The title is empty, longer than 200 characters, or used in the project ignoring case | The app says why |
+| AF-02 | The User deletes a milestone | It goes to the Trash and is cleared from its issues |
+| AF-03 | An agent device deletes a milestone | The CLI refuses |
+| AF-04 | The milestone has no issues | Its progress shows as none |
+
+---
+
+### UC-66: Manage a project's views
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-66 |
+| **Name** | Manage a project's views |
+| **Actors** | User, Agent device |
+| **Description** | The User shows a project as lists, tables, boards and roadmaps, each a named view with its own filters, sorting and grouping |
+| **Preconditions** | The project exists and the device holds its key |
+| **Postconditions** | The project has between 1 and 20 views, synced; it opens on the view last used on the device |
+| **Requirements** | FR-VW-01, FR-VW-03, FR-VW-04, FR-VW-05, FR-VW-08, FR-VW-09, FR-TK-09 |
+
+**Main Flow**
+
+1. The User opens the project; the app shows the view last used on this device, or the first view.
+2. The User adds a view, with a name and a type: list, table, board or roadmap.
+3. The User sets the view's filters (state, column, tags or labels, milestone, dates, text), sorting and
+   grouping; every view shows the same work items under its own settings.
+4. The User renames a view, changes its type, or deletes it; the app saves the views as records of the
+   project.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The project has 20 views | Adding is not offered |
+| AF-02 | The project has 1 view | Deleting is not offered |
+| AF-03 | The name is empty, longer than 50 characters, or used in the project ignoring case | The app says why |
+| AF-04 | An agent device deletes a view | The CLI refuses |
+| AF-05 | The CLI shows a view | It prints the view's work items as a list or a table, and as JSON with `--json` |
+
+---
+
+### UC-67: Work in a table
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-67 |
+| **Name** | Work in a table |
+| **Actors** | User |
+| **Description** | The User edits work items' fields directly in a table view's cells, and chooses its columns |
+| **Preconditions** | A table view of the project is open |
+| **Postconditions** | The edited work items hold the changes, recorded in their history; the view holds its columns |
+| **Requirements** | FR-VW-05, FR-VW-06 |
+
+**Main Flow**
+
+1. The User picks which fields are columns and in what order.
+2. The User edits a cell: a title, a date, a column, labels, a milestone or an estimate.
+3. The app validates and saves the change as an edit of the work item.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The value is invalid | The app keeps the old value and says why |
+| AF-02 | The User sorts or filters by a column | The view keeps the sorting or filter |
+| AF-03 | The User edits by keyboard only | Every cell can be reached and edited by keyboard |
+
+---
+
+### UC-68: Plan on the roadmap
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-68 |
+| **Name** | Plan on the roadmap |
+| **Actors** | User |
+| **Description** | The User lays out a project's work items and milestones on a timeline, changing their dates by dragging |
+| **Preconditions** | A roadmap view of the project is open |
+| **Postconditions** | The work items carry the dates set on the timeline |
+| **Requirements** | FR-VW-07 |
+
+**Main Flow**
+
+1. The app draws a work item with a start and a due date as a bar, one with only a due date as a point, and
+   a milestone with a due date as a marker with its issues grouped under it; items with no dates are listed
+   beside the timeline.
+2. The User drags a bar to move it, or its ends to change its start or due date.
+3. The User drags an undated item onto the timeline, which gives it dates.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | A drag would put the start after the due date | The app keeps them in order |
+| AF-02 | The User zooms out or in | The timeline shows weeks, months or quarters |
+
+---
+
+### UC-69: Review and undo an item's history
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-69 |
+| **Name** | Review and undo an item's history |
+| **Actors** | User |
+| **Description** | The User reviews who changed what in an item, or everything a device such as an agent changed, and undoes a change |
+| **Preconditions** | The vault is unlocked on a full device |
+| **Postconditions** | An undone change is reversed by a new change, itself recorded in the history |
+| **Requirements** | FR-HI-02, FR-HI-03, FR-HI-04, FR-HI-05 |
+
+**Main Flow**
+
+1. The User opens an item's history, newest first, with each entry's device and time, agent devices marked;
+   or a device's recent changes across the vault.
+2. The User picks a change and undoes it.
+3. The app makes the opposite change and records it as a new entry.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | A field the undo would restore has changed since | The app warns and asks whether to restore it anyway |
+| AF-02 | The change was a deleted comment | Undoing writes the comment back |
+| AF-03 | An entry is older than 1 year | It is no longer listed; the devices remove it |
+| AF-04 | An agent device asks to undo | The CLI refuses |
+
+---
+
+### 2.11 Command-Line Interface
+
+---
+
+### UC-70: Set up the CLI
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-70 |
+| **Name** | Set up the CLI |
+| **Actors** | User, Agent device, Other device |
+| **Description** | The User installs the `mosaic` executable, joins the vault as a full device or as an agent device, and uses Mosaic from a terminal or hands it to an agent |
+| **Preconditions** | A Linux or Windows computer; the vault has a remote and an unlocked full device |
+| **Postconditions** | The CLI is a device of the vault, with its own data folder, its keys in the keychain or a key file, and answers commands in text or JSON |
+| **Requirements** | FR-CL-01, FR-CL-02, FR-CL-03, FR-CL-05, FR-CL-06, FR-CL-07, FR-CL-09, FR-CL-10, FR-CL-11, FR-CL-12 |
+
+**Main Flow**
+
+1. The User downloads the `mosaic` executable for the platform and runs `mosaic init`.
+2. The CLI asks where the data is kept (UC-54) and joins with a typed pairing code (UC-11), as a full or an
+   agent device, or as a full device with the passphrase (UC-10).
+3. The CLI keeps its keys and device session in the system keychain.
+4. The User or an agent runs commands that each do one thing and return, such as `mosaic today`,
+   `mosaic issue list --project app` or `mosaic issue comment app#12 "…"`, addressing projects by key,
+   issues as `app#12` and other items by an 8-character identifier prefix.
+5. The CLI syncs before answering a read and after a write, and answers in JSON with `--json`, with a
+   non-zero exit status on any error.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | There is no system keychain, as on a headless server | The CLI offers a key file readable only by its user, after warning that it is weaker; without the User's opt-in it stops |
+| AF-02 | The input is not a terminal, or `--no-input` is given, and a value is missing | The CLI fails with a message naming the option to pass, without waiting |
+| AF-03 | A prefix matches more than one item | The CLI refuses and lists the matches |
+| AF-04 | The CLI is an agent device and a command reaches outside its projects or deletes | The CLI refuses, naming the rule |
+| AF-05 | The remote does not answer in time | The CLI answers from its own data and says it may be out of date |
+| AF-06 | The User asks for help | The CLI prints the command's usage, options and examples |
+
+---
+
+### 2.12 Paid Hosting
+
+---
+
+### UC-71: Read the plans and policies
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-71 |
+| **Name** | Read the plans and policies |
+| **Actors** | Visitor, User |
+| **Description** | Anyone reads the public page with Mosaic's features, the plans and prices, the terms, the refund policy and the privacy notice, and a User sees the plans in the app |
+| **Preconditions** | None |
+| **Postconditions** | None |
+| **Requirements** | FR-BL-01, FR-BL-13, FR-BL-14 |
+
+**Main Flow**
+
+1. The Visitor opens the public page served by the web version's host.
+2. The page shows the features, the plans (storage, item size, monthly and yearly prices in USD and BRL),
+   the terms, the refund policy and the privacy notice.
+3. In the app, connected to a server, the User opens the plans; the server says payments are enabled and
+   returns the plans and prices.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The server is self-hosted with payments disabled | The server says so; the app shows no plans, only the server's limits |
+| AF-02 | The server cannot be reached | The app says the plans cannot be shown now |
+
+---
+
+### UC-72: Subscribe to a plan
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-72 |
+| **Name** | Subscribe to a plan |
+| **Actors** | User, Paddle |
+| **Description** | A User of the hosted server pays for a plan through Paddle's hosted checkout and starts syncing |
+| **Preconditions** | The device is signed in to the hosted server; the account has no active subscription or grant |
+| **Postconditions** | The account has an active subscription; uploads are accepted within the plan's limits |
+| **Requirements** | FR-BL-02, FR-BL-03, FR-BL-04 |
+
+**Main Flow**
+
+1. The User picks a plan and a period, monthly or yearly.
+2. The server starts a checkout for that plan, carrying only the account's public identifier, and the app
+   opens Paddle's hosted checkout.
+3. The User pays on Paddle's page, by card, PayPal, Apple Pay, Google Pay or Pix.
+4. Paddle notifies the server, which verifies and applies the notification (UC-75).
+5. The server announces `SubscriptionChanged`; the app shows the plan and starts syncing (UC-15).
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The User closes the checkout without paying | Nothing changes; the app keeps offering the plans |
+| AF-02 | The payment fails | Paddle says so on its page; nothing changes on the server |
+| AF-03 | The notification has not arrived when the checkout closes | The app shows the subscription as pending and refreshes it when `SubscriptionChanged` arrives |
+| AF-04 | The account already has an active subscription | The app offers to change the plan instead (UC-73) |
+
+---
+
+### UC-73: Change the plan
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-73 |
+| **Name** | Change the plan |
+| **Actors** | User, Paddle |
+| **Description** | A Subscriber moves to a bigger plan, which applies at once, or to a smaller one, which applies at the next renewal |
+| **Preconditions** | The account has an active paid subscription |
+| **Postconditions** | The subscription has the new plan, or the change is scheduled for the next renewal |
+| **Requirements** | FR-BL-05, FR-BL-06, FR-BL-07 |
+
+**Main Flow**
+
+1. The User picks another plan or period; the app says when it applies and what is charged.
+2. For an upgrade, the server asks Paddle to change the subscription at once, charging the difference for
+   the rest of the period; Paddle's notification applies the new limits (UC-75).
+3. For a downgrade, the server checks that the stored data fits the smaller plan and schedules the change
+   for the next renewal.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The subscription is paid with Pix and the change is an upgrade | It is scheduled for the next renewal, and the app says so before confirming |
+| AF-02 | The stored data does not fit the smaller plan | The server refuses the downgrade and says how much to delete |
+| AF-03 | The data grows past the smaller plan before the renewal | A set number of days before, the server warns the devices; at the renewal the smaller plan applies anyway, uploads are refused until the data fits, and the app says how much to delete |
+| AF-04 | The User cancels a scheduled downgrade | The server clears it |
+
+---
+
+### UC-74: Manage billing in Paddle's portal
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-74 |
+| **Name** | Manage billing in Paddle's portal |
+| **Actors** | User, Paddle |
+| **Description** | A Subscriber updates the payment method, downloads invoices or cancels, in Paddle's customer portal |
+| **Preconditions** | The account has a paid subscription |
+| **Postconditions** | Paddle holds the change; a cancelled subscription keeps its plan until the end of the period paid |
+| **Requirements** | FR-BL-08 |
+
+**Main Flow**
+
+1. The User chooses to manage billing; the server returns a link to Paddle's customer portal, which the app
+   opens.
+2. The User updates the payment method, downloads invoices, or cancels the subscription.
+3. Paddle notifies the server of any change to the subscription (UC-75).
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The User cancels | The subscription shows as cancelled and active until the end of the period paid, then ends (UC-76) |
+| AF-02 | The User asks for a refund within 14 days of the first payment | The app links to the refund policy and the way to ask for it; once refunded, the subscription ends (UC-75) |
+
+---
+
+### UC-75: Apply a payment notification
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-75 |
+| **Name** | Apply a payment notification |
+| **Actors** | Paddle |
+| **Description** | The server applies a notification from Paddle about a subscription, once, after verifying its signature |
+| **Preconditions** | Payments are enabled on the server |
+| **Postconditions** | The account's subscription matches Paddle's; the notification is recorded as processed |
+| **Requirements** | FR-BL-04, FR-BL-12 |
+
+**Main Flow**
+
+1. Paddle sends a notification of a subscription created, renewed, changed, past due, cancelled or ended, or
+   of a refund.
+2. The server verifies the signature and the timestamp with the notification secret.
+3. The server finds the account by the public identifier the checkout carried and applies the change: plan,
+   period, status, period end, scheduled change, or the end of the subscription after a full refund of its
+   first payment.
+4. The server records the notification as processed, answers Paddle, and announces `SubscriptionChanged`
+   to the account's devices.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The signature does not verify or the timestamp is too old | The server refuses it and changes nothing |
+| AF-02 | The notification was already processed | The server answers success and changes nothing |
+| AF-03 | Notifications arrive out of order | The server applies them in the order they occurred |
+| AF-04 | The account no longer exists | The server records the notification and changes nothing |
+| AF-05 | A payment is past due | The subscription shows as past due while Paddle retries; syncing continues until Paddle ends it |
+
+---
+
+### UC-76: End a subscription
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-76 |
+| **Name** | End a subscription |
+| **Actors** | Scheduler, User |
+| **Description** | When a subscription ends, syncing stops, every device keeps its data, and the server keeps the encrypted vault for 30 days before deleting it |
+| **Preconditions** | A subscription ended: cancelled and past its period, unpaid, refunded, or a grant past its end |
+| **Postconditions** | The server accepts no uploads from the account; after 30 days without a new subscription, the vault is deleted from the server and the account stays |
+| **Requirements** | FR-BL-09, FR-BL-10 |
+
+**Main Flow**
+
+1. The server marks the subscription ended, stops accepting uploads and sets the date it deletes the vault,
+   30 days later.
+2. The app keeps working on the device and offers to subscribe again (UC-72) or to move the vault to another
+   remote (UC-55), showing the deletion date.
+3. On that date, the server's daily job deletes the account's items, revisions and keys.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The User subscribes again within 30 days | The deletion date is cleared and syncing resumes |
+| AF-02 | The User moves the vault to another remote | The server serves the vault for download until the move completes |
+| AF-03 | The account is closed meanwhile | Everything is deleted at once (UC-08) |
+
+---
+
+### UC-77: Grant or remove a plan
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-77 |
+| **Name** | Grant or remove a plan |
+| **Actors** | Owner |
+| **Description** | The Owner gives an account a plan for free, until a date or with no end, or removes it |
+| **Preconditions** | The Owner's device is signed in to the hosted server as Scope Admin of Mosaic's scope |
+| **Postconditions** | The account has the granted plan, or no grant |
+| **Requirements** | FR-BL-11 |
+
+**Main Flow**
+
+1. The Owner runs `mosaic admin grant` with the account's email, the plan and an optional end date.
+2. The server checks the caller is the Owner, finds the account, and records the grant as an active
+   subscription.
+3. The account's devices receive `SubscriptionChanged` and start syncing.
+4. The Owner removes a grant with `mosaic admin grant --remove`; the subscription ends (UC-76).
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The caller is not the Owner | The server answers 403 |
+| AF-02 | No account has the email | The server says so |
+| AF-03 | The account has an active paid subscription | The server refuses the grant until it is cancelled |
+| AF-04 | A grant reaches its end date | The subscription ends (UC-76) |
 
 ---
 
@@ -1792,17 +2713,17 @@ graph LR
 | UC-06: Sign out | FR-AC-13 |
 | UC-07: View the account | FR-AC-14, FR-AC-16 |
 | UC-08: Close the account | FR-AC-15, FR-AC-17 |
-| UC-09: Create the vault | FR-VK-01, FR-VK-02, FR-VK-03, FR-VK-04, FR-VK-05, FR-VK-06, FR-VK-08, FR-VK-13, FR-VK-14, FR-PJ-03, FR-PJ-04 |
-| UC-10: Unlock the vault on a device | FR-VK-06, FR-VK-07, FR-VK-08, FR-VK-14 |
-| UC-11: Pair a device with a QR code | FR-VK-08, FR-VK-09, FR-VK-10, FR-AC-09 |
+| UC-09: Create the vault's keys | FR-VK-01, FR-VK-02, FR-VK-03, FR-VK-04, FR-VK-05, FR-VK-08, FR-VK-13, FR-VK-14, FR-VK-15, FR-VK-16 |
+| UC-10: Unlock the vault on a device | FR-VK-06, FR-VK-07, FR-VK-08, FR-VK-14, FR-VK-17, FR-DV-07 |
+| UC-11: Pair a device | FR-VK-08, FR-VK-09, FR-VK-10, FR-VK-18, FR-AC-09, FR-DV-05, FR-DV-08, FR-RM-06 |
 | UC-12: Change the vault passphrase | FR-VK-11 |
 | UC-13: Recover the vault | FR-VK-05, FR-VK-12 |
-| UC-14: Manage devices | FR-DV-01, FR-DV-02, FR-DV-03, FR-DV-04 |
-| UC-15: Sync changes | FR-SY-01, FR-SY-02, FR-SY-03, FR-SY-04, FR-SY-06, FR-SY-08, FR-SY-09, FR-SY-10, FR-SY-11, FR-SY-12, FR-SY-13, FR-SY-14, FR-SY-15, FR-SY-16, FR-SY-18, FR-VK-13 |
+| UC-14: Manage devices | FR-DV-01, FR-DV-02, FR-DV-03, FR-DV-04, FR-DV-05, FR-DV-09, FR-VK-22 |
+| UC-15: Sync changes | FR-SY-01, FR-SY-02, FR-SY-03, FR-SY-04, FR-SY-06, FR-SY-08, FR-SY-09, FR-SY-10, FR-SY-11, FR-SY-12, FR-SY-13, FR-SY-14, FR-SY-15, FR-SY-16, FR-SY-18, FR-SY-20, FR-SY-21, FR-SY-22, FR-VK-13, FR-VK-16, FR-BL-02 |
 | UC-16: Resolve a conflict copy | FR-SY-05, FR-SY-07, FR-SY-19 |
 | UC-17: Pick up outside changes | FR-SY-17, FR-NO-19 |
 | UC-18: Create a note | FR-NO-01, FR-NO-02, FR-NO-03, FR-NO-17 |
-| UC-19: Write a note | FR-NO-04, FR-NO-05, FR-NO-06, FR-NO-07, FR-NO-08 |
+| UC-19: Write a note | FR-NO-04, FR-NO-05, FR-NO-06, FR-NO-07, FR-NO-08, FR-CL-04 |
 | UC-20: Organize the vault | FR-NO-09, FR-NO-10, FR-NO-17 |
 | UC-21: Link notes | FR-NO-11, FR-NO-12 |
 | UC-22: Search the vault | FR-NO-13, FR-NO-14, FR-NO-15 |
@@ -1811,21 +2732,21 @@ graph LR
 | UC-25: Write a Mermaid diagram | FR-DG-01, FR-DG-02, FR-DG-03 |
 | UC-26: Make a drawing | FR-DG-04, FR-DG-05, FR-DG-06 |
 | UC-27: Export a diagram or drawing | FR-DG-07, FR-DG-08 |
-| UC-28: Create a project | FR-PJ-01, FR-PJ-04, FR-PJ-09 |
-| UC-29: Rename a project | FR-PJ-02 |
+| UC-28: Create a project | FR-PJ-01, FR-PJ-04, FR-PJ-09, FR-PJ-11, FR-PJ-12, FR-VW-02, FR-VK-15 |
+| UC-29: Rename a project | FR-PJ-02, FR-PJ-11 |
 | UC-30: Manage board columns | FR-PJ-05, FR-PJ-06, FR-PJ-07, FR-PJ-08 |
-| UC-31: Delete a project | FR-PJ-03, FR-PJ-10, FR-TR-01 |
+| UC-31: Delete a project | FR-PJ-03, FR-PJ-10, FR-TR-01, FR-IS-06 |
 | UC-32: Create a task | FR-TK-01, FR-TK-02, FR-TK-03, FR-TK-04, FR-TK-05, FR-TK-06, FR-TK-07 |
 | UC-33: Edit a task | FR-TK-02, FR-TK-03, FR-TK-04, FR-TK-05, FR-TK-06, FR-TK-07, FR-TK-08 |
-| UC-34: Move a task on its board or list | FR-TK-09, FR-TK-10, FR-TK-11, FR-TK-12 |
+| UC-34: Move a work item across columns | FR-TK-09, FR-TK-10, FR-TK-11, FR-TK-12 |
 | UC-35: Make a task repeat | FR-TK-13, FR-TK-14, FR-TK-16 |
 | UC-36: Complete a task | FR-TK-11, FR-TK-15 |
-| UC-37: Turn a checklist line into a task | FR-TK-17, FR-TK-18 |
+| UC-37: Turn a checklist line into a work item | FR-TK-17, FR-TK-18 |
 | UC-38: View the Today dashboard | FR-TD-01, FR-TD-02, FR-TD-03, FR-TD-06, FR-TD-07, FR-TD-08 |
-| UC-39: Plan a task for today | FR-TD-04, FR-TD-05 |
+| UC-39: Plan a work item for today | FR-TD-04, FR-TD-05 |
 | UC-40: Browse the calendar | FR-CA-01, FR-CA-05, FR-CA-06 |
 | UC-41: Manage an event | FR-CA-02, FR-CA-03, FR-CA-04, FR-TR-01 |
-| UC-42: Reschedule a task on the calendar | FR-CA-07 |
+| UC-42: Reschedule a work item on the calendar | FR-CA-07 |
 | UC-43: Subscribe to a calendar | FR-CA-08, FR-CA-09, FR-CA-10, FR-CA-11, FR-CA-12 |
 | UC-44: Remove a subscription | FR-CA-13 |
 | UC-45: Start a session | FR-PO-01, FR-PO-02, FR-PO-03, FR-PO-04, FR-PO-05, FR-TD-09 |
@@ -1833,10 +2754,34 @@ graph LR
 | UC-47: Finish a session | FR-PO-04, FR-PO-08, FR-PO-11 |
 | UC-48: Review focus history | FR-PO-10 |
 | UC-49: Adjust Pomodoro settings | FR-PO-09 |
-| UC-50: Delete to the Trash | FR-TR-01, FR-TR-05 |
+| UC-50: Delete to the Trash | FR-TR-01, FR-TR-05, FR-IS-11 |
 | UC-51: Restore from the Trash | FR-TR-02, FR-TR-03 |
 | UC-52: Delete permanently | FR-TR-04 |
-| UC-53: Purge expired Trash items | FR-TR-06 |
+| UC-53: Purge expired Trash items | FR-TR-06, FR-TR-07 |
+| UC-54: Choose where to keep the data | FR-RM-01, FR-RM-02, FR-VK-06, FR-VK-17, FR-VK-23, FR-PJ-03, FR-PJ-04, FR-VW-02 |
+| UC-55: Move the vault to another remote | FR-RM-05, FR-BL-10 |
+| UC-56: Sync through a folder on the computer | FR-RM-02, FR-RM-04, FR-SY-24, FR-SY-25, FR-DV-07, FR-DV-08 |
+| UC-57: Sync through Dropbox | FR-RM-03, FR-RM-04, FR-RM-07, FR-SY-24, FR-SY-25, FR-SY-26 |
+| UC-58: Sync through OneDrive | FR-RM-03, FR-RM-04, FR-RM-07, FR-SY-24, FR-SY-25, FR-SY-26 |
+| UC-59: Replace keys after removing a device | FR-VK-19, FR-VK-20, FR-VK-21, FR-DV-09 |
+| UC-60: Change an agent device's projects | FR-DV-01, FR-DV-06, FR-VK-18, FR-SY-22 |
+| UC-61: Create an issue | FR-IS-01, FR-IS-02, FR-IS-03, FR-SY-23, FR-CL-08, FR-HI-01 |
+| UC-62: Edit an issue | FR-IS-02, FR-IS-06, FR-IS-08, FR-HI-01 |
+| UC-63: Close or reopen an issue | FR-IS-04, FR-IS-05 |
+| UC-64: Comment on an issue | FR-IS-12, FR-IS-13, FR-IS-14 |
+| UC-65: Manage milestones | FR-IS-07, FR-IS-09, FR-IS-10, FR-IS-11 |
+| UC-66: Manage a project's views | FR-VW-01, FR-VW-03, FR-VW-04, FR-VW-05, FR-VW-08, FR-VW-09, FR-TK-09 |
+| UC-67: Work in a table | FR-VW-05, FR-VW-06 |
+| UC-68: Plan on the roadmap | FR-VW-07 |
+| UC-69: Review and undo an item's history | FR-HI-02, FR-HI-03, FR-HI-04, FR-HI-05 |
+| UC-70: Set up the CLI | FR-CL-01, FR-CL-02, FR-CL-03, FR-CL-05, FR-CL-06, FR-CL-07, FR-CL-09, FR-CL-10, FR-CL-11, FR-CL-12 |
+| UC-71: Read the plans and policies | FR-BL-01, FR-BL-13, FR-BL-14 |
+| UC-72: Subscribe to a plan | FR-BL-02, FR-BL-03, FR-BL-04 |
+| UC-73: Change the plan | FR-BL-05, FR-BL-06, FR-BL-07 |
+| UC-74: Manage billing in Paddle's portal | FR-BL-08 |
+| UC-75: Apply a payment notification | FR-BL-04, FR-BL-12 |
+| UC-76: End a subscription | FR-BL-09, FR-BL-10 |
+| UC-77: Grant or remove a plan | FR-BL-11 |
 
 ---
 
@@ -1876,11 +2821,11 @@ stateDiagram-v2
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Open : unlocked device shows the QR code
-    Open --> Requested : new device sends its public key
+    [*] --> Open : unlocked full device shows the QR code and the code
+    Open --> Requested : new device sends its public keys
     Requested --> Approved : user approves on the unlocked device
     Requested --> Expired : user declines
-    Approved --> Claimed : new device claims key and session
+    Approved --> Claimed : new device claims its sealed keys and session
     Open --> Expired : lifetime passes
     Requested --> Expired : lifetime passes
     Approved --> Expired : lifetime passes
@@ -1895,7 +2840,7 @@ stateDiagram-v2
     [*] --> Active : sign-in, registration or pairing
     Active --> Active : renewed while Heimdall reports the identity active
     Active --> Ended : signed out on the device
-    Active --> Ended : signed out from another device
+    Active --> Ended : removed from another device
     Active --> Ended : renewal token expired or reused
     Active --> Ended : identity no longer active in Heimdall
     Active --> Ended : account closed
@@ -1911,5 +2856,37 @@ stateDiagram-v2
     Current --> Trashed : revision marks it trashed
     Trashed --> Current : restored
     Trashed --> [*] : deleted permanently, or purged after 30 days
-    Current --> [*] : account closed
+    Current --> [*] : account closed, or vault deleted after a subscription ended
+```
+
+### 4.6 Issue Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft : created
+    Draft --> Open : numbered on first sync
+    Open --> Open : moved between columns, edited, commented
+    Open --> Closed : closed as completed or not planned, or moved to the last column
+    Closed --> Open : reopened, or moved out of the last column
+    Open --> Trashed : deleted by a full device
+    Closed --> Trashed : deleted by a full device
+    Draft --> Trashed : deleted by a full device
+    Trashed --> Open : restored
+    Trashed --> [*] : purged or deleted permanently
+```
+
+### 4.7 Subscription Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> Active : paid through Paddle, or granted by the Owner
+    Active --> Active : renewed, upgraded, or downgraded at renewal
+    Active --> PastDue : a renewal payment fails
+    PastDue --> Active : Paddle collects the payment
+    PastDue --> Ended : Paddle gives up
+    Active --> Cancelled : cancelled in the customer portal
+    Cancelled --> Ended : the paid period ends
+    Active --> Ended : refunded, or a grant reaches its end or is removed
+    Ended --> Active : subscribed again within 30 days
+    Ended --> [*] : vault deleted after 30 days
 ```

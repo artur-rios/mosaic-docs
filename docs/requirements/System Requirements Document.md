@@ -5,21 +5,26 @@
 ### 1.1 Purpose
 
 This document specifies the functional and non-functional requirements for **Mosaic**: the app for
-Android, Linux, Windows and the web (`mosaic-ui`) and the sync server (`mosaic-api`).
+Android, Linux, Windows and the web and the command-line interface, which share one core (`mosaic-ui`),
+and the sync server (`mosaic-api`).
 
 The concrete technology stack (platform and language versions, libraries, database and tooling) is defined
 in the [Technology Stack Document](Technology%20Stack%20Document.md). This document states requirements
 and refers to that one for specific technologies and versions rather than restating them.
 
-"The system" means the app and the server together. Where a requirement belongs to one of them, it says
-"the app" or "the server".
+"The system" means the app, the CLI and the server together. Where a requirement belongs to one of them,
+it says "the app", "the CLI" or "the server". "The app" covers the CLI too wherever the CLI offers the same
+operation (FR-CL-02); "the remote" means whichever of a folder, Dropbox, OneDrive or a Mosaic server the
+vault syncs through.
 
 ### 1.2 Scope
 
-The requirements cover accounts and identity relayed to Heimdall, the end-to-end encrypted vault, devices,
-live sync, notes, diagrams and drawings, projects and boards, tasks, the Today dashboard, the calendar,
-Pomodoro sessions and the Trash. Platform concerns (scaffolding, configuration, health, CI and delivery)
-are in the [Operations & Infrastructure Document](Operations%20%26%20Infrastructure%20Document.md).
+The requirements cover accounts and identity relayed to Heimdall, the end-to-end encrypted vault and its keys,
+devices and agent devices, sync and its remotes, notes, diagrams and drawings, projects and boards, tasks,
+issues and milestones, views, item history, the Today dashboard, the calendar, Pomodoro sessions, the Trash,
+the command-line interface, and the paid plans of the hosted server. Platform concerns (scaffolding,
+configuration, health, CI and delivery) are in the [Operations & Infrastructure
+Document](Operations%20%26%20Infrastructure%20Document.md).
 
 ### 1.3 Definitions
 
@@ -28,9 +33,14 @@ The terms below are specific to this document.
 
 | Term | Definition |
 | --- | --- |
-| **Item** | The server's unit of storage: one note, drawing, attachment, folder marker or record, identified by a random identifier made on the device, stored as encrypted revisions |
-| **Record** | A database entry of the app that syncs as one item: a project, column, task, today plan, event, calendar subscription, Pomodoro session, Pomodoro settings or pin |
+| **Item** | The remote's unit of storage: one note, drawing, attachment, folder marker or record, identified by a random identifier made on the device, stored as encrypted, signed revisions |
+| **Record** | A database entry of the app that syncs as one item: a project, column, view, task, issue, milestone, comment, history entry, issue counter, today plan, event, calendar subscription, Pomodoro session, Pomodoro settings or pin |
 | **Envelope** | The vault key encrypted with a key derived from the passphrase or the recovery key, with the derivation's salt and parameters |
+| **Key envelope** | A content key wrapped by the vault key, or a key sealed to one device's public key |
+| **Device keys** | A device's X25519 key pair, to which keys are sealed, and its Ed25519 key pair, with which it signs its changes |
+| **Issue counter** | A record per issue project holding the next issue number, changed only by conditional upload |
+| **Project key** | A project's short, unique identifier, such as `app`, used to address it and its issues (`app#12`) |
+| **Key replacement** | Replacing every key a removed device held, re-encrypting the items those keys protected, and handing the new keys to the remaining devices |
 | **Access token** | A short-lived token the server issues to a device session and accepts on every protected request |
 | **Renewal token** | A long-lived, single-use token a device exchanges for a new access token and a new renewal token |
 | **Change feed** | The list of items whose current revision is newer than a revision number the device names |
@@ -48,13 +58,15 @@ graph LR
         D[Desktop app<br/>Windows, Linux]
         A[Android app]
         W[Web version<br/>PWA]
+        C[CLI<br/>Windows, Linux]
     end
 
-    subgraph App["mosaic (on each device)"]
-        UI[Features:<br/>notes, tasks, calendar,<br/>Pomodoro, dashboard]
-        CR[Encryption]
+    subgraph App["mosaic-ui core (on each device)"]
+        UI[Features:<br/>notes, projects, issues, views,<br/>calendar, Pomodoro, dashboard]
+        CR[Encryption, keys<br/>and signatures]
         SY[Sync and merge]
         ST[Record store and<br/>vault store]
+        RM[Remotes:<br/>server, folder,<br/>Dropbox, OneDrive]
     end
 
     subgraph Server["mosaic-api"]
@@ -63,7 +75,8 @@ graph LR
         IT[Items, revisions<br/>and change feed]
         HUB[Live updates hub]
         PT[Calendar pass-through]
-        JOB[Trash purge job]
+        BL[Plans and billing]
+        JOB[Trash purge and<br/>subscription jobs]
     end
 
     subgraph Infrastructure
@@ -71,15 +84,20 @@ graph LR
         FS[(Storage volume)]
         HE[Heimdall]
         CAL[Calendar providers]
+        PD[Paddle]
+        DR[Dropbox, OneDrive<br/>or a local folder]
     end
 
     D --> UI
     A --> UI
     W --> UI
+    C --> UI
     UI --> ST
     UI --> SY
     SY --> CR
-    SY --> IT
+    SY --> RM
+    RM --> IT
+    RM --> DR
     SY --> HUB
     UI --> AU
     UI --> VA
@@ -93,6 +111,10 @@ graph LR
     JOB --> DB
     JOB --> FS
     PT --> CAL
+    UI --> BL
+    PD --> BL
+    BL --> PD
+    BL --> DB
 ```
 
 ---
@@ -111,13 +133,13 @@ graph LR
 | FR-AC-06 | The server shall relay password recovery requests and password resets to Heimdall, answering a recovery request the same way whether or not the address is registered. |
 | FR-AC-07 | The app shall provide a password-reset page that Heimdall's reset email opens. |
 | FR-AC-08 | The server shall create a Mosaic account linked to the Heimdall identity the first time that identity signs in. |
-| FR-AC-09 | The server shall, after every successful sign-in, register the device (name and platform) and issue it a device session: an access token and a renewal token. |
+| FR-AC-09 | The server shall, after every successful sign-in, register the device (name, platform and public keys) and issue it a device session: an access token and a renewal token. |
 | FR-AC-10 | The server shall exchange a valid renewal token for a new access token and a new renewal token, invalidating the one used. |
 | FR-AC-11 | The server shall, on every renewal, confirm with Heimdall that the identity is still an active User or Scope Admin of Mosaic's scope, and end the device session otherwise. |
 | FR-AC-12 | The server shall refuse any protected request whose access token is missing, expired, or belongs to an ended device session. |
 | FR-AC-13 | The server shall end the calling device's session when the device signs out, relaying Google sign-out to Heimdall for Google identities. |
-| FR-AC-14 | The server shall return the account's details: the identity's name and email, the account's creation date and its storage use against its quota. |
-| FR-AC-15 | The server shall close an account only after the caller re-authenticates through Heimdall, deleting every item, revision, envelope, device, session and pairing of the account immediately. |
+| FR-AC-14 | The server shall return the account's details: the identity's name and email, the account's creation date, its plan and renewal date on the hosted server, and its storage use against its quota. |
+| FR-AC-15 | The server shall close an account only after the caller re-authenticates through Heimdall, cancelling its Paddle subscription and deleting every item, revision, envelope, key envelope, device, session and pairing of the account immediately. |
 | FR-AC-16 | The app shall show the privacy notice before registration and link it from the account screen. |
 | FR-AC-17 | The server shall answer 503 when Heimdall is unavailable or answers in an unexpected way, and never pass Heimdall's error text or credentials on to the app. |
 
@@ -125,29 +147,43 @@ graph LR
 
 | ID | Requirement |
 | --- | --- |
-| FR-VK-01 | The app shall create a random vault key on the first unlocked device of an account that has no vault. |
-| FR-VK-02 | The app shall wrap the vault key with a key derived from the vault passphrase by Argon2id and send only the wrapped key, the salt and the derivation parameters to the server. |
+| FR-VK-01 | The app shall, when sync is turned on for a vault that has no keys, create a random vault key, a personal content key and a content key for each project. |
+| FR-VK-02 | The app shall wrap the vault key with a key derived from the vault passphrase by Argon2id and send only the wrapped key, the salt and the derivation parameters to the remote. |
 | FR-VK-03 | The server shall store an account's passphrase envelope and recovery envelope, and refuse to create a vault for an account that already has one. |
-| FR-VK-04 | The app shall generate a recovery key at vault creation, wrap the vault key with it, show it once, and require the user to confirm they saved it before continuing. |
-| FR-VK-05 | The app shall state, at vault creation and whenever the recovery key is shown, that losing both the passphrase and the recovery key makes the vault unrecoverable. |
+| FR-VK-04 | The app shall generate a recovery key when the vault's keys are created or replaced, wrap the vault key with it, show it once, and require the user to confirm they saved it before continuing. |
+| FR-VK-05 | The app shall state, whenever the passphrase is set and whenever the recovery key is shown, that losing both the passphrase and the recovery key makes the vault unrecoverable. |
 | FR-VK-06 | The app shall let the user choose the vault folder on Windows, Linux and Android, either empty or already holding notes, such as an Obsidian vault. |
 | FR-VK-07 | The app shall unlock the vault on a device by unwrapping the passphrase envelope with the passphrase on the device. |
 | FR-VK-08 | The app shall keep the unlocked vault key in the platform's secure storage (in the browser, wrapped by a non-extractable key), so the passphrase is asked once per device. |
-| FR-VK-09 | The app shall let an unlocked device show a QR code that lets a new device sign in and receive the vault key, encrypted to a key only the new device holds. |
-| FR-VK-10 | The server shall relay a pairing between the two devices without being able to read the vault key it carries, and expire an unclaimed pairing after its configured lifetime. |
+| FR-VK-09 | The app shall let an unlocked full device open a pairing, shown as a QR code and as an 8-character code without look-alike characters, that lets a new device join the vault as a full device, receiving the vault key, or as an agent device, receiving the content keys of the projects chosen, each sealed to the new device's public key. |
+| FR-VK-10 | The remote shall carry a pairing between the two devices without being able to read the keys it carries; a pairing is used once and expires after its configured lifetime. |
 | FR-VK-11 | The app shall change the vault passphrase, after checking the current one, by re-wrapping the vault key and replacing only the passphrase envelope. |
 | FR-VK-12 | The app shall unlock the vault with the recovery key and then require a new passphrase, replacing the passphrase envelope. |
-| FR-VK-13 | The app shall encrypt every item's content and name with the vault key before sending it to the server. |
-| FR-VK-14 | The system shall never send a passphrase, a vault key, a recovery key or plaintext of an item to the server. |
+| FR-VK-13 | The app shall encrypt every item's content and name with its content key before sending it to the remote. |
+| FR-VK-14 | The system shall never send a passphrase, an unwrapped key, a recovery key or plaintext of an item to any remote. |
+| FR-VK-15 | The app shall encrypt each project's records (its work items, milestones, comments, columns, views, issue counter and history) with the project's content key, and every other item with the personal content key; the vault key wraps every content key. |
+| FR-VK-16 | Each item shall name the identifier of the content key that encrypts it, in metadata the remote can read. |
+| FR-VK-17 | The app shall create, for each device, an X25519 key pair to which keys are sealed and an Ed25519 key pair with which it signs, keeping the private keys in the device's secure storage. |
+| FR-VK-18 | The app shall hand a key to a device only sealed to that device's X25519 public key. |
+| FR-VK-19 | The app shall, when a device is removed, replace every key it held: give each content key it held a new key, re-encrypt the items those keys protected, and seal the new keys to the remaining devices that held the old ones. |
+| FR-VK-20 | The app shall, when a full device is removed, also replace the vault key, ask for the vault passphrase to wrap the new vault key with a fresh salt, and show a new recovery key. |
+| FR-VK-21 | The app shall run a key replacement on an unlocked full device, show its progress, and resume it after an interruption until it completes. |
+| FR-VK-22 | The app shall, when a device is removed, offer to change the vault passphrase and, with a Mosaic server, remind the user to change their account password. |
+| FR-VK-23 | The app shall keep a vault that does not sync unencrypted; on the web it shall keep it in the browser's storage and warn that clearing the site's data deletes it. |
 
 ### 3.3 Devices (DV)
 
 | ID | Requirement |
 | --- | --- |
-| FR-DV-01 | The server shall list an account's devices with their name, platform, sign-in date and last activity, marking the calling device. |
-| FR-DV-02 | The server shall let a device sign out another device of the same account, ending its session. |
+| FR-DV-01 | The server shall list an account's devices with their name, platform, kind (full or agent), an agent device's projects, sign-in date and last activity, marking the calling device. |
+| FR-DV-02 | The server shall let a full device sign out another device of the same account, ending its session; the app then runs the key replacement of FR-VK-19. |
 | FR-DV-03 | The server shall tell a signed-out device over its live connection, and close that connection. |
-| FR-DV-04 | The app shall, when its session is ended from another device, remove the vault key and the device session from the device, and in the browser its cached copy of the vault, leaving the vault folder of an installed app in place. |
+| FR-DV-04 | The app shall, when its session is ended from another device, remove the keys and the device session from the device, and in the browser its copy of the vault, leaving the vault folder of an installed app in place. |
+| FR-DV-05 | The server shall record each device's kind, public keys and, for an agent device, the content key identifiers of its projects. |
+| FR-DV-06 | The app shall add projects to an agent device by sealing their content keys to it, and remove a project from it by replacing that project's content key. |
+| FR-DV-07 | The app shall, in a folder or drive remote, keep the vault's device list with each device's name, platform, kind, public keys and projects, signed by a full device, and seal keys only to devices on it. |
+| FR-DV-08 | The app shall, in a folder or drive remote, carry a pairing as files: the new device writes a request with its public keys, and the unlocked device answers with the keys sealed to it and adds it to the device list. |
+| FR-DV-09 | The app shall, in a folder or drive remote, remove a device by removing it from the signed device list and running the key replacement of FR-VK-19. |
 
 ### 3.4 Sync (SY)
 
@@ -165,13 +201,20 @@ graph LR
 | FR-SY-10 | The server shall announce every new revision to the account's other connected devices, with the item identifiers and revision numbers only. |
 | FR-SY-11 | The app shall fetch announced revisions at once, and on every connection fetch the change feed from the last revision it saw. |
 | FR-SY-12 | The server shall keep only the current revision of each item. |
-| FR-SY-13 | The server shall refuse an item revision larger than the configured item limit (50 MB on the hosted service). |
-| FR-SY-14 | The server shall refuse an upload that would take the account's stored total past the configured quota (1 GB on the hosted service). |
+| FR-SY-13 | The server shall refuse an item revision larger than the item limit: the plan's on the hosted server, the configured one on a self-hosted server. |
+| FR-SY-14 | The server shall refuse an upload that would take the account's stored total past its quota: the plan's on the hosted server, the configured one on a self-hosted server. |
 | FR-SY-15 | The app shall keep working offline, queue its changes, and upload them when the connection returns. |
 | FR-SY-16 | The app shall show the sync state: synced, syncing, offline, or failing with its reason. |
 | FR-SY-17 | The app shall detect changes made to the vault folder by other apps, by modification time or content hash, when it starts and when it returns to the foreground, and index and sync them. |
-| FR-SY-18 | The web version shall keep downloaded notes and files in the Origin Private File System and records in SQLite, and open and work offline when installed. |
+| FR-SY-18 | The web version shall keep notes and files in the Origin Private File System and records in SQLite, and open and work offline when installed. |
 | FR-SY-19 | The app shall let the user open a conflict copy beside its note and delete it once resolved. |
+| FR-SY-20 | The app shall sign every revision it uploads with its device's signing key, over the item's identifier, base revision, content key identifier and encrypted content. |
+| FR-SY-21 | The app shall accept a downloaded revision only when its signature belongs to a device of the vault that may make that change, and otherwise reject it, keep its own version and report the rejection. |
+| FR-SY-22 | The server shall send an agent device only the items encrypted with the content keys of its projects, and refuse its uploads of any other item and every deletion it requests. |
+| FR-SY-23 | The app shall give an issue its number on its first sync by incrementing its project's issue counter with a conditional upload, retrying with the current counter on conflict. |
+| FR-SY-24 | The app shall upload to a folder, Dropbox or OneDrive only on condition that the file's current revision is the one its change was based on, and treat a refusal as the server's conflict of FR-SY-02. |
+| FR-SY-25 | The app shall learn of other devices' changes through Dropbox's long polling, through OneDrive's delta checked every few seconds, and through watching a folder remote. |
+| FR-SY-26 | The app shall back off when a drive limits its requests, waiting at least as long as the drive asks. |
 
 ### 3.5 Notes (NO)
 
@@ -214,53 +257,55 @@ graph LR
 
 | ID | Requirement |
 | --- | --- |
-| FR-PJ-01 | The app shall create a project with a name unique in the account, ignoring case. |
+| FR-PJ-01 | The app shall create a project as a normal project or an issue project, with a name unique in the vault, ignoring case, and a project key. |
 | FR-PJ-02 | The app shall rename a project, keeping its name unique. |
-| FR-PJ-03 | The system shall give every account exactly one Inbox, created with the vault, which cannot be deleted. |
-| FR-PJ-04 | The app shall give every new project, the Inbox included, the columns *To do*, *Doing* and *Done*. |
+| FR-PJ-03 | The system shall give every vault exactly one Inbox, a normal project created with the vault, which cannot be deleted. |
+| FR-PJ-04 | The app shall give every new normal project, the Inbox included, the columns *To do*, *Doing* and *Done*, and every new issue project the columns *To do*, *Doing* and *Closed*. |
 | FR-PJ-05 | The app shall add a column to a board that has fewer than 8 columns. |
 | FR-PJ-06 | The app shall rename a column, keeping its name unique in its board. |
 | FR-PJ-07 | The app shall reorder a board's columns. |
-| FR-PJ-08 | The app shall remove a column from a board that has more than 2 columns, asking which column its tasks move to and suggesting the one to its left. |
-| FR-PJ-09 | The app shall list the account's projects with their count of open tasks. |
-| FR-PJ-10 | The app shall, when a project is deleted, ask whether its tasks move to the Inbox or go to the Trash with it. |
+| FR-PJ-08 | The app shall remove a column from a board that has more than 2 columns, asking which column its work items move to and suggesting the one to its left. |
+| FR-PJ-09 | The app shall list the vault's projects with their kind, key and count of open work items. |
+| FR-PJ-10 | The app shall, when a normal project is deleted, ask whether its tasks move to the Inbox or go to the Trash with it, and when an issue project is deleted, ask whether its issues and milestones move to another issue project or go to the Trash with it. |
+| FR-PJ-11 | The app shall suggest a project key from the project's name and accept a key of at most 20 lowercase letters, digits and hyphens, unique in the vault; the key can be changed, and the project's issues are then addressed by the new key. |
+| FR-PJ-12 | The app shall keep a project's kind from its creation on, offering no way to change it. |
 
 ### 3.8 Tasks (TK)
 
 | ID | Requirement |
 | --- | --- |
-| FR-TK-01 | The app shall create a task with a required title of at most 200 characters, in the chosen project or else the Inbox, in its board's first column. |
+| FR-TK-01 | The app shall create a task with a required title of at most 200 characters, in the chosen normal project or else the Inbox, in its board's first column. |
 | FR-TK-02 | The app shall store a task's description as Markdown. |
-| FR-TK-03 | The app shall store an optional due date, with an optional time, on a task. |
+| FR-TK-03 | The app shall store an optional due date, with an optional time, and an optional start date not later than the due date, on a task. |
 | FR-TK-04 | The app shall store tags on a task, ignoring case. |
 | FR-TK-05 | The app shall store an optional Pomodoro estimate of at least 1 session on a task. |
 | FR-TK-06 | The app shall link a task to any number of notes and open them from the task. |
 | FR-TK-07 | The app shall store subtasks as a checklist on a task. |
-| FR-TK-08 | The app shall move a task to another project, into that board's first column. |
-| FR-TK-09 | The app shall show a project's tasks as a to-do list and as a board, both views of the same tasks. |
-| FR-TK-10 | The app shall move a task between columns and reorder it within a column, by dragging or by keyboard. |
+| FR-TK-08 | The app shall move a task to another normal project, into that board's first column. |
+| FR-TK-09 | The app shall show a project's work items through its views, every view showing the same work items under its own filters, sorting and grouping. |
+| FR-TK-10 | The app shall move a work item between columns and reorder it within a column, by dragging or by keyboard. |
 | FR-TK-11 | The app shall mark a task done when it moves to its board's last column, and move it to the last column when it is marked done in the list. |
 | FR-TK-12 | The app shall reopen a task that moves out of its board's last column. |
 | FR-TK-13 | The app shall repeat a task on a schedule: chosen days of the week, a day of the month, or every set number of days, weeks or months. |
 | FR-TK-14 | The app shall repeat a task a set number of days after its completion. |
 | FR-TK-15 | The app shall, when an occurrence of a repeating task is completed, create the next occurrence with its new due date in the board's first column, keeping one open occurrence at a time. |
 | FR-TK-16 | The app shall stop a task from repeating, keeping its current occurrence. |
-| FR-TK-17 | The app shall turn a checklist line into a task titled with the line's text, in the Inbox unless the user picks a project, and rewrite the line as a link to the task. |
-| FR-TK-18 | The app shall never show checklist lines on the dashboard, in lists, on boards or on the calendar, and ticking one shall change only its note. |
+| FR-TK-17 | The app shall turn a checklist line into a work item titled with the line's text, a task in the Inbox unless the user picks a project, or an issue when the project picked is an issue project, and rewrite the line as a link to it. |
+| FR-TK-18 | The app shall never show checklist lines on the dashboard, in a project's views or on the calendar, and ticking one shall change only its note. |
 
 ### 3.9 Today Dashboard (TD)
 
 | ID | Requirement |
 | --- | --- |
 | FR-TD-01 | The app shall open on the Today dashboard on every platform. |
-| FR-TD-02 | The app shall list on the dashboard every open task due today or overdue, from every project, marking overdue ones. |
-| FR-TD-03 | The app shall list on the dashboard every open task planned for today or for an earlier day. |
-| FR-TD-04 | The app shall add any open task to today in one action, from the dashboard, a list or a board. |
-| FR-TD-05 | The app shall remove a planned task from today. |
+| FR-TD-02 | The app shall list on the dashboard every open work item due today or overdue, from every project, and every open issue of a milestone due today or overdue, marking overdue ones. |
+| FR-TD-03 | The app shall list on the dashboard every open work item planned for today or for an earlier day. |
+| FR-TD-04 | The app shall add any open work item to today in one action, from the dashboard or any view. |
+| FR-TD-05 | The app shall remove a planned work item from today. |
 | FR-TD-06 | The app shall list on the dashboard today's events, Mosaic's own and those of subscribed calendars. |
 | FR-TD-07 | The app shall show on the dashboard the recent and pinned notes and an action to create a note. |
 | FR-TD-08 | The app shall link from the dashboard to the calendar, the boards, the drawings and the Pomodoro view. |
-| FR-TD-09 | The app shall start a Pomodoro session from the dashboard in one action, alone or for a listed task. |
+| FR-TD-09 | The app shall start a Pomodoro session from the dashboard in one action, alone or for a listed work item. |
 
 ### 3.10 Calendar (CA)
 
@@ -271,13 +316,13 @@ graph LR
 | FR-CA-03 | The app shall edit an event. |
 | FR-CA-04 | The app shall notify on the device at each reminder of an event. |
 | FR-CA-05 | The app shall show the occurrences of a repeating event. |
-| FR-CA-06 | The app shall show every task with a due date on the calendar on that date. |
-| FR-CA-07 | The app shall change a task's due date when the task is dragged to another day, keeping its time. |
+| FR-CA-06 | The app shall show every work item with a due date on the calendar on that date. |
+| FR-CA-07 | The app shall change a work item's due date when it is dragged to another day, keeping its time. |
 | FR-CA-08 | The app shall add a calendar subscription from a name and an `http` or `https` iCalendar address. |
 | FR-CA-09 | The installed apps shall fetch subscribed calendars directly, keep their events as a local cache, and refresh them periodically and on request. |
 | FR-CA-10 | The app shall show the events of subscribed calendars without letting them be edited. |
 | FR-CA-11 | The server shall fetch a calendar feed for the web version and return it without storing it, refusing addresses that are not `http` or `https` or resolve to a private or local network, and bounding the response's size and time. |
-| FR-CA-12 | The web version shall state, when a subscription is added, that the server sees the calendar in transit. |
+| FR-CA-12 | The web version shall state, when a subscription is added, that the server sees the calendar in transit, and, without a Mosaic server, that subscribed calendars cannot be shown on the web. |
 | FR-CA-13 | The app shall remove a subscription and its cached events. |
 
 ### 3.11 Pomodoro (PO)
@@ -285,27 +330,119 @@ graph LR
 | ID | Requirement |
 | --- | --- |
 | FR-PO-01 | The app shall start a focus session on its own. |
-| FR-PO-02 | The app shall start a focus session tied to a task. |
+| FR-PO-02 | The app shall start a focus session tied to a work item. |
 | FR-PO-03 | The app shall store a running session's end time and compute the remaining time from the clock. |
-| FR-PO-04 | The app shall schedule a system notification for a session's end on every signed-in device. |
-| FR-PO-05 | The app shall allow at most one running session per account, asking whether to stop the running one before starting another. |
-| FR-PO-06 | The app shall pause, resume and stop a running session from any signed-in device. |
-| FR-PO-07 | The system shall show a session's changes on the account's other online devices through the live updates. |
+| FR-PO-04 | The app shall schedule a system notification for a session's end on every full device of the vault. |
+| FR-PO-05 | The app shall allow at most one running session per vault, asking whether to stop the running one before starting another. |
+| FR-PO-06 | The app shall pause, resume and stop a running session from any full device. |
+| FR-PO-07 | The system shall show a session's changes on the vault's other online devices through sync. |
 | FR-PO-08 | The app shall offer a short break after a focus session, and a long break after the configured number of focus sessions. |
-| FR-PO-09 | The app shall store the account's Pomodoro settings: focus, short break and long break lengths and the sessions before a long break, defaulting to 25, 5 and 15 minutes and 4. |
-| FR-PO-10 | The app shall show the focus time per day, per project and per task. |
-| FR-PO-11 | The app shall count a completed focus session tied to a task against the task's estimate and show the count beside it. |
+| FR-PO-09 | The app shall store the vault's Pomodoro settings: focus, short break and long break lengths and the sessions before a long break, defaulting to 25, 5 and 15 minutes and 4. |
+| FR-PO-10 | The app shall show the focus time per day, per project and per work item. |
+| FR-PO-11 | The app shall count a completed focus session tied to a work item against its estimate and show the count beside it. |
 
 ### 3.12 Trash (TR)
 
 | ID | Requirement |
 | --- | --- |
-| FR-TR-01 | The app shall move a deleted note, drawing, attachment, folder, task, project or event to the Trash. |
+| FR-TR-01 | The app shall move a deleted note, drawing, attachment, folder, work item, milestone, project or event to the Trash. |
 | FR-TR-02 | The app shall list the Trash with each item's deletion date and the days left before it is purged. |
-| FR-TR-03 | The app shall restore an item from the Trash to where it was, recreating a missing folder, and putting a task whose project is gone in the Inbox. |
-| FR-TR-04 | The system shall delete an item from the Trash permanently on request, removing it from the server. |
-| FR-TR-05 | The server shall mark an item as trashed, with its deletion time, in metadata it can read. |
+| FR-TR-03 | The app shall restore an item from the Trash to where it was, recreating a missing folder, putting a task whose project is gone in the Inbox, restoring with an issue or a milestone the issue project it belongs to when that project is in the Trash, and asking for an issue project when it is gone for good. |
+| FR-TR-04 | The system shall delete an item from the Trash permanently on request, removing it and its history from the remote. |
+| FR-TR-05 | The remote shall mark an item as trashed, with its deletion time, in metadata it can read. |
 | FR-TR-06 | The server shall purge, once a day, every item trashed more than 30 days earlier, whether or not a device is online. |
+| FR-TR-07 | The app shall, in a folder or drive remote, purge every item trashed more than 30 days earlier when a full device syncs, at most once a day. |
+
+### 3.13 Issues and Milestones (IS)
+
+| ID | Requirement |
+| --- | --- |
+| FR-IS-01 | The app shall create an issue with a required title of at most 200 characters in the chosen issue project, in its board's first column, as a draft without a number until its first sync. |
+| FR-IS-02 | The app shall store on an issue the details of a task (description, start and due dates, labels compared ignoring case, Pomodoro estimate, note links and subtasks) and never let an issue repeat. |
+| FR-IS-03 | The app shall show an issue by its number, `#12`, and address it across projects by the project key, `app#12`; a draft shows that it has no number yet. |
+| FR-IS-04 | The app shall close an issue with the reason *completed* or *not planned*, moving it to its board's last column; moving an open issue into the last column closes it as *completed*, and its reason can then be changed. |
+| FR-IS-05 | The app shall reopen a closed issue when it moves out of the last column, or on request, into the board's first column, clearing its closing reason. |
+| FR-IS-06 | The app shall move an issue to another issue project, into that board's first column, where it gets a new number on its next sync; its old number is not given out again. |
+| FR-IS-07 | The app shall create a milestone in an issue project with a required title of at most 200 characters, unique in the project ignoring case, an optional description and an optional due date. |
+| FR-IS-08 | The app shall set an issue's milestone to one of its project's milestones, or clear it. |
+| FR-IS-09 | The app shall close a milestone, whether or not it has open issues, and reopen it. |
+| FR-IS-10 | The app shall list a project's milestones with their state, due date and progress: the closed issues over all of the milestone's issues. |
+| FR-IS-11 | The app shall, when a milestone is deleted, move it to the Trash and clear it from its issues. |
+| FR-IS-12 | The app shall add a comment of at most 65,536 characters of Markdown to an issue, recording the device that wrote it and when. |
+| FR-IS-13 | The app shall show an issue's comments in order, with each comment's device and time, marking those written by agent devices. |
+| FR-IS-14 | The app shall let a full device edit or delete any comment, and an agent device only its own; a deleted comment is removed at once and stays in the issue's history. |
+
+### 3.14 Project Views (VW)
+
+| ID | Requirement |
+| --- | --- |
+| FR-VW-01 | The app shall show a project through views of four types: list, table, board and roadmap. |
+| FR-VW-02 | The app shall give every new project one board view named *Board*. |
+| FR-VW-03 | The app shall add a view, with a name of at most 50 characters unique in the project ignoring case, to a project that has fewer than 20, and delete a view from a project that has more than 1. |
+| FR-VW-04 | The app shall rename a view and change its type at any time, keeping its filters, sorting and grouping. |
+| FR-VW-05 | The app shall store with each view its filters (by state, column, tags or labels, milestone, dates and text), its sorting, its grouping and, for a table, its columns and their order. |
+| FR-VW-06 | The app shall edit a work item's fields in a table view's cells. |
+| FR-VW-07 | The app shall draw a roadmap view as a timeline where a work item with a start and a due date is a bar, one with only a due date is a point and a milestone with a due date is a marker, list the items with no dates beside the timeline, and change an item's dates when it is dragged or placed on the timeline. |
+| FR-VW-08 | The app shall open a project on the view last used on the device. |
+| FR-VW-09 | The app shall sync a project's views as records of the project. |
+
+### 3.15 Item History (HI)
+
+| ID | Requirement |
+| --- | --- |
+| FR-HI-01 | The app shall record, with every change to a work item, milestone, comment, project or view, a history entry naming the device, the time and each changed field's old and new values, signed by the device. |
+| FR-HI-02 | The app shall show an item's history, newest first, with each entry's device and time, marking agent devices. |
+| FR-HI-03 | The app shall list the recent changes a given device made across the vault, so the user can review what an agent did. |
+| FR-HI-04 | The app shall let a full device undo a change from the history by making the opposite change, recorded as a new entry, and warn when a field it would restore has changed since. |
+| FR-HI-05 | The app shall remove history entries older than 1 year, and an item's whole history when the item is deleted permanently. |
+
+### 3.16 Command-Line Interface (CL)
+
+| ID | Requirement |
+| --- | --- |
+| FR-CL-01 | The CLI shall be a `mosaic` executable for Linux and Windows that needs no other runtime installed. |
+| FR-CL-02 | The CLI shall offer, as commands that each do one thing and return, every operation of the app on the vault, its devices, its remote, the account and the subscription, except drawing on a canvas: drawings are listed and exported. |
+| FR-CL-03 | The CLI shall answer every command in JSON when given `--json`, with a documented shape per command, errors included, and exit with a non-zero status on any error. |
+| FR-CL-04 | The CLI shall open a note in the editor named by `$VISUAL` or `$EDITOR` and save and sync it when the editor closes, and also accept a note's content from a file or standard input. |
+| FR-CL-05 | The CLI shall address a project by its key, an issue by its project key and number (`app#12`), and every other item by a prefix of at least 8 characters of its identifier, refusing a prefix that matches more than one item. |
+| FR-CL-06 | The CLI shall be a device of its own, with its own data folder, joining a vault with the passphrase as a full device, or with a typed pairing code as a full or an agent device. |
+| FR-CL-07 | The CLI shall keep its keys and its device session in the system keychain, or, when there is none and the user opts in after a warning that it is weaker, in a key file readable only by its user. |
+| FR-CL-08 | The CLI shall, on `issue create`, sync and return the issue's number, and fail when offline unless `--draft` is given, which creates a draft. |
+| FR-CL-09 | The CLI shall sync before answering a read and after a write, keep working offline on its own data and say so, and offer a `sync` command. |
+| FR-CL-10 | The CLI shall never wait for input when its input is not a terminal or `--no-input` is given, failing instead with a message naming the option that is missing. |
+| FR-CL-11 | The CLI shall print help for every command and option. |
+| FR-CL-12 | The CLI shall, on an agent device, refuse every command outside the device's projects and every deletion, naming the rule. |
+
+### 3.17 Remotes (RM)
+
+| ID | Requirement |
+| --- | --- |
+| FR-RM-01 | The app shall ask, when it first opens, how to keep the data: on this device only, a folder on this computer, Dropbox, OneDrive, or a Mosaic server at an address, the hosted one by default; the answer can be changed later. |
+| FR-RM-02 | The app shall offer a folder remote only on Linux and Windows, in the desktop app and the CLI. |
+| FR-RM-03 | The app shall connect to Dropbox and to OneDrive by OAuth with PKCE, ask only for access to Mosaic's app folder, and keep the drive's tokens in the device's secure storage. |
+| FR-RM-04 | The app shall store in a folder or drive remote only encrypted items under random names, key envelopes, the signed device list, pairing files and the issue counters. |
+| FR-RM-05 | The app shall move the vault to another remote from an unlocked full device, uploading every item to the new remote, recording the move in the old one so that the other devices ask to be connected to the new one, and then stop using the old one. |
+| FR-RM-06 | The app shall, when an agent device is paired through a folder or drive remote, warn that it can reach every file of Mosaic's folder there, though it can decrypt only its projects. |
+| FR-RM-07 | The app shall disconnect a drive on request, removing its tokens from the device. |
+
+### 3.18 Plans and Billing (BL)
+
+| ID | Requirement |
+| --- | --- |
+| FR-BL-01 | The server shall tell the app whether payments are enabled and, when they are, the plans with their storage, item size and prices, monthly and yearly, in USD and BRL. |
+| FR-BL-02 | The server shall accept uploads on the hosted server only from accounts with an active subscription or a grant, and answer the others that a subscription is required. |
+| FR-BL-03 | The app shall show the plans and open Paddle's hosted checkout for the plan and period chosen, carrying only the account's public identifier. |
+| FR-BL-04 | The server shall apply Paddle's notifications of subscriptions created, renewed, changed, past due, cancelled and ended, and of refunds, only after verifying their signature, each notification once. |
+| FR-BL-05 | The app shall upgrade a subscription at once, charging the difference for the rest of the period, or at the next renewal for a subscription paid with Pix, and say which before confirming. |
+| FR-BL-06 | The server shall accept a downgrade only when the account's stored data fits the smaller plan, and schedule it for the next renewal. |
+| FR-BL-07 | The server shall, when a scheduled downgrade is a set number of days away and the stored data no longer fits the smaller plan, warn the account's devices; at the renewal it applies the smaller plan anyway and refuses uploads until the data fits, and the app says how much to delete. |
+| FR-BL-08 | The app shall open Paddle's customer portal for the payment method, invoices and cancellation; a cancelled subscription keeps its plan until the end of the period paid. |
+| FR-BL-09 | The server shall, when a subscription ends, stop accepting uploads, keep the encrypted vault for 30 days and then delete its items, revisions and key envelopes, leaving the account. |
+| FR-BL-10 | The app shall, while a subscription has ended, keep working on the device and offer to subscribe again or to move the vault to another remote, showing the date the server deletes it. |
+| FR-BL-11 | The server shall let only the owner grant an account a plan for free, until a date or with no end, and remove a grant. |
+| FR-BL-12 | The server shall end a subscription at once when Paddle notifies a full refund of its first payment. |
+| FR-BL-13 | The web version's host shall serve a public page with the features, the prices, the terms, the refund policy and the privacy notice. |
+| FR-BL-14 | The server shall run without payments when its configuration disables them, taking storage and item limits from its configuration, and the app shall then show no plans. |
 
 ---
 
@@ -318,7 +455,9 @@ the identifier tells the server nothing about the item. The server's tables use 
 Heimdall's do, and expose only public UUIDs: an item's device-generated identifier, and a server-generated
 public identifier for accounts, devices and pairings. An account is linked to its Heimdall identity by
 Heimdall's public identity UUID. The app's own SQLite tables use the item UUIDs as their keys, so a record
-has the same identifier on every device and on the server.
+has the same identifier on every device and in the remote. Content keys are identified by UUIDs made on the
+device too. Issues also carry a number unique in their project, assigned on first sync (FR-SY-23), and the
+CLI accepts a prefix of an identifier of at least 8 characters (FR-CL-05).
 
 ### 4.1 Entity Relationship Diagram
 
@@ -327,26 +466,40 @@ Server (`mosaic-api`, PostgreSQL):
 ```mermaid
 erDiagram
     ACCOUNT ||--|{ VAULT_ENVELOPE : "has 2 when the vault exists"
+    ACCOUNT ||--o{ CONTENT_KEY : holds
     ACCOUNT ||--o{ DEVICE : has
     DEVICE ||--o| DEVICE_SESSION : "signs in with"
+    DEVICE ||--o{ DEVICE_KEY_GRANT : "receives"
+    CONTENT_KEY ||--o{ DEVICE_KEY_GRANT : "is sealed in"
     ACCOUNT ||--o{ ITEM : stores
+    CONTENT_KEY ||--o{ ITEM : encrypts
     ITEM ||--|| REVISION : "has current"
     ACCOUNT ||--o{ PAIRING : starts
     DEVICE ||--o{ PAIRING : creates
+    ACCOUNT ||--o| SUBSCRIPTION : has
+    PADDLE_NOTIFICATION }o--o| SUBSCRIPTION : changes
 ```
 
-App (each device, SQLite; every record syncs as one item):
+App, CLI included (each device, SQLite; every record syncs as one item):
 
 ```mermaid
 erDiagram
     PROJECT ||--|{ BOARD_COLUMN : "has 2 to 8"
-    PROJECT ||--o{ TASK : contains
-    BOARD_COLUMN ||--o{ TASK : holds
-    TASK ||--o{ SUBTASK : has
-    TASK ||--o| RECURRENCE : "repeats by"
-    TASK ||--o| TODAY_PLAN : "is planned by"
-    TASK ||--o{ TASK_NOTE_LINK : "links"
-    TASK ||--o{ POMODORO_SESSION : "is focused by"
+    PROJECT ||--|{ VIEW : "has 1 to 20"
+    PROJECT ||--o| ISSUE_COUNTER : "numbers issues by"
+    PROJECT ||--o{ WORK_ITEM : contains
+    PROJECT ||--o{ MILESTONE : contains
+    MILESTONE ||--o{ WORK_ITEM : groups
+    BOARD_COLUMN ||--o{ WORK_ITEM : holds
+    WORK_ITEM ||--o{ COMMENT : has
+    WORK_ITEM ||--o{ SUBTASK : has
+    WORK_ITEM ||--o| RECURRENCE : "repeats by"
+    WORK_ITEM ||--o| TODAY_PLAN : "is planned by"
+    WORK_ITEM ||--o{ WORK_ITEM_NOTE_LINK : "links"
+    WORK_ITEM ||--o{ POMODORO_SESSION : "is focused by"
+    WORK_ITEM ||--o{ HISTORY_ENTRY : records
+    MILESTONE ||--o{ HISTORY_ENTRY : records
+    VIEW ||--o{ HISTORY_ENTRY : records
     CALENDAR_SUBSCRIPTION ||--o{ SUBSCRIBED_EVENT : caches
     VAULT_FILE ||--o{ NOTE_LINK : "links from"
     VAULT_FILE ||--o{ NOTE_TAG : "is tagged"
@@ -358,10 +511,11 @@ erDiagram
 | Field | Type | Constraints | Description |
 | --- | --- | --- | --- |
 | Id | bigint | Primary key | Internal key |
-| PublicId | uuid | Required, unique | Exposed identifier |
+| PublicId | uuid | Required, unique | Exposed identifier; the only account data passed to Paddle |
 | HeimdallIdentityId | uuid | Required, unique | Heimdall's public identity UUID |
 | NextRevision | bigint | Required, starts at 1 | The account's revision sequence |
 | StoredBytes | bigint | Required, ≥ 0 | Total size of current revisions |
+| VaultDeletesAt | timestamptz | Set while a subscription has ended | When the server deletes the vault (FR-BL-09) |
 | CreatedAt | timestamptz | Required | When the account was created |
 
 ### 4.3 VaultEnvelope (server)
@@ -372,24 +526,45 @@ erDiagram
 | AccountId | bigint | Required, FK | Owning account |
 | Kind | enum | `Passphrase` or `Recovery`; unique per account | Which secret wraps the key |
 | WrappedKey | bytea | Required | The vault key, encrypted |
-| Salt | bytea | Required | Argon2id salt |
+| Salt | bytea | Required | Argon2id salt, fresh on every key replacement |
 | OpsLimit | integer | Required | Argon2id operations limit |
 | MemLimit | bigint | Required | Argon2id memory limit |
 | UpdatedAt | timestamptz | Required | Last replacement |
 
-### 4.4 Device (server)
+### 4.4 ContentKey and DeviceKeyGrant (server)
+
+| Field | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| ContentKey.Id | bigint | Primary key | Internal key |
+| ContentKey.PublicId | uuid | Required, unique per account | Generated on the device; named by every item it encrypts |
+| ContentKey.AccountId | bigint | Required, FK | |
+| ContentKey.WrappedKey | bytea | Required | The content key, wrapped by the vault key |
+| ContentKey.RetiredAt | timestamptz | Set when a key replacement completes | A retired key encrypts no item and is deleted |
+| DeviceKeyGrant.Id | bigint | Primary key | Internal key |
+| DeviceKeyGrant.DeviceId | bigint | Required, FK | The device the key is sealed to |
+| DeviceKeyGrant.Kind | enum | `VaultKey` or `ContentKey` | A full device receives the vault key; an agent device the content keys of its projects |
+| DeviceKeyGrant.ContentKeyId | bigint | FK, set for `ContentKey`; unique per device | |
+| DeviceKeyGrant.SealedKey | bytea | Required | The key, sealed to the device's X25519 public key |
+
+### 4.5 Device (server)
 
 | Field | Type | Constraints | Description |
 | --- | --- | --- | --- |
 | Id | bigint | Primary key | Internal key |
-| PublicId | uuid | Required, unique | Exposed identifier |
+| PublicId | uuid | Required, unique | Exposed identifier; named in history entries and signatures |
 | AccountId | bigint | Required, FK | Owning account |
 | Name | text | Required, at most 100 characters | Shown in the device list; defaults to the platform and model |
 | Platform | enum | `Android`, `Linux`, `Windows` or `Web` | |
+| Client | enum | `App` or `Cli` | |
+| Kind | enum | `Full` or `Agent`; `Agent` only with `Cli` | |
+| EncryptionPublicKey | bytea | Required | X25519 public key |
+| SigningPublicKey | bytea | Required | Ed25519 public key |
 | SignedInAt | timestamptz | Required | |
 | LastActiveAt | timestamptz | Required | Updated on renewal and on sync |
 
-### 4.5 DeviceSession (server)
+An agent device's projects are the content keys granted to it (§4.4).
+
+### 4.6 DeviceSession (server)
 
 | Field | Type | Constraints | Description |
 | --- | --- | --- | --- |
@@ -399,28 +574,25 @@ erDiagram
 | RenewalExpiresAt | timestamptz | Required | When the renewal token stops working |
 | EndedAt | timestamptz | Optional | Set when the session ends |
 
-### 4.6 Item (server)
+### 4.7 Item and Revision (server)
 
 | Field | Type | Constraints | Description |
 | --- | --- | --- | --- |
-| Id | bigint | Primary key | Internal key |
-| PublicId | uuid | Required, unique per account | Generated on the device |
-| AccountId | bigint | Required, FK | Owning account |
-| CurrentRevision | bigint | Required | Number of the current revision |
-| Size | bigint | Required, ≤ item limit | Size of the current encrypted content |
-| TrashedAt | timestamptz | Optional | Set when the item is in the Trash |
-| UpdatedAt | timestamptz | Required | Time of the current revision |
-
-### 4.7 Revision (server)
-
-| Field | Type | Constraints | Description |
-| --- | --- | --- | --- |
-| Id | bigint | Primary key | Internal key |
-| ItemId | bigint | Required, FK, unique | Only the current revision is kept |
-| Number | bigint | Required, unique per account | From the account's sequence |
-| StorageKey | text | Required | Where the encrypted content is in the storage volume |
-| DeviceId | bigint | Required, FK | The device that uploaded it |
-| CreatedAt | timestamptz | Required | |
+| Item.Id | bigint | Primary key | Internal key |
+| Item.PublicId | uuid | Required, unique per account | Generated on the device |
+| Item.AccountId | bigint | Required, FK | Owning account |
+| Item.ContentKeyId | bigint | Required, FK | The key that encrypts it; decides which agent devices receive it |
+| Item.CurrentRevision | bigint | Required | Number of the current revision |
+| Item.Size | bigint | Required, ≤ item limit | Size of the current encrypted content |
+| Item.TrashedAt | timestamptz | Optional | Set when the item is in the Trash |
+| Item.UpdatedAt | timestamptz | Required | Time of the current revision |
+| Revision.Id | bigint | Primary key | Internal key |
+| Revision.ItemId | bigint | Required, FK, unique | Only the current revision is kept |
+| Revision.Number | bigint | Required, unique per account | From the account's sequence |
+| Revision.StorageKey | text | Required | Where the encrypted content is in the storage volume |
+| Revision.DeviceId | bigint | Required, FK | The device that uploaded it |
+| Revision.Signature | bytea | Required | The device's Ed25519 signature (FR-SY-20), checked by the other devices |
+| Revision.CreatedAt | timestamptz | Required | |
 
 ### 4.8 Pairing (server)
 
@@ -429,53 +601,131 @@ erDiagram
 | Id | bigint | Primary key | Internal key |
 | PublicId | uuid | Required, unique | In the QR code |
 | AccountId | bigint | Required, FK | |
-| CreatorDeviceId | bigint | Required, FK | The unlocked device |
+| CreatorDeviceId | bigint | Required, FK | The unlocked full device |
 | SecretHash | bytea | Required | Hash of the one-time secret in the QR code |
-| RequesterPublicKey | bytea | Optional | The new device's public key |
+| CodeHash | bytea | Required, unique among open pairings | Hash of the 8-character code |
+| DeviceKind | enum | `Full` or `Agent` | What the new device becomes |
+| RequesterEncryptionPublicKey, RequesterSigningPublicKey | bytea | Optional | The new device's public keys |
 | RequesterDeviceName | text | Optional | |
-| RequesterPlatform | enum | Optional | |
-| EncryptedVaultKey | bytea | Optional | The vault key, encrypted to the requester's key |
+| RequesterPlatform, RequesterClient | enum | Optional | |
+| SealedKeys | bytea | Optional | The vault key, or the chosen projects' content keys, sealed to the requester |
 | Status | enum | `Open`, `Requested`, `Approved`, `Claimed`, `Expired` | |
 | ExpiresAt | timestamptz | Required | Created time plus the configured lifetime |
 
-### 4.9 Project and BoardColumn (app)
+### 4.9 Subscription and PaddleNotification (server)
+
+| Field | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| Subscription.Id | bigint | Primary key | Internal key |
+| Subscription.AccountId | bigint | Required, FK, unique | At most one per account |
+| Subscription.Source | enum | `Paddle` or `Grant` | A grant is refused while a paid subscription is active |
+| Subscription.Plan | enum | `Sync`, `SyncPlus` or `SyncPro` | Storage and item limits from §4.9.1 |
+| Subscription.Period | enum | `Monthly` or `Yearly`; none for a grant | |
+| Subscription.Status | enum | `Active`, `PastDue`, `Cancelled`, `Ended` | `Cancelled` keeps the plan until `CurrentPeriodEndsAt` |
+| Subscription.PaysWithPix | boolean | Required | Upgrades then wait for the renewal |
+| Subscription.PaddleSubscriptionId, PaddleCustomerId | text | Set for `Paddle` | |
+| Subscription.CurrentPeriodEndsAt | timestamptz | Set for `Paddle`; for a grant, its end date if any | |
+| Subscription.ScheduledPlan, ScheduledPeriod | enum | Optional | A downgrade waiting for the renewal |
+| Subscription.FirstPaidAt | timestamptz | Optional | Starts the 14-day refund window |
+| Subscription.UpdatedAt | timestamptz | Required | |
+| PaddleNotification.Id | bigint | Primary key | Internal key |
+| PaddleNotification.NotificationId | text | Required, unique | Paddle's identifier; a repeated notification is ignored |
+| PaddleNotification.EventType | text | Required | |
+| PaddleNotification.OccurredAt, ProcessedAt | timestamptz | Required | Notifications are applied in `OccurredAt` order per subscription |
+
+#### 4.9.1 Plans
+
+| Plan | Storage | Item size | Monthly (USD / BRL) | Yearly (USD / BRL) |
+| --- | --- | --- | --- | --- |
+| Sync | 1 GB | 50 MB | $4 / R$19,90 | $40 / R$199,00 |
+| Sync Plus | 10 GB | 200 MB | $8 / R$39,90 | $80 / R$399,00 |
+| Sync Pro | 100 GB | 200 MB | $15 / R$74,90 | $150 / R$749,00 |
+
+Prices live in Paddle's catalog; the server maps Paddle's price identifiers to plans through its
+configuration (see the [Operations & Infrastructure Document](Operations%20%26%20Infrastructure%20Document.md)).
+USD prices are before tax.
+
+### 4.10 Project, BoardColumn, IssueCounter and View (app)
 
 | Field | Type | Constraints | Description |
 | --- | --- | --- | --- |
 | Project.Id | uuid | Primary key | |
-| Project.Name | text | Required, unique per account ignoring case | |
-| Project.IsInbox | boolean | Exactly one true per account | |
+| Project.Kind | enum | `Normal` or `Issue`; never changes | |
+| Project.Name | text | Required, unique per vault ignoring case | |
+| Project.Key | text | Required, 1 to 20 of `a-z`, `0-9` and `-`; unique per vault | |
+| Project.ContentKeyId | uuid | Required | The project's current content key |
+| Project.IsInbox | boolean | Exactly one true per vault, on a normal project | |
 | Project.CreatedAt | timestamp | Required | |
 | BoardColumn.Id | uuid | Primary key | |
 | BoardColumn.ProjectId | uuid | Required | |
 | BoardColumn.Name | text | Required, unique per project | |
-| BoardColumn.Position | integer | Required; 2 to 8 columns per project | First receives new tasks; last holds done tasks |
+| BoardColumn.Position | integer | Required; 2 to 8 columns per project | First receives new work items; last holds done tasks and closed issues |
+| IssueCounter.ProjectId | uuid | Primary key, issue projects only | Its own item, changed only by conditional upload |
+| IssueCounter.NextNumber | integer | Required, starts at 1, only grows | |
+| View.Id | uuid | Primary key | |
+| View.ProjectId | uuid | Required | 1 to 20 per project |
+| View.Name | text | Required, at most 50 characters, unique per project ignoring case | |
+| View.Type | enum | `List`, `Table`, `Board`, `Roadmap` | |
+| View.Filters, Sorting, Grouping | JSON | Optional | |
+| View.Columns | JSON | Optional, tables only | Fields shown and their order |
+| View.Position | real | Required | Order of the project's views |
+| LastView.ProjectId, ViewId | uuid | Device setting, never synced | |
 
-### 4.10 Task, Subtask, Recurrence and TodayPlan (app)
+### 4.11 WorkItem, Subtask, Recurrence and TodayPlan (app)
 
 | Field | Type | Constraints | Description |
 | --- | --- | --- | --- |
-| Task.Id | uuid | Primary key | |
-| Task.ProjectId | uuid | Required | |
-| Task.ColumnId | uuid | Required, a column of the project | |
-| Task.Position | real | Required | Order within the column |
-| Task.Title | text | Required, at most 200 characters | |
-| Task.Description | text | Optional, Markdown | |
-| Task.DueDate | date | Optional | |
-| Task.DueTime | time | Optional, only with a due date | |
-| Task.Tags | text list | Optional, compared ignoring case | |
-| Task.PomodoroEstimate | integer | Optional, ≥ 1 | |
-| Task.CompletedAt | timestamp | Set while in the last column | |
-| Subtask.Id, TaskId, Text, Done, Position | uuid, uuid, text, boolean, real | Text required | |
-| Recurrence.TaskId | uuid | Primary key | |
+| WorkItem.Id | uuid | Primary key | |
+| WorkItem.Kind | enum | `Task` in a normal project, `Issue` in an issue project | |
+| WorkItem.ProjectId | uuid | Required | |
+| WorkItem.ColumnId | uuid | Required, a column of the project | |
+| WorkItem.Position | real | Required | Order within the column |
+| WorkItem.Title | text | Required, at most 200 characters | |
+| WorkItem.Description | text | Optional, Markdown | |
+| WorkItem.StartDate | date | Optional, not after the due date | |
+| WorkItem.DueDate | date | Optional | |
+| WorkItem.DueTime | time | Optional, only with a due date | |
+| WorkItem.Tags | text list | Optional, compared ignoring case | An issue's labels |
+| WorkItem.PomodoroEstimate | integer | Optional, ≥ 1 | |
+| WorkItem.CompletedAt | timestamp | Set while in the last column | When the task was done or the issue closed |
+| WorkItem.Number | integer | Issues only; empty while a draft; unique per project | |
+| WorkItem.CloseReason | enum | Issues only: `Completed` or `NotPlanned`, set exactly while closed | |
+| WorkItem.MilestoneId | uuid | Issues only, optional, a milestone of the project | |
+| Subtask.Id, WorkItemId, Text, Done, Position | uuid, uuid, text, boolean, real | Text required | |
+| Recurrence.WorkItemId | uuid | Primary key, tasks only | |
 | Recurrence.Kind | enum | `Schedule` or `AfterCompletion` | |
 | Recurrence.Weekdays, DayOfMonth, Interval, IntervalUnit | various | Per kind; interval ≥ 1 | Schedule rule |
 | Recurrence.DaysAfterCompletion | integer | ≥ 1 for `AfterCompletion` | |
-| TodayPlan.TaskId | uuid | Primary key | |
-| TodayPlan.Date | date | Required | The day the task was planned for |
-| TaskNoteLink.TaskId, NotePath | uuid, text | Unique pair | Link from a task to a note |
+| TodayPlan.WorkItemId | uuid | Primary key | |
+| TodayPlan.Date | date | Required | The day the work item was planned for |
+| WorkItemNoteLink.WorkItemId, NotePath | uuid, text | Unique pair | Link from a work item to a note |
 
-### 4.11 Event, CalendarSubscription and SubscribedEvent (app)
+### 4.12 Milestone, Comment and HistoryEntry (app)
+
+| Field | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| Milestone.Id | uuid | Primary key | |
+| Milestone.ProjectId | uuid | Required, an issue project | |
+| Milestone.Title | text | Required, at most 200 characters, unique per project ignoring case | |
+| Milestone.Description | text | Optional, Markdown | |
+| Milestone.DueDate | date | Optional | |
+| Milestone.ClosedAt | timestamp | Set while closed | |
+| Comment.Id | uuid | Primary key | |
+| Comment.WorkItemId | uuid | Required, an issue | |
+| Comment.Body | text | Required, at most 65,536 characters, Markdown | |
+| Comment.DeviceId | uuid | Required | The device that wrote it |
+| Comment.CreatedAt, EditedAt | timestamp | CreatedAt required | |
+| HistoryEntry.Id | uuid | Primary key | |
+| HistoryEntry.ItemId | uuid | Required | A work item, milestone, comment, project or view |
+| HistoryEntry.DeviceId | uuid | Required | |
+| HistoryEntry.At | timestamp | Required; removed after 1 year | |
+| HistoryEntry.Changes | JSON | Required | Each field's old and new values |
+| HistoryEntry.Signature | bytea | Required | The device's Ed25519 signature |
+
+A history entry is a record of its item's project, encrypted with the project's content key; one for a
+project-less item uses the personal key.
+
+### 4.13 Event, CalendarSubscription and SubscribedEvent (app)
 
 | Field | Type | Constraints | Description |
 | --- | --- | --- | --- |
@@ -492,45 +742,54 @@ erDiagram
 | CalendarSubscription.Color | text | Required | |
 | SubscribedEvent | — | Device cache only, never synced | Parsed events of a subscription |
 
-### 4.12 PomodoroSession and PomodoroSettings (app)
+### 4.14 PomodoroSession and PomodoroSettings (app)
 
 | Field | Type | Constraints | Description |
 | --- | --- | --- | --- |
 | PomodoroSession.Id | uuid | Primary key | |
 | PomodoroSession.Kind | enum | `Focus`, `ShortBreak`, `LongBreak` | |
-| PomodoroSession.TaskId | uuid | Optional | |
+| PomodoroSession.WorkItemId | uuid | Optional | |
 | PomodoroSession.StartedAt, EndsAt | timestamp | Required | |
 | PomodoroSession.PausedAt | timestamp | Set while paused | Remaining time is kept from it |
-| PomodoroSession.State | enum | `Running`, `Paused`, `Completed`, `Stopped`; at most one `Running` or `Paused` per account | |
+| PomodoroSession.State | enum | `Running`, `Paused`, `Completed`, `Stopped`; at most one `Running` or `Paused` per vault | |
 | PomodoroSettings.FocusMinutes, ShortBreakMinutes, LongBreakMinutes | integer | Each ≥ 1 | Defaults 25, 5, 15 |
 | PomodoroSettings.SessionsBeforeLongBreak | integer | ≥ 1 | Default 4 |
 
-### 4.13 Vault index and sync state (app)
+### 4.15 Vault index, sync state and keys (app)
 
 | Field | Type | Constraints | Description |
 | --- | --- | --- | --- |
 | VaultFile.Path | text | Primary key, relative to the vault | Note, drawing, attachment or folder |
-| VaultFile.ItemId | uuid | Required, unique | Its item on the server |
+| VaultFile.ItemId | uuid | Required, unique | Its item in the remote |
 | VaultFile.ModifiedAt, Hash | timestamp, text | Required | For detecting outside changes |
 | VaultFile.Pinned | boolean | | Pins sync as a record |
 | NoteLink.FromPath, ToTarget | text | | Links and embeds, for backlinks and renames |
 | NoteTag.Path, Tag | text | Tag lowercased | |
 | Search index | FTS5 table | | Full text of notes |
 | SyncState.ItemId, Revision, MergeBase | uuid, bigint, blob | | Last synced revision and, for notes, the merge base |
+| RemoteSettings | — | Device setting | The remote's kind and address or folder; drive tokens in secure storage |
+| KeyReplacement | — | Device state | The keys being replaced and the items still to re-encrypt, so an interrupted replacement resumes |
+| Device keys, vault key, content keys | — | Secure storage only, never in SQLite | |
+
+In a folder or drive remote, the same data lives as files in Mosaic's folder: one file per item revision
+under a random name, holding its content key identifier, base revision, device and signature beside the
+ciphertext; the passphrase and recovery envelopes; one file per content key wrapped by the vault key and per
+key sealed to a device; the signed device list; and pairing request and answer files.
 
 ---
 
 ## 5. API and Live Updates Overview
 
 All endpoints are served by `mosaic-api` under `/api`, over HTTPS, and return the `DataOutput` envelope.
-Anonymous endpoints are rate-limited. Every other endpoint needs a device session's access token.
+Anonymous endpoints are rate-limited. Every other endpoint needs a device session's access token. A request
+from an agent device to an endpoint outside its rights (§7) is refused.
 
 ### 5.1 Identity Endpoints
 
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
 | POST | `/api/auth/invitations/check` | Is an invitation code valid for Mosaic's scope | FR-AC-02 |
-| POST | `/api/auth/register` | Register with an invitation, then sign in the device | FR-AC-01, FR-AC-08, FR-AC-09 |
+| POST | `/api/auth/register` | Register with an invitation, then sign in the device with its public keys | FR-AC-01, FR-AC-08, FR-AC-09 |
 | POST | `/api/auth/login` | Sign in with email and password; returns a device session or a two-factor challenge | FR-AC-03, FR-AC-08, FR-AC-09 |
 | POST | `/api/auth/2fa/verify` | Complete a two-factor challenge; returns a device session | FR-AC-04, FR-AC-09 |
 | POST | `/api/auth/2fa/challenge/resend` | Resend a challenge's email code | FR-AC-04 |
@@ -544,37 +803,43 @@ Anonymous endpoints are rate-limited. Every other endpoint needs a device sessio
 
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
-| GET | `/api/accounts/me` | Account details and storage use | FR-AC-14 |
+| GET | `/api/accounts/me` | Account details, plan and storage use | FR-AC-14 |
 | DELETE | `/api/accounts/me` | Close the account after re-authentication | FR-AC-15 |
 
-### 5.3 Vault and Pairing Endpoints
+### 5.3 Vault, Key and Pairing Endpoints
 
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
 | GET | `/api/vault` | Whether a vault exists, and its envelopes | FR-VK-07, FR-VK-12 |
-| POST | `/api/vault` | Create the vault: both envelopes | FR-VK-01 through FR-VK-04 |
+| POST | `/api/vault` | Create the vault: both envelopes and the first content keys | FR-VK-01 through FR-VK-04, FR-VK-15 |
 | PUT | `/api/vault/passphrase-envelope` | Replace the passphrase envelope | FR-VK-11, FR-VK-12 |
-| POST | `/api/pairings` | Open a pairing from an unlocked device | FR-VK-09 |
-| PUT | `/api/pairings/{id}/request` | The new device sends its public key with the QR secret (anonymous) | FR-VK-09, FR-VK-10 |
+| PUT | `/api/vault/envelopes` | Replace both envelopes after a vault key replacement | FR-VK-20 |
+| GET | `/api/keys` | The content keys wrapped by the vault key (full devices), and the keys sealed to the calling device | FR-VK-15, FR-VK-18 |
+| PUT | `/api/keys/{id}` | Create a content key, wrapped by the vault key | FR-VK-15, FR-VK-19 |
+| DELETE | `/api/keys/{id}` | Retire a replaced content key once no item uses it | FR-VK-19 |
+| PUT | `/api/devices/{id}/keys` | Seal keys to a device: the vault key to a full device, content keys to an agent device | FR-VK-18, FR-VK-19, FR-DV-06 |
+| DELETE | `/api/devices/{id}/keys/{keyId}` | Take a project from an agent device | FR-DV-06 |
+| POST | `/api/pairings` | Open a pairing from an unlocked full device: the device kind and, for an agent, the projects | FR-VK-09 |
+| PUT | `/api/pairings/request` | The new device sends its public keys with the QR secret or the typed code (anonymous) | FR-VK-09, FR-VK-10 |
 | GET | `/api/pairings/{id}` | The creator reads the request | FR-VK-10 |
-| PUT | `/api/pairings/{id}/approval` | The creator approves with the encrypted vault key | FR-VK-09, FR-VK-10 |
-| POST | `/api/pairings/{id}/claim` | The new device claims the encrypted key and a device session (anonymous, with the QR secret) | FR-VK-09, FR-VK-10, FR-AC-09 |
+| PUT | `/api/pairings/{id}/approval` | The creator approves with the keys sealed to the new device | FR-VK-09, FR-VK-10 |
+| POST | `/api/pairings/claim` | The new device claims its sealed keys and a device session (anonymous, with the secret or code) | FR-VK-09, FR-VK-10, FR-AC-09 |
 
 ### 5.4 Device Endpoints
 
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
-| GET | `/api/devices` | List the account's devices | FR-DV-01 |
-| DELETE | `/api/devices/{id}` | Sign out another device | FR-DV-02, FR-DV-03 |
+| GET | `/api/devices` | List the vault's devices, with their kind, public keys and an agent device's projects | FR-DV-01, FR-DV-05, FR-SY-21 |
+| DELETE | `/api/devices/{id}` | Remove another device, ending its session (full devices only) | FR-DV-02, FR-DV-03 |
 
 ### 5.5 Sync Endpoints
 
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
-| GET | `/api/changes?since={revision}` | The change feed | FR-SY-09, FR-SY-11 |
-| PUT | `/api/items/{id}` | Upload a revision: base revision, trashed time and encrypted content | FR-SY-01, FR-SY-02, FR-SY-13, FR-SY-14, FR-TR-05 |
-| GET | `/api/items/{id}/content` | Download the current revision's encrypted content | FR-SY-03, FR-SY-11 |
-| DELETE | `/api/items/{id}` | Delete an item permanently | FR-TR-04 |
+| GET | `/api/changes?since={revision}` | The change feed; an agent device's holds only its projects' items | FR-SY-09, FR-SY-11, FR-SY-22 |
+| PUT | `/api/items/{id}` | Upload a revision: base revision, content key, trashed time, signature and encrypted content | FR-SY-01, FR-SY-02, FR-SY-13, FR-SY-14, FR-SY-20, FR-SY-22, FR-SY-23, FR-TR-05, FR-BL-02 |
+| GET | `/api/items/{id}/content` | Download the current revision's encrypted content, device and signature | FR-SY-03, FR-SY-11, FR-SY-21 |
+| DELETE | `/api/items/{id}` | Delete an item permanently (full devices only) | FR-TR-04, FR-SY-22 |
 
 ### 5.6 Calendar Endpoint
 
@@ -582,15 +847,30 @@ Anonymous endpoints are rate-limited. Every other endpoint needs a device sessio
 | --- | --- | --- | --- |
 | POST | `/api/calendar-feed` | Fetch a feed for the web version (`{ address }`) | FR-CA-11 |
 
-### 5.7 Live Updates Hub
+### 5.7 Plans and Billing Endpoints
+
+| Method | Path | Description | Requirement |
+| --- | --- | --- | --- |
+| GET | `/api/server` | Whether payments are enabled, and the plans and prices (anonymous) | FR-BL-01, FR-BL-14 |
+| GET | `/api/subscription` | The account's subscription, scheduled change and limits | FR-BL-05 through FR-BL-10 |
+| POST | `/api/subscription/checkout` | Start a Paddle checkout for a plan and period | FR-BL-03 |
+| POST | `/api/subscription/change` | Upgrade at once (or at renewal with Pix), or schedule a downgrade if the data fits | FR-BL-05, FR-BL-06 |
+| POST | `/api/subscription/portal` | A link to Paddle's customer portal | FR-BL-08 |
+| POST | `/api/paddle/notifications` | Paddle's signed notifications (anonymous, verified by signature) | FR-BL-04, FR-BL-07, FR-BL-09, FR-BL-12 |
+| POST | `/api/admin/grants` | Grant an account, named by its email, a plan until a date or with no end (owner only) | FR-BL-11 |
+| POST | `/api/admin/grants/removal` | Remove an account's grant (owner only) | FR-BL-11 |
+
+### 5.8 Live Updates Hub
 
 `/hubs/sync`, SignalR, authenticated by the access token.
 
 | Message | Direction | Content | Requirement |
 | --- | --- | --- | --- |
-| `ItemsChanged` | Server → devices | Item identifiers and revision numbers | FR-SY-10, FR-PO-07 |
-| `DeviceSignedOut` | Server → device | Sent to the signed-out device before closing its connection | FR-DV-03 |
+| `ItemsChanged` | Server → devices | Item identifiers and revision numbers, only those a device may receive | FR-SY-10, FR-SY-22, FR-PO-07 |
+| `KeysChanged` | Server → devices | Keys were created, sealed or retired | FR-VK-19, FR-DV-06 |
+| `DeviceSignedOut` | Server → device | Sent to the removed device before closing its connection | FR-DV-03 |
 | `PairingRequested` | Server → creator device | A new device asked to pair | FR-VK-10 |
+| `SubscriptionChanged` | Server → devices | The plan, its status, a scheduled change or a downgrade warning | FR-BL-04, FR-BL-07 |
 
 ---
 
@@ -598,48 +878,76 @@ Anonymous endpoints are rate-limited. Every other endpoint needs a device sessio
 
 | ID | Category | Requirement |
 | --- | --- | --- |
-| NFR-01 | Performance | The system shall show a change on the account's other online devices within 2 seconds on the hosted service. |
+| NFR-01 | Performance | The system shall show a change on the vault's other online devices within 2 seconds through a Mosaic server, 5 seconds through Dropbox and 15 seconds through OneDrive. |
 | NFR-02 | Performance | The app shall return full-text search results within 500 ms in a vault of 10,000 notes on a PC. |
 | NFR-03 | Performance | The app shall open to the Today dashboard within 2 seconds on a PC. |
-| NFR-04 | Security | The server shall store no plaintext of any item, name or record; a test inspects the stored data. |
-| NFR-05 | Security | The system shall carry all traffic between the app, the server and Heimdall over TLS. |
+| NFR-04 | Security | No remote shall store plaintext of any item, name or record; a test inspects the data stored by each remote. |
+| NFR-05 | Security | The system shall carry all traffic between the app, the server, Heimdall, Paddle and the drives over TLS. |
 | NFR-06 | Security | The app shall derive keys from the passphrase and the recovery key with Argon2id at parameters stored in each envelope, so they can be raised later. |
-| NFR-07 | Privacy | The server shall see only identifiers, revision numbers, sizes, change times and trash times of items. |
+| NFR-07 | Privacy | A remote shall see only identifiers, revision numbers, sizes, change times, trash times, the content key and signing device of each item, and the devices' public keys. |
 | NFR-08 | Security | The server shall rate-limit the anonymous endpoints per address and per account. |
 | NFR-09 | Security | Access tokens shall expire within minutes and renewal tokens be single-use; the lifetimes are configured. |
-| NFR-10 | Security | The server shall never log tokens, passwords, codes, envelopes, encrypted contents or calendar addresses. |
-| NFR-11 | Availability | The free invite-only hosted service has no availability guarantee. |
+| NFR-10 | Security | The system shall never log tokens, passwords, codes, envelopes, keys, encrypted contents, calendar addresses, drive tokens or Paddle notification bodies. |
+| NFR-11 | Availability | The first release states no availability target for the hosted service; its terms say so. |
 | NFR-12 | Recoverability | The hosted service shall back up PostgreSQL and the storage volume daily, with a written restore procedure. |
 | NFR-13 | Compatibility | A vault shall open unchanged in Obsidian after Mosaic has used it, and an Obsidian vault unchanged in Mosaic. |
-| NFR-14 | Offline | The installed apps shall offer every feature offline except sign-in, pairing and subscription refresh; the installed web version shall work offline with the data it has downloaded. |
+| NFR-14 | Offline | The installed apps and the CLI shall offer every feature offline except sign-in, pairing, subscriptions, numbering an issue and refreshing calendar subscriptions; the installed web version shall work offline with the data it holds. |
 | NFR-15 | Usability | The web version shall be usable from a 360-pixel-wide phone screen to a desktop. |
-| NFR-16 | Accessibility | Boards and lists shall be operable by keyboard. |
+| NFR-16 | Accessibility | Every view of a project shall be operable by keyboard. |
 | NFR-17 | Maintainability | Each repository shall keep merged line coverage at or above 90%. |
-| NFR-18 | Portability | The app shall run on Android, Linux, Windows and current browsers from one codebase, with platform code only behind the storage and secure storage interfaces. |
+| NFR-18 | Portability | The app and the CLI shall share one core and run on Android, Linux, Windows and current browsers, with platform code only behind the storage, secure storage and remote interfaces. |
 | NFR-19 | Security | The app shall load no code but its own build: no plugins or other outside code. |
+| NFR-20 | Performance | The CLI shall answer a read command within 1 second on an unlocked, synced PC, syncing within that time when the remote answers in time and otherwise answering from its data and saying so. |
+| NFR-21 | Reliability | A key replacement shall show its progress and resume after an interruption, the app quitting included, until it completes; until then the removed device's session stays ended and no new key is sealed to it. |
+| NFR-22 | Reliability | The server shall apply a Paddle notification within 1 minute of receiving it, and applying the same notification twice shall change nothing. |
+| NFR-23 | Security | The server shall refuse a Paddle notification whose signature does not verify or whose timestamp is more than 5 seconds from the server's clock, answering without changing anything. |
+| NFR-24 | Usability | Every CLI command's JSON output shall keep its shape within a major version, so agents and scripts can rely on it. |
 
 ---
 
 ## 7. Authorization Matrix
 
-| Operation | Anonymous | User | Owner |
-| --- | --- | --- | --- |
-| Check an invitation, register, sign in, recover a password | ✅ | ✅ | ✅ |
-| Read the privacy notice | ✅ | ✅ | ✅ |
-| Renew a session, sign out | ❌ | ✅ | ✅ |
-| Read or close the account | ❌ | ⚠️ own only | ⚠️ own only |
-| Create the vault, read envelopes, change the passphrase | ❌ | ⚠️ own only | ⚠️ own only |
-| Open or approve a pairing | ❌ | ⚠️ from an unlocked device of the account | ⚠️ same |
-| Request or claim a pairing | ⚠️ with the QR secret, before expiry | ⚠️ same | ⚠️ same |
-| List devices, sign out a device | ❌ | ⚠️ own devices only | ⚠️ own devices only |
-| Read the change feed, upload, download, purge items | ❌ | ⚠️ own items only | ⚠️ own items only |
-| Fetch a calendar feed through the pass-through | ❌ | ✅ | ✅ |
-| Send invitations | ❌ | ❌ | ⚠️ in Heimdall, not in Mosaic |
+| Operation | Anonymous | User (full device) | Agent device | Owner | Paddle |
+| --- | --- | --- | --- | --- | --- |
+| Check an invitation, register, sign in, recover a password | ✅ | ✅ | ❌ | ✅ | ❌ |
+| Read the public page, the privacy notice and the server's plans | ✅ | ✅ | ✅ | ✅ | ❌ |
+| Renew a session, sign out | ❌ | ✅ | ✅ | ✅ | ❌ |
+| Read or close the account | ❌ | ⚠️ own only | ❌ | ⚠️ own only | ❌ |
+| Create the vault, read envelopes, change the passphrase | ❌ | ⚠️ own only | ❌ | ⚠️ own only | ❌ |
+| Create content keys, seal keys to devices, retire keys | ❌ | ⚠️ own vault | ❌ | ⚠️ own vault | ❌ |
+| Read the keys sealed to the calling device | ❌ | ✅ | ✅ | ✅ | ❌ |
+| Open or approve a pairing | ❌ | ⚠️ from an unlocked device of the vault | ❌ | ⚠️ same | ❌ |
+| Request or claim a pairing | ⚠️ with the secret or code, before expiry | ⚠️ same | ⚠️ same | ⚠️ same | ❌ |
+| List devices | ❌ | ⚠️ own vault | ⚠️ own vault | ⚠️ own vault | ❌ |
+| Remove a device | ❌ | ⚠️ own vault | ❌ | ⚠️ own vault | ❌ |
+| Read the change feed, download items | ❌ | ⚠️ own items | ⚠️ its projects' items | ⚠️ own items | ❌ |
+| Upload items | ❌ | ⚠️ own items, within the plan | ⚠️ its projects' items, within the plan | ⚠️ own items, within the plan | ❌ |
+| Delete items permanently | ❌ | ⚠️ own items | ❌ | ⚠️ own items | ❌ |
+| Fetch a calendar feed through the pass-through | ❌ | ✅ | ❌ | ✅ | ❌ |
+| Subscribe, change the plan, open the customer portal | ❌ | ⚠️ own account | ❌ | ⚠️ own account | ❌ |
+| Send payment notifications | ❌ | ❌ | ❌ | ❌ | ⚠️ signed |
+| Grant or remove a plan | ❌ | ❌ | ❌ | ✅ | ❌ |
+| Send invitations | ❌ | ❌ | ❌ | ⚠️ in Heimdall, not in Mosaic | ❌ |
 
 Legend: ✅ allowed · ⚠️ allowed under the stated condition · ❌ denied.
 
-Notes, tasks, projects, events and every other feature run on the device over the account's own data; the
-server's only authorization over them is that an account reaches only its own items.
+The rest runs on the devices over the vault's own data. The server's only authorization over it is that an
+account reaches only its own items and an agent device only its projects' items, with no deletion. In a
+folder or drive remote there is no server: the devices themselves refuse what an agent device may not do
+(FR-SY-21, FR-CL-12), since every change carries its device's signature.
+
+| Operation on the device | Full device | Agent device |
+| --- | --- | --- |
+| Notes, drawings, attachments, the calendar, Pomodoro, the Trash | ✅ | ❌ |
+| Create a project, delete a project | ✅ | ❌ |
+| Create and edit work items and milestones, close and reopen them | ✅ | ⚠️ its projects |
+| Delete a work item, a milestone or a view | ✅ | ❌ |
+| Write a comment | ✅ | ⚠️ its projects |
+| Edit or delete a comment | ✅ | ⚠️ its own, in its projects |
+| Create, change and rename views | ✅ | ⚠️ its projects |
+| Review history | ✅ | ⚠️ its projects |
+| Undo a change from history | ✅ | ❌ |
+| Pair, remove devices, change the remote | ✅ | ❌ |
 
 ---
 
@@ -648,31 +956,45 @@ server's only authorization over them is that an account reaches only its own it
 ```mermaid
 flowchart TD
     A[User deletes something] --> B{What?}
-    B -->|Note, drawing, attachment,<br/>folder, task or event| T[Move to the Trash:<br/>item marked trashed]
-    B -->|Project| P{Its tasks?}
+    B -->|Note, drawing, attachment, folder,<br/>work item, milestone or event| T[Move to the Trash:<br/>item marked trashed]
+    B -->|Normal project| P{Its tasks?}
     P -->|Move to Inbox| P1[Tasks move to the Inbox's<br/>first column]
     P -->|Delete with it| P2[Tasks move to the Trash]
     P1 --> T
     P2 --> T
+    B -->|Issue project| IP{Its issues and milestones?}
+    IP -->|Move to another<br/>issue project| IP1[They move and get<br/>new numbers there]
+    IP -->|Delete with it| IP2[They move to the Trash]
+    IP1 --> T
+    IP2 --> T
     B -->|Inbox| X[Refused]
-    B -->|Board column| C{Holds tasks?}
+    B -->|Last view of a project| X
+    B -->|Comment| CM[Removed at once;<br/>kept in the history]
+    B -->|Board column| C{Holds work items?}
     C -->|No| C1[Column removed]
-    C -->|Yes| C2[Tasks move to the chosen column,<br/>then the column is removed]
-    B -->|Account| AC[Re-authenticate, then delete every<br/>server record of the account at once]
+    C -->|Yes| C2[Items move to the chosen column,<br/>then the column is removed]
+    B -->|Account| AC[Re-authenticate, cancel the subscription,<br/>delete every server record at once]
     T --> R{Within 30 days?}
     R -->|Restored| RS[Back where it was]
-    R -->|Deleted permanently| PG[Purged from the server]
-    R -->|30 days pass| PJ[Daily job purges it]
+    R -->|Deleted permanently| PG[Purged from the remote,<br/>with its history]
+    R -->|30 days pass| PJ[Daily purge]
 ```
 
-- Trashing is a revision like any other: the item's content stays encrypted, and the server records only
-  the trash time it needs to purge.
-- Restoring a task whose project was purged puts it in the Inbox's first column.
-- A removed board column is not trashed; its tasks are moved first.
+- Trashing is a revision like any other: the item's content stays encrypted, and the remote records only
+  the trash time it needs to purge. A Mosaic server purges daily; in a folder or drive remote, the first
+  full device to sync each day does.
+- Restoring a task whose project was purged puts it in the Inbox's first column; restoring an issue or a
+  milestone whose project is in the Trash restores the project too.
+- Deleting a milestone clears it from its issues.
+- A removed board column is not trashed; its work items are moved first.
+- History entries older than 1 year are removed by the devices as they sync.
+- When a subscription ends, the server keeps the encrypted vault for 30 days, then deletes its items,
+  revisions and keys, keeping the account; the devices keep their data.
 - Closing an account deletes the server's data at once, without the Trash; the vault folders already on
   devices are left in place.
-- A pairing expires after its lifetime; a device session ends on sign-out, on sign-out from another device,
-  on account closure, or when Heimdall no longer reports the identity as active.
+- A pairing expires after its lifetime; a device session ends on sign-out, on removal by another device,
+  on account closure, or when Heimdall no longer reports the identity as active. Removing a device starts
+  the key replacement, which retires the keys it held once every item is re-encrypted.
 
 ---
 
@@ -681,17 +1003,24 @@ flowchart TD
 | Feature | Requirements |
 | --- | --- |
 | F-01 Accounts and invite-only access | FR-AC-01 through FR-AC-17 |
-| F-02 End-to-end encrypted vault | FR-VK-01 through FR-VK-14 |
-| F-03 Devices | FR-DV-01 through FR-DV-04 |
-| F-04 Live sync | FR-SY-01 through FR-SY-19 |
+| F-02 End-to-end encrypted vault | FR-VK-01 through FR-VK-23 |
+| F-03 Devices | FR-DV-01 through FR-DV-09, FR-VK-09, FR-VK-10, FR-VK-19 through FR-VK-22 |
+| F-04 Sync | FR-SY-01 through FR-SY-26 |
 | F-05 Notes | FR-NO-01 through FR-NO-19 |
 | F-06 Diagrams and drawings | FR-DG-01 through FR-DG-08 |
-| F-07 Projects and boards | FR-PJ-01 through FR-PJ-10 |
+| F-07 Projects and boards | FR-PJ-01 through FR-PJ-12 |
 | F-08 Tasks | FR-TK-01 through FR-TK-18 |
 | F-09 Today dashboard | FR-TD-01 through FR-TD-09 |
 | F-10 Calendar | FR-CA-01 through FR-CA-13 |
 | F-11 Pomodoro | FR-PO-01 through FR-PO-11 |
-| F-12 Trash | FR-TR-01 through FR-TR-06 |
+| F-12 Trash | FR-TR-01 through FR-TR-07 |
+| F-13 Issue projects | FR-IS-01 through FR-IS-14, FR-SY-23 |
+| F-14 Project views | FR-VW-01 through FR-VW-09 |
+| F-15 Item history | FR-HI-01 through FR-HI-05 |
+| F-16 Command-line interface | FR-CL-01 through FR-CL-11 |
+| F-17 Agent devices | FR-CL-12, FR-DV-05, FR-DV-06, FR-SY-20 through FR-SY-22, FR-RM-06 |
+| F-18 Ways to keep the data | FR-RM-01 through FR-RM-07, FR-SY-24 through FR-SY-26, FR-DV-07 through FR-DV-09, FR-TR-07 |
+| F-19 Paid hosting | FR-BL-01 through FR-BL-14 |
 
 | Business Rule | Realized by |
 | --- | --- |
@@ -703,18 +1032,18 @@ flowchart TD
 | BR-06 | FR-VK-02, FR-VK-07, FR-VK-14 |
 | BR-07 | FR-VK-11 |
 | BR-08 | FR-VK-04, FR-VK-05, FR-VK-12 |
-| BR-09 | FR-VK-13, NFR-07 |
-| BR-10 | FR-VK-07, FR-VK-09, FR-VK-10 |
+| BR-09 | FR-VK-13, FR-VK-16, NFR-07 |
+| BR-10 | FR-VK-07, FR-VK-09, FR-VK-10, FR-CL-06 |
 | BR-11 | FR-NO-08, FR-NO-19 |
 | BR-12 | FR-NO-10, FR-NO-11, NFR-13 |
 | BR-13 | FR-SY-17 |
 | BR-14 | FR-TK-18 |
 | BR-15 | FR-TK-17 |
-| BR-16 | FR-TK-01, FR-TK-08 |
+| BR-16 | FR-TK-01, FR-TK-08, FR-IS-01 |
 | BR-17 | FR-PJ-03 |
-| BR-18 | FR-TK-09 |
+| BR-18 | FR-TK-09, FR-VW-05 |
 | BR-19 | FR-PJ-04, FR-PJ-05, FR-PJ-06, FR-PJ-07, FR-PJ-08 |
-| BR-20 | FR-TK-01, FR-TK-11, FR-TK-12 |
+| BR-20 | FR-TK-01, FR-TK-11, FR-TK-12, FR-IS-01, FR-IS-04, FR-IS-05 |
 | BR-21 | FR-PJ-08 |
 | BR-22 | FR-TD-02, FR-TD-03, FR-TD-04 |
 | BR-23 | FR-TK-13, FR-TK-14, FR-TK-15 |
@@ -727,11 +1056,40 @@ flowchart TD
 | BR-30 | FR-SY-04, FR-SY-05, FR-SY-08 |
 | BR-31 | FR-SY-06 |
 | BR-32 | FR-SY-07 |
-| BR-33 | FR-SY-01, FR-SY-02, FR-SY-03 |
-| BR-34 | FR-TR-01, FR-TR-03, FR-TR-06 |
+| BR-33 | FR-SY-01, FR-SY-02, FR-SY-03, FR-SY-24 |
+| BR-34 | FR-TR-01, FR-TR-03, FR-TR-06, FR-TR-07 |
 | BR-35 | FR-PJ-10 |
 | BR-36 | FR-AC-15 |
 | BR-37 | FR-SY-13, FR-SY-14 |
-| BR-38 | FR-DV-01, FR-DV-02 |
+| BR-38 | FR-DV-01, FR-DV-02, FR-DV-09 |
 | BR-39 | NFR-19 |
 | BR-40 | FR-NO-07 |
+| BR-41 | FR-RM-01, FR-RM-05 |
+| BR-42 | FR-VK-01, FR-VK-23 |
+| BR-43 | FR-VK-15, FR-VK-18 |
+| BR-44 | FR-SY-22, FR-DV-05 |
+| BR-45 | FR-CL-12, FR-IS-14, FR-SY-21 |
+| BR-46 | FR-SY-20, FR-SY-21, FR-HI-01 |
+| BR-47 | FR-HI-01 through FR-HI-05 |
+| BR-48 | FR-VK-19, FR-VK-20, FR-VK-21, FR-VK-22, NFR-21 |
+| BR-49 | FR-DV-07, FR-DV-09 |
+| BR-50 | FR-VK-09, FR-VK-10, FR-DV-08 |
+| BR-51 | FR-PJ-01, FR-PJ-12 |
+| BR-52 | FR-IS-01, FR-SY-23 |
+| BR-53 | FR-IS-02, FR-IS-04, FR-IS-05 |
+| BR-54 | FR-IS-09, FR-IS-10, FR-IS-11 |
+| BR-55 | FR-IS-12, FR-IS-13, FR-IS-14 |
+| BR-56 | FR-VW-02, FR-VW-03, FR-VW-04, FR-VW-08, FR-VW-09 |
+| BR-57 | FR-VW-07 |
+| BR-58 | FR-RM-02 |
+| BR-59 | FR-CL-06, FR-CL-07 |
+| BR-60 | FR-CL-08 |
+| BR-61 | FR-BL-02 |
+| BR-62 | FR-BL-01, FR-BL-03 |
+| BR-63 | FR-BL-05 |
+| BR-64 | FR-BL-06, FR-BL-07 |
+| BR-65 | FR-BL-09, FR-BL-10 |
+| BR-66 | FR-BL-11 |
+| BR-67 | FR-BL-03, FR-BL-04, FR-BL-08, NFR-23 |
+| BR-68 | FR-BL-08, FR-BL-12, FR-BL-13 |
+| BR-69 | FR-BL-14 |

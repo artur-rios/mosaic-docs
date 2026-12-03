@@ -164,6 +164,7 @@ specification start at BR-41.
 | --- | --- |
 | Project name | Required; unique within the vault, ignoring case |
 | Project kind | Normal or issue; set at creation, never changed |
+| Project key | Required; at most 20 lowercase letters, digits and hyphens; unique within the vault; suggested from the name and editable |
 | Inbox | Exists exactly once per vault; a normal project; not deletable |
 | Column name | Required; unique within its board |
 | Board | Between 2 and 8 columns |

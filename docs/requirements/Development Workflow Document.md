@@ -19,7 +19,7 @@ Mosaic is three repositories on Forgejo, mirrored to GitHub:
 | --- | --- |
 | `artur-rios/mosaic-docs` | These specifications and the backlog: one issue per use case, the milestones, and the README that tracks them |
 | `artur-rios/mosaic-api` | The sync server |
-| `artur-rios/mosaic-ui` | The app for Android, Linux, Windows and the web |
+| `artur-rios/mosaic-ui` | A workspace with the shared core, the app for Android, Linux, Windows and the web, and the CLI |
 
 Every use case has exactly one issue, in `mosaic-docs`. A use case touching both code repositories has a
 branch with the same name in each, and a pull request in each, both referencing that issue
@@ -92,8 +92,9 @@ Infrastructure Document. Locate the use case's issue in `mosaic-docs` and confir
 ### Step 2 — Refine the design and plan
 
 Turn the traced requirements into a design for each repository the use case touches: the server's handlers,
-validators, endpoints and hub messages, following Heimdall's patterns; the app's stores, storage, sync and
-encryption code and screens. Map each alternative flow to an error response or an on-screen message. Write
+validators, endpoints and hub messages, following Heimdall's patterns; the core's domain, storage, sync and
+encryption code; the app's stores and screens; and the CLI's commands and their JSON output. Map each
+alternative flow to an error response, an on-screen message or a CLI error. Write
 a step-by-step plan, sequenced test-first, naming the repository of each step. Present both at gate G1.
 
 ### Step 3 — Branch from `develop`
@@ -128,7 +129,8 @@ As soon as the branches exist and work starts, set the issue's status to **In Pr
 
 Implement the main flow and every alternative flow, following the approved plan, the repositories' patterns
 and the [Technology Stack Document](Technology%20Stack%20Document.md). All commits go on the branches. No
-passphrase, vault key or plaintext may reach the server, in code, logs or tests. At gate G2, summarize what
+passphrase, unwrapped key or plaintext may reach the server or a drive, in code, logs or tests, and an agent
+device never receives a key outside its projects. At gate G2, summarize what
 was built in each repository; once approved, move the issue to **Testing**.
 
 ### Step 6 — Test until green
@@ -143,9 +145,10 @@ Following the [Testing Specification Document](Testing%20Specification%20Documen
    dotnet test --filter "Category=Unit"
    dotnet test --filter "Category=Functional"
 
-   # mosaic-ui
+   # mosaic-ui, at the workspace root
    npm test
    npx playwright test
+   npm run test:cli-e2e
    ```
 
 3. **Fix** any failure, in the implementation or the tests.
@@ -194,7 +197,7 @@ A use case is done only when **all** of the following hold:
 - [ ] The main flow and every alternative flow from the specification are implemented.
 - [ ] Tests cover the use case at the right layers in each repository, per the Testing Specification.
 - [ ] The full suites pass and merged line coverage is at or above 90% in each code repository.
-- [ ] The end-to-end encryption and account ownership rules still hold.
+- [ ] The end-to-end encryption, the account ownership and the agent device rules still hold.
 - [ ] Every pull request was reviewed by the Owner and merged, and its branch deleted.
 - [ ] The issue is in **Done** and closed, and the README backlog shows the use case done.
 
