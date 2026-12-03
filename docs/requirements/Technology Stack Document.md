@@ -23,11 +23,13 @@ restating them, so that:
 
 **Version policy.** Every dependency uses its **most recent stable version**, the first-party
 `ArturRios.*` libraries included. The foundation issue pins each one to the exact version it installs and
-records it here in the same pull request; from then on Renovate proposes upgrades. Packages released with
+records it here in the same pull request; a library first installed by a later use case is pinned and recorded
+by that use case's pull request. From then on Renovate proposes upgrades. Packages released with
 .NET itself (Entity Framework Core, its tools and providers, ASP.NET Core's packages) take the latest release
 of the pinned runtime's line, `10.x` while the server runs on .NET 10, because their next major release
-targets the next runtime only. A package with no stable release takes its latest prerelease, and says so
-here.
+targets the next runtime only; so does any package whose newest release brings in the next runtime's
+libraries, which the server's restore refuses. A package with no stable release takes its latest prerelease,
+and says so here.
 
 Mosaic's code is in two repositories: **`mosaic-ui`**, an npm workspace holding the shared core
 (`packages/core`), the app for Android, Linux, Windows and the web (`apps/app`) and the CLI (`apps/cli`),
@@ -45,7 +47,7 @@ toolchain. Each section says which one a technology belongs to.
 | App native code | **Rust** (Tauri commands) and **Kotlin** (Android storage plugin) | Only where an official Tauri plugin does not cover a need: the OS keychain commands and the Android Storage Access Framework plugin |
 | App build | **Vite** with **Node.js LTS** and **npm** workspaces | Node.js LTS is the toolchain the owner's machines install; npm, as in the owner's other Node repositories; one workspace for the core, the app and the CLI |
 | CLI runtime | **Node.js LTS**, packaged as a **single executable application** | Built into Node.js; the `mosaic` executable for Linux and Windows needs no Node.js installed |
-| Server runtime | **.NET 10** (`net10.0`) | ASP.NET Core; the Web API uses `Microsoft.NET.Sdk.Web`, libraries `Microsoft.NET.Sdk` |
+| Server runtime | **.NET 10** (`net10.0`): SDK `10.0.404`, ASP.NET Core runtime `10.0.15` | ASP.NET Core; the Web API uses `Microsoft.NET.Sdk.Web`, libraries `Microsoft.NET.Sdk` |
 | Server language | **C# 14** | The framework default, not set explicitly; `Nullable` and `ImplicitUsings` enabled in `Directory.Build.props` |
 
 ---
@@ -132,9 +134,9 @@ against SQLite in memory.
 
 | Concern | Choice | Version |
 | --- | --- | --- |
-| Server ORM | **Entity Framework Core**, code-first | `10.x`, latest stable at implementation time |
-| Server migrations | `Microsoft.EntityFrameworkCore.Design` (`dotnet ef`) | latest stable `10.x` at implementation time |
-| Server naming convention | `EFCore.NamingConventions`: `snake_case`, singular | latest stable `10.x` at implementation time |
+| Server ORM | **Entity Framework Core**, code-first, with `Npgsql.EntityFrameworkCore.PostgreSQL` | `10.0.15`; Npgsql's provider `10.0.4` |
+| Server migrations | `Microsoft.EntityFrameworkCore.Design` (`dotnet ef`) | `10.0.15` |
+| Server naming convention | `EFCore.NamingConventions`: `snake_case`, singular | `10.0.1` |
 | App ORM | **Drizzle ORM** over the Tauri SQL plugin, SQLite in WebAssembly and the CLI's Node.js driver | see §3.1 |
 | App migrations | **drizzle-kit**, applied by the app at start | see §3.1 |
 
@@ -151,9 +153,9 @@ where they run, and the unit tests replace all three with in-memory fakes.
 
 | Concern | Technology | Version | How it is used |
 | --- | --- | --- | --- |
-| Input validation (server) | **FluentValidation** | latest stable at implementation time | One `IValidator<TCommand>` per command, invoked in the handlers |
-| Logging (server) | **Serilog** (`Serilog`, `Serilog.AspNetCore`) | latest stable at implementation time | Structured JSON logs; directory and retention from environment variables |
-| Metrics (server) | **OpenTelemetry** with the Prometheus exporter | latest stable at implementation time | ASP.NET Core, HTTP, runtime, EF Core and Npgsql meters on the private metrics port |
+| Input validation (server) | **FluentValidation** | `12.2.0` | One `IValidator<TCommand>` per command, invoked in the handlers |
+| Logging (server) | **Serilog** (`Serilog`, `Serilog.AspNetCore`) | `4.4.1`; `Serilog.AspNetCore` `10.0.0`, whose `11.x` brings the .NET 11 extension libraries into the .NET 10 server and fails the restore | Structured JSON logs; directory and retention from environment variables |
+| Metrics (server) | **OpenTelemetry** with the Prometheus exporter | `1.21.0`; the exporter `1.21.0-beta.1`, which has no stable release | ASP.NET Core, HTTP, runtime, EF Core and Npgsql meters on the private metrics port |
 | Identity | **Heimdall**, through `mosaic-api` | the deployed Heimdall | On a Mosaic server only: registration with invitations, password and Google sign-in, two-factor challenges, password recovery; `mosaic-api` relays these calls in Mosaic's scope |
 | Drive sign-in | **OAuth 2.0 with PKCE**, no client secret | — | Dropbox and OneDrive: in the browser directly; on installed apps in the Rust backend, through the system browser and a loopback or deep-link redirect; in the CLI through a copied code (Dropbox) or the device code flow (OneDrive) |
 | Payments | **Paddle Billing**, merchant of record | Paddle's current API | Hosted checkout and customer portal; prices for the plans in USD and BRL; signed notifications to `mosaic-api` |
@@ -176,13 +178,13 @@ list of the tools.
 
 | Concern | Technology | Version | How it is used |
 | --- | --- | --- | --- |
-| Server test framework | **xUnit v3** (`xunit.v3.mtp-off`, `xunit.runner.visualstudio`) | latest stable at implementation time | Every server test project, run through `dotnet test` |
-| Server test SDK | `Microsoft.NET.Test.Sdk` | latest stable at implementation time | Test host integration |
-| Server coverage | `coverlet.collector` and ReportGenerator | latest stable at implementation time | Merged line coverage, gated at 90% |
+| Server test framework | **xUnit v3** (`xunit.v3.mtp-off`, `xunit.runner.visualstudio`) | `4.0.3`, `4.0.1` | Every server test project, run through `dotnet test` |
+| Server test SDK | `Microsoft.NET.Test.Sdk` | `18.12.0` | Test host integration |
+| Server coverage | `coverlet.collector` and ReportGenerator | `10.1.1`, `5.6.1` | Merged line coverage, gated at 90% |
 | Server helpers and doubles | **ArturRios.Util.Test** | see §3.2 | `[UnitFact]`, `[FunctionalFact]`, `WebApiTest<TEntryPoint>`, repository fakes |
-| Server mocking | **Moq** | latest stable at implementation time | The single mocking library for non-repository collaborators |
-| Server test data | **Bogus** | latest stable at implementation time | `Faker<T>` for entities, commands and payloads |
-| Server database in tests | **Testcontainers** (`Testcontainers.PostgreSql`) | latest stable at implementation time | A throwaway PostgreSQL per functional test class |
+| Server mocking | **Moq** | `4.21.0` | The single mocking library for non-repository collaborators |
+| Server test data | **Bogus** | `35.6.5` | `Faker<T>` for entities, commands and payloads |
+| Server database in tests | **Testcontainers** (`Testcontainers.PostgreSql`) | `4.17.0`, with the `postgres:19-alpine` image | A throwaway PostgreSQL per functional test class |
 | Heimdall in tests | A local fake identity endpoint and locally signed tokens | — | Stands in for Heimdall in the server's functional tests and the app's end-to-end tests |
 | App unit tests | **Vitest** with `@vitest/coverage-v8` | latest stable at implementation time | Logic, stores and components; line coverage gated at 90% |
 | App component tests | **@testing-library/react** with **jsdom** | latest stable at implementation time | Components rendered without a browser |
@@ -197,7 +199,7 @@ list of the tools.
 | Category | Package / Tool | Version |
 | --- | --- | --- |
 | Platform | Tauri | `2.x` |
-| Platform | .NET | `10` (`net10.0`) |
+| Platform | .NET | `10` (`net10.0`): SDK `10.0.404`, runtime `10.0.15` |
 | Platform | Node.js | LTS |
 | Language | TypeScript | latest stable at implementation time |
 | Language | C# | `14` (framework default) |
@@ -238,18 +240,19 @@ list of the tools.
 | First-party | ArturRios.Data.Relational.Core | `5.0.4` |
 | First-party | ArturRios.Data.PostgreSql | `4.0.3` |
 | First-party | ArturRios.Util.Test | `6.1.1` |
-| Database | PostgreSQL | latest stable at implementation time |
-| Server data | Entity Framework Core, Microsoft.EntityFrameworkCore.Design | latest stable `10.x` |
-| Server data | EFCore.NamingConventions | latest stable `10.x` |
+| Database | PostgreSQL | `19` |
+| Server data | Entity Framework Core, Microsoft.EntityFrameworkCore.Design | `10.0.15` |
+| Server data | Npgsql.EntityFrameworkCore.PostgreSQL | `10.0.4` |
+| Server data | EFCore.NamingConventions | `10.0.1` |
 | Server | Microsoft.AspNetCore.SignalR | `10.x` (shared framework) |
-| Validation | FluentValidation | latest stable at implementation time |
-| Logging | Serilog, Serilog.AspNetCore | latest stable at implementation time |
-| Metrics | OpenTelemetry and the Prometheus exporter | latest stable at implementation time |
-| Server tests | xUnit v3, Microsoft.NET.Test.Sdk | latest stable at implementation time |
-| Server tests | coverlet.collector, ReportGenerator | latest stable at implementation time |
-| Server tests | Moq | latest stable at implementation time |
-| Server tests | Bogus | latest stable at implementation time |
-| Server tests | Testcontainers.PostgreSql | latest stable at implementation time |
+| Validation | FluentValidation | `12.2.0` |
+| Logging | Serilog, Serilog.AspNetCore | `4.4.1`, `10.0.0` |
+| Metrics | OpenTelemetry and the Prometheus exporter | `1.21.0`, `1.21.0-beta.1` |
+| Server tests | xUnit v3, Microsoft.NET.Test.Sdk | `4.0.3`, `18.12.0` |
+| Server tests | coverlet.collector, ReportGenerator | `10.1.1`, `5.6.1` |
+| Server tests | Moq | `4.21.0` |
+| Server tests | Bogus | `35.6.5` |
+| Server tests | Testcontainers.PostgreSql | `4.17.0` |
 | App tests | Vitest, @vitest/coverage-v8 | latest stable at implementation time |
 | App tests | @testing-library/react, jsdom | latest stable at implementation time |
 | App tests | Playwright | latest stable at implementation time |
