@@ -411,15 +411,17 @@ graph LR
 | **Name** | Reset a forgotten password |
 | **Actors** | Visitor, Heimdall |
 | **Description** | A person who forgot their Heimdall password sets a new one through an emailed link |
-| **Preconditions** | Mosaic's scope has its password-reset link set to the app's reset page |
+| **Preconditions** | Mosaic's scope has its password-reset link set to the app's reset page; the identity is a User of the scope (the Owner's recovery, which Heimdall makes without a scope ID, comes with UC-77) |
 | **Postconditions** | The identity has a new password; the vault and its passphrase are untouched |
 | **Requirements** | FR-AC-06, FR-AC-07, FR-AC-17 |
 
 **Main Flow**
 
-1. The Visitor asks to reset their password and enters their email.
+1. The Visitor asks to reset their password and enters their email: in the app from the sign-in screen
+   (`/forgot-password`), in the CLI with `mosaic forgot-password`.
 2. The server relays the request to Heimdall and answers the same whether or not the address is registered.
-3. Heimdall emails a reset link; the Visitor opens it, and the app's reset page asks for a new password.
+3. Heimdall emails a reset link; the Visitor opens it, and the app's reset page (`/reset-password`) asks for a
+   new password, or passes the link to `mosaic reset-password --token`.
 4. The server relays the token and the new password to Heimdall, which sets the password.
 5. The app says the password changed and that the vault passphrase did not, and offers to sign in.
 
@@ -430,7 +432,7 @@ graph LR
 | AF-01 | The token is invalid, used or expired | The app says the link no longer works and offers to request another |
 | AF-02 | The new password does not meet Heimdall's rules | The app shows why |
 | AF-03 | Heimdall is unavailable | The server answers 503 |
-| AF-04 | Too many requests | The server answers 429 |
+| AF-04 | Too many requests, from the address, for the email or relayed from Heimdall | The server answers 429 with `Retry-After`; the app asks to wait |
 
 ---
 
