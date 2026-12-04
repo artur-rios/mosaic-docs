@@ -523,8 +523,9 @@ graph LR
 **Main Flow**
 
 1. The User opens the account screen.
-2. The server returns the identity's name and email, the account's creation date, the plan and its renewal
-   date on the hosted server, and the stored bytes and quota.
+2. The server returns the identity's name and email, as last copied from Heimdall at sign-in, the account's
+   creation date, the plan and its renewal date on the hosted server, and the stored bytes and quota. A
+   self-hosted server shows no plan, and no quota limit unless `MOSAIC_QUOTA_ACCOUNT_BYTES` is set.
 3. The app shows them, with links to the privacy notice, the devices (UC-14), the passphrase (UC-12) and
    account closure (UC-08).
 
@@ -546,7 +547,7 @@ graph LR
 | **Actors** | User, Heimdall |
 | **Description** | The User deletes everything Mosaic's server stores for them |
 | **Preconditions** | The device is signed in and online |
-| **Postconditions** | The account's items, revisions, envelopes, content keys, devices, sessions and pairings are deleted from the server, and its Paddle subscription is cancelled; vault folders on devices stay as plain files; the Heimdall identity is not deleted |
+| **Postconditions** | The account, with its name and email, and its items, revisions, envelopes, content keys, devices, sessions and pairings are deleted from the server, and its Paddle subscription is cancelled; vault folders on devices stay as plain files; the Heimdall identity is not deleted |
 | **Requirements** | FR-AC-15, FR-AC-17 |
 
 **Main Flow**
