@@ -571,6 +571,7 @@ An agent device's projects are the content keys granted to it (§4.4).
 | Id | bigint | Primary key | Internal key |
 | DeviceId | bigint | Required, FK, unique | One session per device |
 | RenewalTokenHash | bytea | Required | Hash of the current renewal token |
+| PreviousRenewalTokenHash | bytea | Optional, unique | Hash of the renewal token used last; presenting it again ends the session (UC-05 AF-01) |
 | RenewalExpiresAt | timestamptz | Required | When the renewal token stops working |
 | EndedAt | timestamptz | Optional | Set when the session ends |
 
