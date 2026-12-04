@@ -44,7 +44,7 @@ toolchain. Each section says which one a technology belongs to.
 | --- | --- | --- |
 | App runtime | **Tauri 2** around the system web view | WebView2 on Windows, the system WebView on Android, WebKitGTK on Linux; the web version is the same build without the shell |
 | App language | **TypeScript** | Strict mode across the app; the only language of the app's own logic |
-| App native code | **Rust** (Tauri commands) and **Kotlin** (Android storage plugin) | Only where an official Tauri plugin does not cover a need: the OS keychain commands and the Android Storage Access Framework plugin |
+| App native code | **Rust** (Tauri commands) and **Kotlin** (Android plugins) | Only where an official Tauri plugin does not cover a need: the OS keychain commands, Google sign-in's loopback redirect, and the Android Storage Access Framework and Google sign-in plugins |
 | App build | **Vite** with **Node.js LTS** and **npm** workspaces | Node.js LTS is the toolchain the owner's machines install; npm, as in the owner's other Node repositories; one workspace for the core, the app and the CLI |
 | CLI runtime | **Node.js LTS**, packaged as a **single executable application** | Built into Node.js; the `mosaic` executable for Linux and Windows needs no Node.js installed |
 | Server runtime | **.NET 10** (`net10.0`): SDK `10.0.404`, ASP.NET Core runtime `10.0.15` | ASP.NET Core; the Web API uses `Microsoft.NET.Sdk.Web`, libraries `Microsoft.NET.Sdk` |
@@ -205,7 +205,10 @@ list of the tools.
 | Language | TypeScript | `6.0.3` (typescript-eslint `8.74.0` supports TypeScript below 6.1) |
 | Language | C# | `14` (framework default) |
 | Language | Rust | `1.100.1` (`rust-toolchain.toml`) |
-| Language | Kotlin | `2.2.10`, as Tauri 2's Android template sets it |
+| Language | Kotlin | `2.5.0` (Kotlin Gradle plugin; the Google identity library needs at least 2.4) |
+| Android | androidx.credentials (`credentials`, `credentials-play-services-auth`) | `1.6.0` |
+| Android | Google identity (`com.google.android.libraries.identity.googleid`) | `1.2.1` |
+| Tauri plugin | tauri-plugin-opener (Rust API only) | `2.7.3` |
 | Build | Vite | `8.4.1` |
 | Build | npm | bundled with Node.js LTS |
 | CLI | Node.js single executable applications | Node.js `26` LTS |

@@ -378,7 +378,7 @@ graph LR
 **Main Flow**
 
 1. The Visitor chooses to continue with Google; the app obtains a fresh Google ID token bound to a nonce,
-   which Heimdall accepts once: in the browser through a redirect to Google, on Linux and Windows and in the
+   which Heimdall accepts once: in the browser through a redirect to Google and back to `/sign-in/google`, on Linux and Windows and in the
    CLI (`mosaic sign-in --google`) through the system browser and a loopback redirect, and on Android through
    the Credential Manager.
 2. The app sends the token and its nonce to the server, with the invitation code when it came through an
@@ -399,6 +399,7 @@ graph LR
 | AF-05 | The Google account's email already has a password identity in the scope | The app says to sign in with the password instead (UC-02) |
 | AF-06 | Google has not verified the account's email | The app says to verify the email with Google first |
 | AF-07 | The build has no Google client for the platform | The app does not offer Google; the CLI's `--google` fails saying so |
+| AF-08 | Too many attempts for the Google account | The server answers 429 with `Retry-After`; the app asks to wait |
 
 ---
 
