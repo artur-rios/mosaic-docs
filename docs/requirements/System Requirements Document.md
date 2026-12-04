@@ -807,7 +807,7 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
 | GET | `/api/accounts/me` | Account details, plan and storage use | FR-AC-14 |
-| DELETE | `/api/accounts/me` | Close the account after re-authentication | FR-AC-15 |
+| DELETE | `/api/accounts/me` | Close the account after re-authentication: a password (then a challenge code when Heimdall asks), or a Google token and nonce; re-authentication failures answer 403 or 400, never 401 | FR-AC-15 |
 
 ### 5.3 Vault, Key and Pairing Endpoints
 

@@ -556,7 +556,10 @@ graph LR
 
 1. The User asks to close the account; the app explains what is deleted and what stays on devices.
 2. The User re-authenticates with their password (and challenge) or Google, and confirms.
-3. The server verifies the re-authentication through Heimdall.
+3. The server verifies the re-authentication through Heimdall's sign-in, as UC-02 and UC-03 do: the password
+   against the email it last copied, or a fresh Google token; the identity Heimdall answers for must be the
+   account's own. A subject-rights-only token, which Heimdall gives an identity whose processing is restricted,
+   is accepted here and nowhere else, so a restricted person can still erase their data.
 4. The server cancels the account's Paddle subscription, deletes every record and stored content of the
    account in one operation, and closes the live connections of its devices.
 5. Every device of the account, on its next contact, removes its secrets and shows the sign-in screen.
@@ -569,6 +572,14 @@ graph LR
 | AF-02 | The User cancels | Nothing is deleted |
 | AF-03 | Heimdall is unavailable | The server answers 503; nothing is deleted |
 | AF-04 | The device is offline | The app says closing needs a connection |
+| AF-05 | The re-authentication is another identity's, or the account has no email copied yet | The server answers 403, or 409 asking to sign in again; nothing is deleted |
+| AF-06 | The device is an agent device | The server answers 403; nothing is deleted |
+
+> Every table that belongs to an account cascades from it, and a model test fails when a new one does not; the
+> stored content of later use cases is erased through an extension point after the deletion commits. Paddle
+> cancellation is behind an interface that succeeds without a call until billing exists (M-09). An ended
+> session, whatever ended it, removes the device's keys and cached details on its next contact. The CLI closes
+> with `mosaic account close`.
 
 ---
 
