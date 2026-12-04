@@ -138,7 +138,7 @@ graph LR
 | FR-AC-11 | The server shall, on every renewal, confirm with Heimdall that the identity is still an active User or Scope Admin of Mosaic's scope, and end the device session otherwise. |
 | FR-AC-12 | The server shall refuse any protected request whose access token is missing, expired, or belongs to an ended device session. |
 | FR-AC-13 | The server shall end the calling device's session when the device signs out, relaying Google sign-out to Heimdall for Google identities. |
-| FR-AC-14 | The server shall return the account's details: the identity's name and email, the account's creation date, its plan and renewal date on the hosted server, and its storage use against its quota. |
+| FR-AC-14 | The server shall return the account's details: the identity's name and email, which it copies from Heimdall at each sign-in, the account's creation date, its plan and renewal date on the hosted server, and its storage use against its quota. |
 | FR-AC-15 | The server shall close an account only after the caller re-authenticates through Heimdall, cancelling its Paddle subscription and deleting every item, revision, envelope, key envelope, device, session and pairing of the account immediately. |
 | FR-AC-16 | The app shall show the privacy notice before registration and link it from the account screen. |
 | FR-AC-17 | The server shall answer 503 when Heimdall is unavailable or answers in an unexpected way, and never pass Heimdall's error text or credentials on to the app. |
@@ -513,6 +513,8 @@ erDiagram
 | Id | bigint | Primary key | Internal key |
 | PublicId | uuid | Required, unique | Exposed identifier; the only account data passed to Paddle |
 | HeimdallIdentityId | uuid | Required, unique | Heimdall's public identity UUID |
+| Name | text | Optional | The identity's name, copied from Heimdall at each sign-in (FR-AC-14) |
+| Email | text | Optional | The identity's email, copied from Heimdall at each sign-in (FR-AC-14, FR-BL-11) |
 | NextRevision | bigint | Required, starts at 1 | The account's revision sequence |
 | StoredBytes | bigint | Required, ≥ 0 | Total size of current revisions |
 | VaultDeletesAt | timestamptz | Set while a subscription has ended | When the server deletes the vault (FR-BL-09) |
