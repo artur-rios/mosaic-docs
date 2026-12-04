@@ -525,7 +525,8 @@ graph LR
 1. The User opens the account screen.
 2. The server returns the identity's name and email, as last copied from Heimdall at sign-in, the account's
    creation date, the plan and its renewal date on the hosted server, and the stored bytes and quota. A
-   self-hosted server shows no plan, and no quota limit unless `MOSAIC_QUOTA_ACCOUNT_BYTES` is set.
+   self-hosted server shows no plan, and no quota limit unless `MOSAIC_QUOTA_ACCOUNT_BYTES` is set; the hosted
+   server shows "no plan yet" until the account subscribes. The CLI shows them with `mosaic account`.
 3. The app shows them, with links to the privacy notice, the devices (UC-14), the passphrase (UC-12) and
    account closure (UC-08).
 
@@ -533,7 +534,8 @@ graph LR
 
 | ID | Condition | Outcome |
 | --- | --- | --- |
-| AF-01 | The device is offline | The app shows the details it last received and says they may be out of date |
+| AF-01 | The device is offline | The app shows the details it last received for the signed-in account, kept on the device without secrets until it signs out, and says they may be out of date |
+| AF-03 | The device is an agent device | The server answers 403; agent devices cannot read the account |
 | AF-02 | The access token is rejected | The app renews the session (UC-05) and retries |
 
 ---
