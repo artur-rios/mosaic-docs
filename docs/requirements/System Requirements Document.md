@@ -541,6 +541,7 @@ erDiagram
 | ContentKey.PublicId | uuid | Required, unique per account | Generated on the device; named by every item it encrypts |
 | ContentKey.AccountId | bigint | Required, FK | |
 | ContentKey.WrappedKey | bytea | Required | The content key, wrapped by the vault key |
+| ContentKey.Kind | enum | Required: `Personal` or `Project`; at most one live `Personal` key per account | Tells devices which key is the personal one (FR-VK-01); says nothing about what a key encrypts |
 | ContentKey.RetiredAt | timestamptz | Set when a key replacement completes | A retired key encrypts no item and is deleted |
 | DeviceKeyGrant.Id | bigint | Primary key | Internal key |
 | DeviceKeyGrant.DeviceId | bigint | Required, FK | The device the key is sealed to |

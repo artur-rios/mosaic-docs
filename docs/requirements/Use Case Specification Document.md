@@ -642,12 +642,12 @@ graph LR
 
 **Main Flow**
 
-1. On an installed app, the User picks the folder the vault syncs into; the CLI uses its own data folder.
+1. The vault folder was chosen when the remote was (UC-54 step 2); the CLI uses its own data folder.
 2. The app fetches the envelopes and the User enters the vault passphrase.
 3. The app derives the key with the envelope's salt and parameters and unwraps the vault key, on the device,
    and then the content keys.
-4. The app creates the device's encryption and signing key pairs and keeps the private keys, the vault key
-   and the content keys in secure storage.
+4. The app keeps the vault key and the content keys in secure storage, next to the device's encryption and
+   signing key pairs, which it created when it signed in.
 5. With a server, the device's public keys were registered at sign-in; in a folder or drive, the app adds
    the device to the signed device list, signing it with its own key.
 6. Sync (UC-15) downloads the vault.
@@ -660,6 +660,10 @@ graph LR
 | AF-02 | The User prefers to pair from another device | The app offers UC-11 |
 | AF-03 | The chosen folder already holds files | The app merges them into the vault through sync, as new items or conflict copies |
 | AF-04 | The device is offline | The app says unlocking needs a connection the first time |
+
+> The CLI unlocks with `mosaic vault unlock`, reading the passphrase without echo or from standard input. A
+> device refuses an envelope whose salt or Argon2id limits fall outside the bounds it accepts, so a hostile
+> remote cannot make it derive with huge limits. The personal content key is the one whose kind is `Personal`.
 ---
 
 ### UC-11: Pair a device
