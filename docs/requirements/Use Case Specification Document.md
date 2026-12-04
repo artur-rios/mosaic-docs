@@ -621,6 +621,11 @@ graph LR
 | AF-03 | The remote already holds keys (another device created them meanwhile) | The server refuses with 409, or the app finds the envelope files; the app continues to UC-10 |
 | AF-04 | The vault's data exceeds the remote's quota | Sync reports the quota error (UC-15 AF-04); the keys exist and the data stays local |
 | AF-05 | The device is offline | The app says turning on sync needs a connection |
+
+> The vault's keys are created in the app, never in the CLI: the CLI joins a vault (UC-70, FR-CL-06), and
+> `mosaic sign-in` on an account without a vault says to create it in the app. The keys are wrapped on the
+> device before anything is stored, and keys never count toward the quota. When the device cannot keep the
+> keys in its secure storage after storing them, it continues to UC-10 as in AF-03.
 ---
 
 ### UC-10: Unlock the vault on a device
