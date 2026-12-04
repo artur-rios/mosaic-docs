@@ -742,6 +742,10 @@ graph LR
 | AF-01 | The current passphrase is wrong | Nothing changes |
 | AF-02 | The new entries differ or are empty | The app asks again |
 | AF-03 | The device is offline | The app says changing needs a connection |
+| AF-04 | The passphrase was changed on another device meanwhile | The remote refuses and nothing changes; the app asks for the current passphrase again |
+
+> In the CLI, `mosaic vault change-passphrase` asks for the current passphrase and the new one twice without echo;
+> `--passphrase-stdin` reads two lines, the current passphrase and then the new one.
 
 ---
 
