@@ -484,7 +484,7 @@ graph LR
 | **Actors** | User, Heimdall |
 | **Description** | The User signs the current device out |
 | **Preconditions** | The device is signed in |
-| **Postconditions** | The device session is ended; the device holds no tokens and no vault key; the vault folder of an installed app is left in place |
+| **Postconditions** | The device session is ended; the device holds no tokens, no device keys and no vault key; the vault folder of an installed app is left in place |
 | **Requirements** | FR-AC-13 |
 
 **Main Flow**
@@ -500,6 +500,11 @@ graph LR
 | --- | --- | --- |
 | AF-01 | Changes are waiting to upload and the User cancels | Nothing is signed out |
 | AF-02 | The device is offline | The app removes its local secrets; the server session expires with its renewal token, or is ended from another device (UC-14) |
+
+> **The Google sign-out is not relayed yet.** Heimdall's Google sign-out takes the Google User's own Heimdall
+> token, which lasts an hour and which Mosaic does not keep, and it revokes nothing. The server calls it behind
+> an interface that does nothing until Heimdall offers a sign-out Mosaic can call with its own credential.
+> The CLI signs out with `mosaic sign-out`, and asks before discarding changes not yet uploaded (`--yes`).
 
 ---
 
