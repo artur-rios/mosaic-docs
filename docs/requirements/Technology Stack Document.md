@@ -44,7 +44,7 @@ toolchain. Each section says which one a technology belongs to.
 | --- | --- | --- |
 | App runtime | **Tauri 2** around the system web view | WebView2 on Windows, the system WebView on Android, WebKitGTK on Linux; the web version is the same build without the shell |
 | App language | **TypeScript** | Strict mode across the app; the only language of the app's own logic |
-| App native code | **Rust** (Tauri commands) and **Kotlin** (Android storage plugin) | Only where an official Tauri plugin does not cover a need: the OS keychain commands and the Android Storage Access Framework plugin |
+| App native code | **Rust** (Tauri commands) and **Kotlin** (Android plugins) | Only where an official Tauri plugin does not cover a need: the OS keychain commands, Google sign-in's loopback redirect, and the Android Storage Access Framework and Google sign-in plugins |
 | App build | **Vite** with **Node.js LTS** and **npm** workspaces | Node.js LTS is the toolchain the owner's machines install; npm, as in the owner's other Node repositories; one workspace for the core, the app and the CLI |
 | CLI runtime | **Node.js LTS**, packaged as a **single executable application** | Built into Node.js; the `mosaic` executable for Linux and Windows needs no Node.js installed |
 | Server runtime | **.NET 10** (`net10.0`): SDK `10.0.404`, ASP.NET Core runtime `10.0.15` | ASP.NET Core; the Web API uses `Microsoft.NET.Sdk.Web`, libraries `Microsoft.NET.Sdk` |
@@ -157,6 +157,7 @@ where they run, and the unit tests replace all three with in-memory fakes.
 | Logging (server) | **Serilog** (`Serilog`, `Serilog.AspNetCore`) | `4.4.1`; `Serilog.AspNetCore` `10.0.0`, whose `11.x` brings the .NET 11 extension libraries into the .NET 10 server and fails the restore | Structured JSON logs; directory and retention from environment variables |
 | Metrics (server) | **OpenTelemetry** with the Prometheus exporter | `1.21.0`; the exporter `1.21.0-beta.1`, which has no stable release | ASP.NET Core, HTTP, runtime, EF Core and Npgsql meters on the private metrics port |
 | Identity | **Heimdall**, through `mosaic-api` | the deployed Heimdall | On a Mosaic server only: registration with invitations, password and Google sign-in, two-factor challenges, password recovery; `mosaic-api` relays these calls in Mosaic's scope |
+| Google sign-in | **OpenID Connect** ID tokens with a nonce | — | In the browser through a redirect with `response_type=id_token`, with no Google script (NFR-19); on Linux and Windows and in the CLI through a Google Desktop client, the authorization code with PKCE in the system browser and a loopback redirect; on Android through the Credential Manager in Mosaic's own plugin, whose server client is the web client |
 | Drive sign-in | **OAuth 2.0 with PKCE**, no client secret | — | Dropbox and OneDrive: in the browser directly; on installed apps in the Rust backend, through the system browser and a loopback or deep-link redirect; in the CLI through a copied code (Dropbox) or the device code flow (OneDrive) |
 | Payments | **Paddle Billing**, merchant of record | Paddle's current API | Hosted checkout and customer portal; prices for the plans in USD and BRL; signed notifications to `mosaic-api` |
 | Device sessions | **JWT** through `ArturRios.Jwt` | see §3.2 | Short-lived access tokens and rotating renewal tokens that `mosaic-api` issues to each device after a Heimdall sign-in |
@@ -204,7 +205,10 @@ list of the tools.
 | Language | TypeScript | `6.0.3` (typescript-eslint `8.74.0` supports TypeScript below 6.1) |
 | Language | C# | `14` (framework default) |
 | Language | Rust | `1.100.1` (`rust-toolchain.toml`) |
-| Language | Kotlin | `2.2.10`, as Tauri 2's Android template sets it |
+| Language | Kotlin | `2.5.0` (Kotlin Gradle plugin; the Google identity library needs at least 2.4) |
+| Android | androidx.credentials (`credentials`, `credentials-play-services-auth`) | `1.6.0` |
+| Android | Google identity (`com.google.android.libraries.identity.googleid`) | `1.2.1` |
+| Tauri plugin | tauri-plugin-opener (Rust API only) | `2.7.3` |
 | Build | Vite | `8.4.1` |
 | Build | npm | bundled with Node.js LTS |
 | CLI | Node.js single executable applications | Node.js `26` LTS |

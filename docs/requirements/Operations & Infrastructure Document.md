@@ -194,7 +194,7 @@ mosaic-docs/
 | IR-16 | `mosaic-ui` shall have a `yggdrasil.yml` defining the checks `lint-and-test`, `e2e` (Playwright and the CLI's end-to-end suite), `build-web`, `cli`, `linux`, `windows` and `android`, and an optional `drives` check that runs on release branches only; the file is the Owner's to merge. |
 | IR-17 | `mosaic-ui`'s release build shall attach an NSIS installer, an AppImage, a `.deb`, a signed APK and the `mosaic` executables for Linux and Windows to the Forgejo release, and publish a signed update manifest that the desktop apps check for updates. |
 | IR-18 | `mosaic-ui` shall open Heimdall's password-reset and invitation links in the app on installed platforms (deep links) and on the web version's own pages. |
-| IR-19 | Heimdall shall have a Mosaic scope owned by the Owner, with registration mode `InviteOnly`, Google Sign-In enabled, and its password-reset and invitation link bases pointing to the web version's pages, documented in `mosaic-api`'s README. |
+| IR-19 | Heimdall shall have a Mosaic scope owned by the Owner, with registration mode `InviteOnly`, Google Sign-In enabled and Mosaic's Google web and desktop client IDs in its deployment-wide `HEIMDALL_GOOGLE_CLIENT_IDS`, and its password-reset and invitation link bases pointing to the web version's pages, documented in `mosaic-api`'s README. |
 | IR-20 | The hosted service shall back up PostgreSQL and the storage volume daily, with a written restore procedure tested once before the first release. |
 | IR-21 | Both code repositories shall have Renovate, a CHANGELOG with an `[Unreleased]` section, a CONTRIBUTING.md with the branch, pull request and release flow, a LICENSE and a README. |
 | IR-22 | yggdrasil's catalog shall define a `mosaic` system with the applications `mosaic-api` (host `mosaic-api`) and `mosaic-ui` (host `mosaic`), in the development, homologation and production environments, production behind an approval; the catalog change is the Owner's to merge. |
@@ -248,8 +248,10 @@ environment, never from a committed file.
 | Metrics | `MOSAIC_METRICS_PORT` | 9464, never published |
 
 The app's and the CLI's builds read `VITE_MOSAIC_API_URL` (the hosted server's address, which a self-hoster
-overrides in the settings), `VITE_GOOGLE_CLIENT_ID`, `VITE_DROPBOX_APP_KEY` and `VITE_MICROSOFT_CLIENT_ID` at
-build time; all four are public values. Release signing keys for Android and for the
+overrides in the settings), `VITE_GOOGLE_CLIENT_ID`, `VITE_GOOGLE_DESKTOP_CLIENT_ID`,
+`VITE_GOOGLE_DESKTOP_CLIENT_SECRET`, `VITE_DROPBOX_APP_KEY` and `VITE_MICROSOFT_CLIENT_ID` at build time; all are
+public values (Google treats a desktop client's secret as one), and a build without a Google client hides
+Google sign-in on that platform. Release signing keys for Android and for the
 update manifest are Jenkins credentials bound only on the release build.
 
 ---

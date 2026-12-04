@@ -377,8 +377,12 @@ graph LR
 
 **Main Flow**
 
-1. The Visitor chooses to continue with Google; the app obtains a Google ID token.
-2. The app sends the token to the server, with the invitation code when it came through an invitation link.
+1. The Visitor chooses to continue with Google; the app obtains a fresh Google ID token bound to a nonce,
+   which Heimdall accepts once: in the browser through a redirect to Google and back to `/sign-in/google`, on Linux and Windows and in the
+   CLI (`mosaic sign-in --google`) through the system browser and a loopback redirect, and on Android through
+   the Credential Manager.
+2. The app sends the token and its nonce to the server, with the invitation code when it came through an
+   invitation link.
 3. The server relays it to Heimdall in Mosaic's scope; Heimdall signs in the Google User, creating it on
    first use with the invitation.
 4. The server creates the Mosaic account if needed, registers the device and returns a device session.
@@ -391,7 +395,11 @@ graph LR
 | AF-01 | The Google account has no identity in the scope and no valid invitation came with it | The app says Mosaic is invite-only for now |
 | AF-02 | The Google token is invalid or expired | The app asks to try again |
 | AF-03 | The Visitor cancels the Google prompt | The app returns to the sign-in screen |
-| AF-04 | Heimdall is unavailable or answers unexpectedly | The server answers 503 |
+| AF-04 | Heimdall is unavailable or answers unexpectedly, or Google Sign-In is disabled for the scope | The server answers 503 |
+| AF-05 | The Google account's email already has a password identity in the scope | The app says to sign in with the password instead (UC-02) |
+| AF-06 | Google has not verified the account's email | The app says to verify the email with Google first |
+| AF-07 | The build has no Google client for the platform | The app does not offer Google; the CLI's `--google` fails saying so |
+| AF-08 | Too many attempts for the Google account | The server answers 429 with `Retry-After`; the app asks to wait |
 
 ---
 
