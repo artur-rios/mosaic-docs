@@ -40,13 +40,13 @@ when the tests run in the delivery flow is defined in the
 
 | Artifact produced | Test kind | Test location |
 | --- | --- | --- |
-| Server command or query handler | Unit | `mosaic-api/tests/ArturRios.Mosaic.Command.Tests`, `...Query.Tests` |
+| Server command or query handler | Unit | `mosaic-api/tests/Application/ArturRios.Mosaic.Command.Tests`, `.../Application/ArturRios.Mosaic.Query.Tests` |
 | Server validator | Unit | The handler's test project |
-| Server domain rule (revision sequence, quota, plan limits, subscription state, trash expiry, pairing state, agent filtering) | Unit | `mosaic-api/tests/ArturRios.Mosaic.Domain.Tests` |
-| Server identity relay (Heimdall client) and Paddle client | Unit, against a fake HTTP handler | `mosaic-api/tests/ArturRios.Mosaic.Infrastructure.Tests` |
-| Server Paddle notification verification | Unit | `mosaic-api/tests/ArturRios.Mosaic.Infrastructure.Tests` |
-| Server endpoint | Functional | `mosaic-api/tests/ArturRios.Mosaic.WebApi.Tests` |
-| Server hub message | Functional | `mosaic-api/tests/ArturRios.Mosaic.WebApi.Tests` |
+| Server domain rule (revision sequence, quota, plan limits, subscription state, trash expiry, pairing state, agent filtering) | Unit | `mosaic-api/tests/Domain/ArturRios.Mosaic.Domain.Tests` |
+| Server identity relay (Heimdall client) and Paddle client | Unit, against a fake HTTP handler | `mosaic-api/tests/Infrastructure/ArturRios.Mosaic.Infrastructure.Tests` |
+| Server Paddle notification verification | Unit | `mosaic-api/tests/Infrastructure/ArturRios.Mosaic.Infrastructure.Tests` |
+| Server endpoint | Functional | `mosaic-api/tests/Presentation/ArturRios.Mosaic.WebApi.Tests` |
+| Server hub message | Functional | `mosaic-api/tests/Presentation/ArturRios.Mosaic.WebApi.Tests` |
 | Server scheduled job | Unit and functional | Domain and WebApi test projects |
 | Core domain logic (merge, recurrence, today rules, board rules, issue rules, views, history, naming rules) | Unit | `mosaic-ui/packages/core/src/<feature>/*.test.ts` |
 | Core encryption, keys, signatures and key replacement | Unit | `mosaic-ui/packages/core/src/vault/*.test.ts` |
@@ -77,11 +77,11 @@ mosaic-api/
 │   ├── Infrastructure/ArturRios.Mosaic.Infrastructure
 │   └── Presentation/ArturRios.Mosaic.WebApi
 └── tests/
-    ├── ArturRios.Mosaic.Domain.Tests
-    ├── ArturRios.Mosaic.Command.Tests
-    ├── ArturRios.Mosaic.Query.Tests
-    ├── ArturRios.Mosaic.Infrastructure.Tests
-    └── ArturRios.Mosaic.WebApi.Tests
+    ├── Domain/ArturRios.Mosaic.Domain.Tests
+    ├── Application/ArturRios.Mosaic.Command.Tests
+    ├── Application/ArturRios.Mosaic.Query.Tests
+    ├── Infrastructure/ArturRios.Mosaic.Infrastructure.Tests
+    └── Presentation/ArturRios.Mosaic.WebApi.Tests
 
 mosaic-ui/
 ├── packages/core/
@@ -104,8 +104,8 @@ mosaic-ui/
         └── issue-lifecycle.test.ts
 ```
 
-A server class `X` is tested by `XTests` in the test project mirroring its project. An app module `x.ts` is
-tested by `x.test.ts` beside it; a component `X.tsx` by `X.test.tsx`.
+A server class `X` is tested by `XTests` in the test project mirroring its project, under the same layer folder
+as in Heimdall. An app module `x.ts` is tested by `x.test.ts` beside it; a component `X.tsx` by `X.test.tsx`.
 
 ## 5. Naming & structure
 
