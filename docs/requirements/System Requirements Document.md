@@ -814,11 +814,11 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
-| GET | `/api/vault` | Whether a vault exists, and its envelopes | FR-VK-07, FR-VK-12 |
-| POST | `/api/vault` | Create the vault: both envelopes (`wrappedKey`, `salt`, `opsLimit`, `memLimit`) and the first content keys (`id`, `wrappedKey`) in one operation; 409 when the account already has them, 403 for an agent device | FR-VK-01 through FR-VK-04, FR-VK-15 |
+| GET | `/api/vault` | Whether a vault exists, and its envelopes; 404 without one, 403 for an agent device | FR-VK-07, FR-VK-12 |
+| POST | `/api/vault` | Create the vault: both envelopes (`wrappedKey`, `salt`, `opsLimit`, `memLimit`) and the first content keys (`id`, `kind`, `wrappedKey`), exactly one of them `Personal`, in one operation; 409 when the account already has them, 403 for an agent device | FR-VK-01 through FR-VK-04, FR-VK-15 |
 | PUT | `/api/vault/passphrase-envelope` | Replace the passphrase envelope | FR-VK-11, FR-VK-12 |
 | PUT | `/api/vault/envelopes` | Replace both envelopes after a vault key replacement | FR-VK-20 |
-| GET | `/api/keys` | The content keys wrapped by the vault key (full devices), and the keys sealed to the calling device | FR-VK-15, FR-VK-18 |
+| GET | `/api/keys` | The content keys wrapped by the vault key (`id`, `kind`, `wrappedKey`; full devices), and the keys sealed to the calling device | FR-VK-15, FR-VK-18 |
 | PUT | `/api/keys/{id}` | Create a content key, wrapped by the vault key | FR-VK-15, FR-VK-19 |
 | DELETE | `/api/keys/{id}` | Retire a replaced content key once no item uses it | FR-VK-19 |
 | PUT | `/api/devices/{id}/keys` | Seal keys to a device: the vault key to a full device, content keys to an agent device | FR-VK-18, FR-VK-19, FR-DV-06 |
