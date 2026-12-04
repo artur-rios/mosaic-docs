@@ -708,8 +708,8 @@ graph LR
 | AF-07 | An agent device is chosen with no project | The app asks for at least one project |
 | AF-08 | The fingerprints differ | The User declines; the remote may have substituted the new device's keys |
 
-> The fingerprint is 4 groups of 4 Crockford base32 characters from a BLAKE2b hash of the new device's two
-> public keys, so a remote that substitutes them cannot receive the vault key unnoticed. Only the Mosaic CLI
+> The fingerprint, shown as the "security code", is 4 space-separated groups of 4 Crockford base32 characters:
+> the first 80 bits of a BLAKE2b hash of `mosaic:device-fingerprint:1` and the new device's two public keys, so a remote that substitutes them cannot receive the vault key unnoticed. Only the Mosaic CLI
 > can be an agent device. In the CLI, `mosaic pair --code` joins and `mosaic device add` adds a device, asking
 > for approval at a terminal. Scanning the QR code with a camera is tracked separately; every platform can
 > type the code.
