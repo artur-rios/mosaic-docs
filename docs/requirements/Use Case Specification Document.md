@@ -462,9 +462,16 @@ graph LR
 | ID | Condition | Outcome |
 | --- | --- | --- |
 | AF-01 | The renewal token is unknown, already used or expired | The server answers 401 and ends the session; the app asks to sign in again |
-| AF-02 | Heimdall reports the identity deleted, outside the scope or with another role | The server ends the device session and answers 401 |
+| AF-02 | Heimdall reports the identity deleted, outside the scope, with another role or with its processing restricted | The server ends the device session and answers 401 |
 | AF-03 | Heimdall is unavailable | The server answers 503 without ending the session; the app keeps working offline and retries |
 | AF-04 | A protected request arrives with a missing, expired or ended access token | The server answers 401 |
+
+> **Step 2 waits on Heimdall.** Heimdall cannot yet tell another service whether an identity is still active:
+> it has no refresh tokens, its person tokens last an hour, and an application token cannot look up people.
+> Until Heimdall offers an identity-status endpoint for applications, and Mosaic holds an application
+> credential for it, the server renews without asking Heimdall, behind an interface that AF-02 and AF-03 are
+> built and tested against. A session then lasts until its renewal tokens expire, or until the device signs out
+> or is removed.
 
 ---
 
