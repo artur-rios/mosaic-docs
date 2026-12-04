@@ -114,7 +114,7 @@ on earlier milestones. No due dates or labels are assigned. The closed counts ar
 | Milestone | Delivers | Depends on | Issues | Status |
 | --- | --- | --- | --- | --- |
 | [M-01 — Foundation](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/92) | Both code repositories scaffolded, tested, checked by Jenkins and deployable, with Heimdall's scope configured and the payments foundation in place. Covers IR-01 through IR-25. | — | 1 | 1 / 1 closed |
-| [M-02 — Accounts, vault and sync](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/93) | Invite-only registration and sign-in through Heimdall, the encrypted vault, devices and pairing, and live sync with merges and conflict copies. Covers UC-01 through UC-17. | M-01 | 17 | 1 / 17 closed |
+| [M-02 — Accounts, vault and sync](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/93) | Invite-only registration and sign-in through Heimdall, the encrypted vault, devices and pairing, and live sync with merges and conflict copies. Covers UC-01 through UC-17. | M-01 | 17 | 2 / 17 closed |
 | [M-03 — Notes, diagrams and the Trash](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/94) | Notes, links, search, attachments, templates, Mermaid diagrams, drawings, and the Trash with its 30-day purge. Covers UC-18 through UC-27 and UC-50 through UC-53. | M-01, M-02 | 14 | 0 / 14 closed |
 | [M-04 — Projects and tasks](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/95) | Normal projects with the Inbox and short keys, boards of 2 to 8 columns, tasks with details, repeats, and checklist lines turned into work items. Covers UC-28 through UC-37. | M-01, M-02, M-03 | 10 | 0 / 10 closed |
 | [M-05 — Today and calendar](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/96) | The Today dashboard, planning work items for today, the calendar, events and read-only subscriptions. Covers UC-38 through UC-44. | M-01, M-02, M-03, M-04 | 7 | 0 / 7 closed |
@@ -136,7 +136,7 @@ on earlier milestones. No due dates or labels are assigned. The closed counts ar
 | Issue | Work | Repositories | Spec |
 | --- | --- | --- | --- |
 | [#2](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/2) | UC-01 — Register with an invitation — **done** | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#3](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/3) | UC-02 — Sign in with a password | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#3](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/3) | UC-02 — Sign in with a password — **done** | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 | [#4](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/4) | UC-03 — Sign in with Google | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 | [#5](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/5) | UC-04 — Reset a forgotten password | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 | [#6](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/6) | UC-05 — Renew a device session | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |

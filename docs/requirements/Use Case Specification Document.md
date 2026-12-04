@@ -337,7 +337,7 @@ graph LR
 | **Name** | Sign in with a password |
 | **Actors** | Visitor, Heimdall |
 | **Description** | A registered person signs a device in with their email and password, completing a two-factor challenge when Heimdall asks for one |
-| **Preconditions** | The person has a Heimdall identity in Mosaic's scope with a password |
+| **Preconditions** | The person has a Heimdall identity in Mosaic's scope with a password, as a User; the Owner signs in as Scope Admin with UC-77 |
 | **Postconditions** | The device is registered and holds a device session; a Mosaic account exists for the identity |
 | **Requirements** | FR-AC-03, FR-AC-04, FR-AC-08, FR-AC-09, FR-AC-17 |
 
@@ -355,11 +355,11 @@ graph LR
 | --- | --- | --- |
 | AF-01 | Heimdall returns a two-factor challenge | The app asks for the code from the authenticator app or email, or a recovery code; the server relays it to Heimdall and, on success, continues at step 3. The Visitor may ask to resend the email code |
 | AF-02 | The email or password is wrong | The app says the credentials are wrong, without saying which |
-| AF-03 | Heimdall reports the identity locked after repeated failures | The app relays that sign-in is paused and when to retry |
+| AF-03 | Heimdall has locked the identity after repeated failures | Heimdall answers as for wrong credentials, so the lockout cannot be told apart (Heimdall FR-AU-09, FR-AU-12): the app says the credentials or the code are wrong, as AF-02 and AF-05 |
 | AF-04 | The identity belongs to another scope | The app says the credentials are wrong |
 | AF-05 | The challenge code is wrong or the challenge expired | The app says so; an expired challenge returns to step 1 |
 | AF-06 | Heimdall is unavailable or answers unexpectedly | The server answers 503; the app says sign-in is unavailable |
-| AF-07 | Too many attempts | The server answers 429 |
+| AF-07 | Too many attempts, from the address or relayed from Heimdall | The server answers 429 with `Retry-After`; the app asks to wait that long |
 
 ---
 
@@ -2678,7 +2678,7 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | **Name** | Grant or remove a plan |
 | **Actors** | Owner |
 | **Description** | The Owner gives an account a plan for free, until a date or with no end, or removes it |
-| **Preconditions** | The Owner's device is signed in to the hosted server as Scope Admin of Mosaic's scope |
+| **Preconditions** | The Owner's device is signed in to the hosted server as Scope Admin of Mosaic's scope; that sign-in, which Heimdall makes without a scope ID (Heimdall FR-AU-02), is designed with this use case |
 | **Postconditions** | The account has the granted plan, or no grant |
 | **Requirements** | FR-BL-11 |
 
