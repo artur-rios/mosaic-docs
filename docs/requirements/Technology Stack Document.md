@@ -73,7 +73,7 @@ toolchain. Each section says which one a technology belongs to.
 | **drizzle-orm**, **drizzle-kit** | `0.45.4`, `0.31.11` | Storage | Schema, queries and migrations for SQLite on every platform |
 | **@sqlite.org/sqlite-wasm** | `3.54.1-build1` | Web storage | SQLite in WebAssembly over the Origin Private File System |
 | **@microsoft/signalr** | `11.0.0` | Sync | The live connection to `mosaic-api` |
-| **libsodium-wrappers-sumo** (libsodium.js) | latest stable at implementation time | Core | Argon2id, XChaCha20-Poly1305, X25519 key pairs and sealed boxes to hand keys to devices, and Ed25519 signatures on every change |
+| **libsodium-wrappers-sumo** (libsodium.js) | `0.8.4` | Core | Argon2id, XChaCha20-Poly1305, X25519 key pairs and sealed boxes to hand keys to devices, and Ed25519 signatures on every change |
 | **node-diff3** | latest stable at implementation time | Sync | The line-based three-way merge of notes, reporting conflicting lines |
 | **qrcode** | latest stable at implementation time | Devices | Shows the pairing QR code |
 | **dropbox** (the official SDK) | latest stable at implementation time | Core | The Dropbox remote: uploads conditional on a file's revision, folder cursors and long polling, inside Mosaic's app folder |
@@ -230,7 +230,7 @@ list of the tools.
 | App data | @sqlite.org/sqlite-wasm | `3.54.1-build1` |
 | Sync | @microsoft/signalr | `11.0.0` |
 | Sync | node-diff3 | latest stable at implementation time |
-| Encryption | libsodium-wrappers-sumo | latest stable at implementation time |
+| Encryption | libsodium-wrappers-sumo | `0.8.4` |
 | Devices | qrcode, jsQR | latest stable at implementation time |
 | Devices | @tauri-apps/plugin-barcode-scanner | `2.x` |
 | First-party | ArturRios.Util | `2.3.1` |
