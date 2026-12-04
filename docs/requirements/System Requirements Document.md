@@ -612,8 +612,9 @@ An agent device's projects are the content keys granted to it (§4.4).
 | RequesterEncryptionPublicKey, RequesterSigningPublicKey | bytea | Optional | The new device's public keys |
 | RequesterDeviceName | text | Optional | |
 | RequesterPlatform, RequesterClient | enum | Optional | |
-| SealedKeys | bytea | Optional | The vault key, or the chosen projects' content keys, sealed to the requester |
-| Status | enum | `Open`, `Requested`, `Approved`, `Claimed`, `Expired` | |
+| ClaimTokenHash | bytea | Optional | Hash of the one-time claim token the request returns; the claim presents it instead of the secret or code |
+| Status | enum | `Open`, `Requested`, `Approved`, `Claimed`, `Declined`; expired is computed from `ExpiresAt` | `Declined` when the creator declines or cancels |
+| PairingKey | table | One row per sealed key, cascading from the pairing; cleared when claimed | The vault key, or the chosen projects' content keys, sealed to the requester; a full device receives only the vault key and unwraps the content keys from the server |
 | ExpiresAt | timestamptz | Required | Created time plus the configured lifetime |
 
 ### 4.9 Subscription and PaddleNotification (server)
@@ -827,7 +828,7 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 | PUT | `/api/pairings/request` | The new device sends its public keys with the QR secret or the typed code (anonymous) | FR-VK-09, FR-VK-10 |
 | GET | `/api/pairings/{id}` | The creator reads the request | FR-VK-10 |
 | PUT | `/api/pairings/{id}/approval` | The creator approves with the keys sealed to the new device | FR-VK-09, FR-VK-10 |
-| POST | `/api/pairings/claim` | The new device claims its sealed keys and a device session (anonymous, with the secret or code) | FR-VK-09, FR-VK-10, FR-AC-09 |
+| POST | `/api/pairings/claim` | The new device claims its sealed keys and a device session (anonymous, with the one-time claim token its request received): 202 while waiting, 410 when declined or expired | FR-VK-09, FR-VK-10, FR-AC-09 |
 
 ### 5.4 Device Endpoints
 

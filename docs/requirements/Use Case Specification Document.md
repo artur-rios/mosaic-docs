@@ -686,7 +686,8 @@ graph LR
    secret, and an 8-character code without look-alike characters.
 3. The new device scans the QR code, or the User types the code (the CLI's only way); it creates its key
    pairs and sends its public keys, its name, platform and client with the secret or the code.
-4. The Other device shows the new device's name and kind and asks the User to approve.
+4. The Other device shows the new device's name, kind and key fingerprint, the new device shows the same
+   fingerprint, and the Other device asks the User to approve only if the two match.
 5. The Other device seals the vault key, or the chosen projects' content keys, to the new device's
    encryption key and sends them with the approval.
 6. The new device claims the pairing; with a server, the server registers it with its kind and projects
@@ -705,6 +706,13 @@ graph LR
 | AF-05 | The new device has no camera | The User types the code instead |
 | AF-06 | An agent device is paired through a folder or drive | The Other device warns that it can reach every file of Mosaic's folder there, though it can decrypt only its projects, before showing the code |
 | AF-07 | An agent device is chosen with no project | The app asks for at least one project |
+| AF-08 | The fingerprints differ | The User declines; the remote may have substituted the new device's keys |
+
+> The fingerprint, shown as the "security code", is 4 space-separated groups of 4 Crockford base32 characters:
+> the first 80 bits of a BLAKE2b hash of `mosaic:device-fingerprint:1` and the new device's two public keys, so a remote that substitutes them cannot receive the vault key unnoticed. Only the Mosaic CLI
+> can be an agent device. In the CLI, `mosaic pair --code` joins and `mosaic device add` adds a device, asking
+> for approval at a terminal. Scanning the QR code with a camera is tracked separately; every platform can
+> type the code.
 ---
 
 ### UC-12: Change the vault passphrase
