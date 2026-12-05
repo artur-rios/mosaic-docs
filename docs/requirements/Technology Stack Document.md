@@ -119,7 +119,7 @@ verifies the `Paddle-Signature` header of each notification with HMAC-SHA256 fro
 | Device database | **SQLite**: projects, work items, milestones, comments, views, item history, events, subscriptions, sessions, the vault index (FTS5) and sync state, in app storage, through the Tauri SQL plugin |
 | Browser database | **SQLite in WebAssembly** over the Origin Private File System |
 | CLI database | **SQLite** through the Node.js driver of §3.1, in the CLI's data folder |
-| Device files | **The vault folder**: plain files, through the Tauri file system plugin on Windows and Linux and the Kotlin Storage Access Framework plugin on Android |
+| Device files | **The vault folder**: plain files, through the Tauri file system plugin on Windows and Linux and the Kotlin Storage Access Framework plugin on Android; the browser's Origin Private File System on the web, and the CLI's data folder. Until the User picks a folder (UC-54), it is `Mosaic` in the user's Documents on Windows and Linux and the app's own storage on Android |
 | Browser files | **The Origin Private File System**: the notes and files of the vault |
 | CLI files | **The CLI's data folder**: the vault's plain files, kept by the CLI as its own copy |
 | Folder and drive remotes | **Files**: encrypted items under random names, key envelopes, the signed device list and the issue counters, in a folder the user picks or in Mosaic's app folder on Dropbox or OneDrive |

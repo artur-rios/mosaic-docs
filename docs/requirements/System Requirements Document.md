@@ -236,7 +236,7 @@ graph LR
 | FR-NO-14 | The app shall search the full text of the vault. |
 | FR-NO-15 | The web version shall search only the notes it has downloaded and say so in the search results. |
 | FR-NO-16 | The app shall add an attachment to the vault by picking, dropping or pasting a file, insert an embed for it in the note, and show images and PDFs inside notes. |
-| FR-NO-17 | The app shall refuse a note, folder, drawing or attachment name that is empty, already used in its folder, contains `\ / : * ? " < > |`, is a name Windows reserves, or ends with a space or a period. |
+| FR-NO-17 | The app shall refuse a note, folder, drawing or attachment name that is empty, already used in its folder (compared without regard to case after Unicode NFC normalization, on every platform), contains `\ / : * ? " < > |` or a control character, is a name Windows reserves (with or without an extension), ends with a space or a period, or is longer than 255 bytes in UTF-8. |
 | FR-NO-18 | The app shall pin and unpin notes. |
 | FR-NO-19 | The app shall rebuild the vault index from the files on request and whenever the index is missing. |
 
@@ -778,6 +778,7 @@ project-less item uses the personal key.
 | Search index | FTS5 table | | Full text of notes |
 | SyncState.ItemId, Revision, MergeBase | uuid, bigint, blob | | Last synced revision and, for notes, the merge base |
 | RemoteSettings | — | Device setting | The remote's kind and address or folder; drive tokens in secure storage |
+| TemplatesFolder | — | Device setting | The folder whose notes are templates (FR-NO-03) |
 | KeyReplacement | — | Device state | The keys being replaced and the items still to re-encrypt, so an interrupted replacement resumes |
 | Device keys, vault key, content keys | — | Secure storage only, never in SQLite | |
 

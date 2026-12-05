@@ -965,6 +965,10 @@ graph LR
 | AF-01 | The name is empty, used in the folder, has a forbidden character, is reserved by Windows or ends with a space or period | The app says why and asks again |
 | AF-02 | No templates folder is set | The app offers to choose one, or creates a blank note |
 
+> Until the dashboard exists (UC-38), notes are created from the file tree of the Notes screen. A note is an item
+> of kind `note` named by its path in the vault. In the CLI, `mosaic note create <name> [--folder] [--template]`
+> creates a note, and `mosaic note templates-folder` sets the templates folder.
+
 ---
 
 ### UC-19: Write a note
