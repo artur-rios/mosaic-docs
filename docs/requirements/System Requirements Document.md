@@ -769,7 +769,7 @@ project-less item uses the personal key.
 
 | Field | Type | Constraints | Description |
 | --- | --- | --- | --- |
-| VaultFile.Path | text | Primary key, relative to the vault | Note, drawing, attachment or folder |
+| VaultFile.Path | text | Primary key, relative to the vault | Note, drawing or attachment; a folder made on its own is an item of kind `folder` named by its path, kept with the sync state rather than here, and other folders are implied by the files' paths |
 | VaultFile.ItemId | uuid | Required, unique | Its item in the remote |
 | VaultFile.ModifiedAt, Hash | timestamp, text | Required | For detecting outside changes |
 | VaultFile.Pinned | boolean | | Pins sync as a record |

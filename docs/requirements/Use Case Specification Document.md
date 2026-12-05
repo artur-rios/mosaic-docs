@@ -1034,6 +1034,12 @@ graph LR
 | AF-02 | A folder is moved into itself | The app refuses |
 | AF-03 | A note with links to it is deleted | It goes to the Trash (UC-50); links to it remain and show as missing |
 
+> A rename or move changes the item's encrypted name, so it keeps its identity. Links resolve as Obsidian's do:
+> relative paths, then the exact vault path, then the path beside the linking note, then the shortest matching
+> path; only a link that would stop finding its target is rewritten, in its own style, and links in code are
+> left alone. When two devices rename the same entry, the name that sorts first wins on both. In the CLI,
+> `mosaic folder create|rename|move` and `mosaic note rename|move` organize the vault.
+
 ---
 
 ### UC-21: Link notes
