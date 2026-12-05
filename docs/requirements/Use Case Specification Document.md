@@ -1100,6 +1100,11 @@ graph LR
 | AF-01 | Nothing matches | The app says so |
 | AF-02 | The search runs in the web version | The results say they cover only the downloaded notes |
 
+> Typed words match as prefixes and quoted words as a phrase; nothing typed is read as search syntax. Tags are
+> read as Obsidian reads `#tags`, in any case, and a tag also finds the tags nested under it; front-matter `tags:`
+> are not read. In the web version, the downloaded notes are those in the browser as of its last sync. In the CLI,
+> `mosaic note search` and `mosaic note tags` search the vault and list its tags.
+
 ---
 
 ### UC-23: Add an attachment
