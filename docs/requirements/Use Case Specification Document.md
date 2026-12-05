@@ -1197,6 +1197,10 @@ graph LR
 | AF-01 | The diagram text is invalid | The app shows the error in place of the diagram; the rest of the note renders normally |
 | AF-02 | The theme switches between light and dark | The diagram redraws in the new colors |
 
+> While the cursor is in the block, the diagram is drawn below its text as it is typed; elsewhere it replaces the
+> block. Diagram links and outside images are not followed. A block inside a quote stays text in live preview and
+> is drawn in read mode. The CLI keeps the block as text.
+
 ---
 
 ### UC-26: Make a drawing
