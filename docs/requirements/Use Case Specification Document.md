@@ -776,6 +776,12 @@ graph LR
 | AF-01 | The recovery key is wrong | The app says so and repeats that without passphrase and recovery key the vault cannot be recovered |
 | AF-02 | The new passphrase entries differ | The app asks again |
 | AF-03 | The device is offline | The app says recovery needs a connection |
+| AF-04 | The passphrase was changed on another device meanwhile | The remote refuses and nothing changes; the User unlocks with the current passphrase or recovers again |
+
+> The device keeps the vault key only once the remote holds the new passphrase envelope, so a failed recovery
+> changes nothing. The unlock screen always offers the recovery key. In the CLI, `mosaic vault recover` asks for
+> the recovery key and the new passphrase twice without echo; `--passphrase-stdin` reads two lines, the recovery
+> key and then the new passphrase.
 
 ---
 
