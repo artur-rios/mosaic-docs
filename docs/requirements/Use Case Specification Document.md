@@ -866,6 +866,12 @@ graph LR
 | AF-08 | A downloaded revision's signature is missing, invalid, or from a device not allowed to make the change | The app rejects it, keeps its own version, and reports the rejection in the sync state |
 | AF-09 | The device is an agent device | The server sends it only its projects' items and refuses its other uploads and every deletion |
 | AF-10 | The account on the hosted server has no active subscription | The server refuses the upload; the app keeps working on the device and offers the plans (UC-72) |
+
+> A revision signed by a device whose session has since ended stays valid up to the last revision the server
+> recorded for it, so removing a device does not hide what it wrote. Installed apps reach the sync hub by long
+> polling. In the CLI, `mosaic sync` syncs once and `mosaic sync status` reports what waits or was rejected.
+> Until billing exists, a hosted server with payments on refuses every upload (AF-10). Notes and files are kept in
+> SQLite on the device until the vault folder exists (UC-17, UC-18).
 ---
 
 ### UC-16: Resolve a conflict copy

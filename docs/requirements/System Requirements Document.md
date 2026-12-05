@@ -208,7 +208,7 @@ graph LR
 | FR-SY-17 | The app shall detect changes made to the vault folder by other apps, by modification time or content hash, when it starts and when it returns to the foreground, and index and sync them. |
 | FR-SY-18 | The web version shall keep notes and files in the Origin Private File System and records in SQLite, and open and work offline when installed. |
 | FR-SY-19 | The app shall let the user open a conflict copy beside its note and delete it once resolved. |
-| FR-SY-20 | The app shall sign every revision it uploads with its device's signing key, over the item's identifier, base revision, content key identifier and encrypted content. |
+| FR-SY-20 | The app shall sign every revision it uploads with its device's signing key, over the item's identifier, base revision, content key identifier, trashed time and encrypted content. |
 | FR-SY-21 | The app shall accept a downloaded revision only when its signature belongs to a device of the vault that may make that change, and otherwise reject it, keep its own version and report the rejection. |
 | FR-SY-22 | The server shall send an agent device only the items encrypted with the content keys of its projects, and refuse its uploads of any other item and every deletion it requests. |
 | FR-SY-23 | The app shall give an issue its number on its first sync by incrementing its project's issue counter with a conditional upload, retrying with the current counter on conflict. |
@@ -567,6 +567,7 @@ erDiagram
 | SigningPublicKey | bytea | Required | Ed25519 public key |
 | SignedInAt | timestamptz | Required | |
 | LastActiveAt | timestamptz | Required | Updated on renewal and on connecting to sync, at most every 5 minutes |
+| RemovedAtRevision | bigint | Optional | The account's last revision number when the device was removed; devices accept its revisions numbered up to it (FR-SY-21) |
 
 An agent device's projects are the content keys granted to it (§4.4).
 
@@ -596,6 +597,7 @@ An agent device's projects are the content keys granted to it (§4.4).
 | Revision.Id | bigint | Primary key | Internal key |
 | Revision.ItemId | bigint | Required, FK, unique | Only the current revision is kept |
 | Revision.Number | bigint | Required, unique per account | From the account's sequence |
+| Revision.BaseRevision | bigint | Optional | The revision it was based on; unset for an item's first revision |
 | Revision.StorageKey | text | Required | Where the encrypted content is in the storage volume |
 | Revision.DeviceId | bigint | Required, FK | The device that uploaded it |
 | Revision.Signature | bytea | Required | The device's Ed25519 signature (FR-SY-20), checked by the other devices |
@@ -837,15 +839,15 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
-| GET | `/api/devices` | List the vault's devices, with their kind, public keys and an agent device's projects, and for a full device the keys due to be replaced | FR-DV-01, FR-DV-05, FR-SY-21 |
+| GET | `/api/devices` | List the vault's devices, with their kind, public keys and an agent device's projects, and for a full device the keys due to be replaced; `removedSigners` gives the signing keys of devices whose session ended and the last revision of theirs to accept | FR-DV-01, FR-DV-05, FR-SY-21 |
 | DELETE | `/api/devices/{id}` | Remove another device, ending its session, taking its sealed keys and recording the keys due to be replaced (full devices only): 409 for the calling device, 404 for an unknown device or another account's, limited per account | FR-DV-02, FR-DV-03, FR-VK-22 |
 
 ### 5.5 Sync Endpoints
 
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
-| GET | `/api/changes?since={revision}` | The change feed; an agent device's holds only its projects' items | FR-SY-09, FR-SY-11, FR-SY-22 |
-| PUT | `/api/items/{id}` | Upload a revision: base revision, content key, trashed time, signature and encrypted content | FR-SY-01, FR-SY-02, FR-SY-13, FR-SY-14, FR-SY-20, FR-SY-22, FR-SY-23, FR-TR-05, FR-BL-02 |
+| GET | `/api/changes?since={revision}&limit={n}` | The change feed, paged (`changes`, `cursor`, `more`); an agent device's holds only its projects' items | FR-SY-09, FR-SY-11, FR-SY-22 |
+| PUT | `/api/items/{id}` | Upload a revision: the encrypted content as the body, with base revision, content key, trashed time and signature in `Mosaic-*` headers; 409 with the current revision when the base is stale, 413 with the use and the quota, 402 without an active subscription when payments are on | FR-SY-01, FR-SY-02, FR-SY-13, FR-SY-14, FR-SY-20, FR-SY-22, FR-SY-23, FR-TR-05, FR-BL-02 |
 | GET | `/api/items/{id}/content` | Download the current revision's encrypted content, device and signature | FR-SY-03, FR-SY-11, FR-SY-21 |
 | DELETE | `/api/items/{id}` | Delete an item permanently (full devices only) | FR-TR-04, FR-SY-22 |
 
