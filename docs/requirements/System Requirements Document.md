@@ -548,6 +548,9 @@ erDiagram
 | DeviceKeyGrant.Kind | enum | `VaultKey` or `ContentKey` | A full device receives the vault key; an agent device the content keys of its projects |
 | DeviceKeyGrant.ContentKeyId | bigint | FK, set for `ContentKey`; unique per device | |
 | DeviceKeyGrant.SealedKey | bytea | Required | The key, sealed to the device's X25519 public key |
+| PendingKeyReplacement.AccountId | bigint | Required, FK | Set when a removed device held keys (FR-VK-22) |
+| PendingKeyReplacement.ContentKeyId | bigint | FK; unset for the vault key; unique per account | The key a removed device held; cleared by the key replacement (UC-59) |
+| PendingKeyReplacement.DueSince | timestamptz | Required | When the first removal made it due |
 
 ### 4.5 Device (server)
 
@@ -563,7 +566,7 @@ erDiagram
 | EncryptionPublicKey | bytea | Required | X25519 public key |
 | SigningPublicKey | bytea | Required | Ed25519 public key |
 | SignedInAt | timestamptz | Required | |
-| LastActiveAt | timestamptz | Required | Updated on renewal and on sync |
+| LastActiveAt | timestamptz | Required | Updated on renewal and on connecting to sync, at most every 5 minutes |
 
 An agent device's projects are the content keys granted to it (§4.4).
 
@@ -834,8 +837,8 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
-| GET | `/api/devices` | List the vault's devices, with their kind, public keys and an agent device's projects | FR-DV-01, FR-DV-05, FR-SY-21 |
-| DELETE | `/api/devices/{id}` | Remove another device, ending its session (full devices only) | FR-DV-02, FR-DV-03 |
+| GET | `/api/devices` | List the vault's devices, with their kind, public keys and an agent device's projects, and for a full device the keys due to be replaced | FR-DV-01, FR-DV-05, FR-SY-21 |
+| DELETE | `/api/devices/{id}` | Remove another device, ending its session, taking its sealed keys and recording the keys due to be replaced (full devices only): 409 for the calling device, 404 for an unknown device or another account's, limited per account | FR-DV-02, FR-DV-03, FR-VK-22 |
 
 ### 5.5 Sync Endpoints
 
@@ -873,7 +876,7 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 | --- | --- | --- | --- |
 | `ItemsChanged` | Server → devices | Item identifiers and revision numbers, only those a device may receive | FR-SY-10, FR-SY-22, FR-PO-07 |
 | `KeysChanged` | Server → devices | Keys were created, sealed or retired | FR-VK-19, FR-DV-06 |
-| `DeviceSignedOut` | Server → device | Sent to the removed device before closing its connection | FR-DV-03 |
+| `DeviceSignedOut` | Server → device | Sent to the removed device before closing its connection, with the reason (`DeviceRemoved` or `AccountClosed`) | FR-DV-03 |
 | `PairingRequested` | Server → creator device | A new device asked to pair | FR-VK-10 |
 | `SubscriptionChanged` | Server → devices | The plan, its status, a scheduled change or a downgrade warning | FR-BL-04, FR-BL-07 |
 
