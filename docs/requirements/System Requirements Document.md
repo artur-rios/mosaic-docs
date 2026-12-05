@@ -773,7 +773,8 @@ project-less item uses the personal key.
 | VaultFile.ItemId | uuid | Required, unique | Its item in the remote |
 | VaultFile.ModifiedAt, Hash | timestamp, text | Required | For detecting outside changes |
 | VaultFile.Pinned | boolean | | Pins sync as a record |
-| NoteLink.FromPath, ToTarget | text | | Links and embeds, for backlinks and renames |
+| NoteLink.FromPath, ToTarget | text | | Links and embeds, for backlinks and renames: one row per link with its position, the target as written, heading or block, whether it embeds, and the resolved path, unset while nothing is there so a later note fills its backlinks |
+| NoteLinkFile.Path, Size, ModifiedAt | text, bigint, timestamp | | The files the link index has read, to re-read those changed by other apps and rebuild a missing index |
 | NoteTag.Path, Tag | text | Tag lowercased | |
 | Search index | FTS5 table | | Full text of notes |
 | SyncState.ItemId, Revision, MergeBase | uuid, bigint, blob | | Last synced revision and, for notes, the merge base |

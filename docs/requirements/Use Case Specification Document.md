@@ -1068,6 +1068,11 @@ graph LR
 | AF-01 | The link names a note that does not exist | The link shows as missing; following it offers to create the note (UC-18) |
 | AF-02 | The heading does not exist | The app opens the note at its start |
 
+> A link is followed with Ctrl or Cmd and a click, Alt+Enter, Enter in read mode, or a plain click in live preview
+> outside the line being written. A missing note is offered in the folder Obsidian would use: the top of the vault
+> for a bare name, otherwise the link's own folder. A link to a file that is not a note does not open in the notes
+> area. In the CLI, `mosaic note links` and `mosaic note backlinks` list a note's links and the notes linking to it.
+
 ---
 
 ### UC-22: Search the vault
