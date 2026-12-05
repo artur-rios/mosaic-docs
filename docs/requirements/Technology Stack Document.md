@@ -62,8 +62,8 @@ toolchain. Each section says which one a technology belongs to.
 | **@tauri-apps/api** and the official plugins `fs`, `sql`, `http`, `notification`, `dialog`, `deep-link` | `2.13.0`; the plugins `fs` `2.8.0`, `sql` `2.7.0`, `http` `2.10.0`, `notification` `2.8.1`, `dialog` `2.9.0`, `deep-link` `2.6.3` | Shell | Files, SQLite, HTTP, system notifications, folder pickers and the password-reset links on installed apps |
 | **keyring-core** (Rust) with its stores `windows-native-keyring-store`, `dbus-secret-service-keyring-store` and `android-native-keyring-store`, behind three Tauri commands of Mosaic's own | `1.1.0`; `1.1.0`, `1.1.0`, `2.0.0` | Vault | The OS keychain (Windows Credential Manager, Linux Secret Service, Android Keystore): keeps the unlocked vault key and the device session on the device. No community plugin covered all three well, so the commands are Mosaic's; on Linux without a Secret Service the app says so rather than storing the key in plain text |
 | **vite-plugin-pwa** | `2.0.0`, with workbox-window `7.4.1` | Web | Installable progressive web app with offline caching |
-| **@codemirror/*** | `6.x`, latest stable at implementation time | Notes | The editor: live preview and edit mode |
-| **unified**, **remark-parse**, **remark-gfm**, **remark-rehype**, **rehype-react** | latest stable at implementation time | Notes | Read mode rendering, with plugins for wiki links, tags, embeds and diagrams |
+| **@codemirror/*** and **@lezer/*** | commands `6.11.2`, lang-markdown `6.5.3`, language `6.13.1`, state `6.7.6`, view `6.44.2`; @lezer/common `1.5.7`, highlight `1.2.5`, markdown `1.8.3` | Notes | The editor: live preview and edit mode |
+| **unified**, **remark-parse**, **remark-gfm**, **remark-rehype**, **rehype-react** | unified `11.0.5`, remark-parse `11.0.0`, remark-gfm `4.0.1`, remark-rehype `11.1.2`, rehype-react `8.0.0` | Notes | Read mode rendering, with plugins for wiki links, tags, embeds and diagrams. Raw HTML is dropped, and Mosaic's own rehype plugin keeps only http(s), mailto and in-page links and loads no image, so no sanitizer package is needed |
 | **pele** | `1.13.0` | Diagrams | Renders Mermaid syntax to SVG, synchronously, isolated behind one rendering module |
 | **@excalidraw/excalidraw** | latest stable at implementation time | Drawings | The drawing canvas and PNG/SVG export |
 | **@fullcalendar/react** and its day grid, time grid, list and interaction plugins | latest stable at implementation time | Calendar | Month, week, day and agenda views, drag to reschedule |
@@ -224,8 +224,8 @@ list of the tools.
 | Shell | @tauri-apps/api and official plugins, @tauri-apps/plugin-updater included | `2.13.0`; plugins as in §3.1; updater `2.14.1` |
 | Shell | keyring-core and its Windows, Secret Service and Android stores | `1.1.0`, `1.1.0`, `1.1.0`, `2.0.0` |
 | Web | vite-plugin-pwa | `2.0.0` |
-| Notes | @codemirror/* | `6.x` |
-| Notes | unified, remark and rehype packages | latest stable at implementation time |
+| Notes | @codemirror/*, @lezer/* | as pinned above |
+| Notes | unified, remark and rehype packages | as pinned above |
 | Diagrams | pele | `1.13.0` |
 | Drawings | @excalidraw/excalidraw | latest stable at implementation time |
 | Calendar | @fullcalendar/react and plugins | latest stable at implementation time |
