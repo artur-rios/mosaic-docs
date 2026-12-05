@@ -1000,6 +1000,11 @@ graph LR
 | AF-02 | The file can no longer be written | The app keeps the text in the editor and says why |
 | AF-03 | The User writes the note from the CLI (`mosaic note edit`) | The CLI opens it in the editor named by `$VISUAL` or `$EDITOR`, or reads it from a file or standard input, and saves and syncs it when the editor closes |
 
+> The writing mode and the toolbar are set on the app's Settings screen, which holds this device's settings. On
+> overlapping changes the note keeps the User's text and the other version is written as a conflict copy (UC-16).
+> `mosaic note edit` applies what the editor saved as changes to the text, so line breaks or a byte order mark the
+> editor rewrote on its own are kept as they were; `--from <file>` and `--stdin` replace the editor.
+
 ---
 
 ### UC-20: Organize the vault
