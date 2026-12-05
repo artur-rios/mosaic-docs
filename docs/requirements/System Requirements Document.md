@@ -780,6 +780,7 @@ project-less item uses the personal key.
 | SyncState.ItemId, Revision, MergeBase | uuid, bigint, blob | | Last synced revision and, for notes, the merge base |
 | RemoteSettings | — | Device setting | The remote's kind and address or folder; drive tokens in secure storage |
 | TemplatesFolder | — | Device setting | The folder whose notes are templates (FR-NO-03) |
+| AttachmentsFolder | — | Device setting, `attachments` by default | Where added attachments are copied (FR-NO-16) |
 | KeyReplacement | — | Device state | The keys being replaced and the items still to re-encrypt, so an interrupted replacement resumes |
 | Device keys, vault key, content keys | — | Secure storage only, never in SQLite | |
 
@@ -815,7 +816,7 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
-| GET | `/api/accounts/me` | Account details, plan and storage use | FR-AC-14 |
+| GET | `/api/accounts/me` | Account details, plan, and storage use with the quota and the item limit (null until a plan sets them on the hosted server), so a device refuses a file over the limit before copying it | FR-AC-14, FR-SY-13 |
 | DELETE | `/api/accounts/me` | Close the account after re-authentication: a password (then a challenge code when Heimdall asks), or a Google token and nonce; re-authentication failures answer 403 or 400, never 401 | FR-AC-15 |
 
 ### 5.3 Vault, Key and Pairing Endpoints

@@ -63,7 +63,7 @@ toolchain. Each section says which one a technology belongs to.
 | **keyring-core** (Rust) with its stores `windows-native-keyring-store`, `dbus-secret-service-keyring-store` and `android-native-keyring-store`, behind three Tauri commands of Mosaic's own | `1.1.0`; `1.1.0`, `1.1.0`, `2.0.0` | Vault | The OS keychain (Windows Credential Manager, Linux Secret Service, Android Keystore): keeps the unlocked vault key and the device session on the device. No community plugin covered all three well, so the commands are Mosaic's; on Linux without a Secret Service the app says so rather than storing the key in plain text |
 | **vite-plugin-pwa** | `2.0.0`, with workbox-window `7.4.1` | Web | Installable progressive web app with offline caching |
 | **@codemirror/*** and **@lezer/*** | commands `6.11.2`, lang-markdown `6.5.3`, language `6.13.1`, state `6.7.6`, view `6.44.2`; @lezer/common `1.5.7`, highlight `1.2.5`, markdown `1.8.3` | Notes | The editor: live preview and edit mode |
-| **unified**, **remark-parse**, **remark-gfm**, **remark-rehype**, **rehype-react** | unified `11.0.5`, remark-parse `11.0.0`, remark-gfm `4.0.1`, remark-rehype `11.1.2`, rehype-react `8.0.0` | Notes | Read mode rendering, with plugins for wiki links, tags, embeds and diagrams. Raw HTML is dropped, and Mosaic's own rehype plugin keeps only http(s), mailto and in-page links and loads no image, so no sanitizer package is needed |
+| **unified**, **remark-parse**, **remark-gfm**, **remark-rehype**, **rehype-react** | unified `11.0.5`, remark-parse `11.0.0`, remark-gfm `4.0.1`, remark-rehype `11.1.2`, rehype-react `8.0.0` | Notes | Read mode rendering, with plugins for wiki links, tags, embeds and diagrams. Raw HTML is dropped, and Mosaic's own rehype plugin keeps only http(s), mailto and in-page links and loads no image from outside the vault (vault images and PDFs are drawn from the vault's bytes, an SVG only as an image), so no sanitizer package is needed |
 | **pele** | `1.13.0` | Diagrams | Renders Mermaid syntax to SVG, synchronously, isolated behind one rendering module |
 | **@excalidraw/excalidraw** | latest stable at implementation time | Drawings | The drawing canvas and PNG/SVG export |
 | **@fullcalendar/react** and its day grid, time grid, list and interaction plugins | latest stable at implementation time | Calendar | Month, week, day and agenda views, drag to reschedule |
@@ -210,7 +210,9 @@ list of the tools.
 | Language | Kotlin | `2.5.0` (Kotlin Gradle plugin; the Google identity library needs at least 2.4) |
 | Android | androidx.credentials (`credentials`, `credentials-play-services-auth`) | `1.6.0` |
 | Android | Google identity (`com.google.android.libraries.identity.googleid`) | `1.2.1` |
-| Tauri plugin | tauri-plugin-opener (Rust API only) | `2.7.3` |
+| Tauri plugin | tauri-plugin-opener (Rust API only) | `2.7.3`; opens vault files on Windows and Linux, while Android opens them through the vault plugin's own FileProvider |
+| Notes | pdfjs-dist | `6.5.438`, its worker and image decoders bundled, scripting and XFA off |
+| Android | androidx.core | `1.18.0`: 1.19.1 needs compileSdk 37, above CI's Android SDK 36 |
 | Build | Vite | `8.4.1` |
 | Build | npm | bundled with Node.js LTS |
 | CLI | Node.js single executable applications | Node.js `26` LTS |
