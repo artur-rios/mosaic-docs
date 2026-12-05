@@ -818,6 +818,10 @@ graph LR
 | AF-03 | The removed device is offline | It finds its session ended at its next renewal (UC-05 AF-01), or itself off the device list, and removes its secrets then |
 | AF-04 | The current device is an agent device | Removing devices is not offered |
 | AF-05 | The User changes an agent device's projects | The app continues in UC-60 |
+
+> Until the key replacement (UC-59) exists, removing a device records the keys it held as due to be replaced,
+> and the app says so. In the CLI, `mosaic device list` lists the devices and `mosaic device remove <id>` asks
+> to confirm at a terminal or takes `--yes`.
 ---
 
 ### 2.3 Sync
