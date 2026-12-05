@@ -1070,8 +1070,8 @@ graph LR
 
 > A link is followed with Ctrl or Cmd and a click, Alt+Enter, Enter in read mode, or a plain click in live preview
 > outside the line being written. A missing note is offered in the folder Obsidian would use: the top of the vault
-> for a bare name, otherwise the link's own folder. A link to a file that is not a note does not open in the notes
-> area. In the CLI, `mosaic note links` and `mosaic note backlinks` list a note's links and the notes linking to it.
+> for a bare name, otherwise the link's own folder. A link to a file that is not a note opens it with the system
+> (UC-23 AF-03). In the CLI, `mosaic note links` and `mosaic note backlinks` list a note's links and the notes linking to it.
 
 ---
 
@@ -1133,6 +1133,11 @@ graph LR
 | AF-01 | The file is larger than the item limit (the plan's, on the hosted server) | The app refuses it before copying and says the limit |
 | AF-02 | The upload would exceed the quota | The file stays local; sync shows the quota error (UC-15 AF-04) |
 | AF-03 | The file type cannot be shown inside notes | The embed shows as a link that opens it with the system |
+
+> A pasted image is named `Pasted image YYYYMMDDHHMMSS`; a taken name gets a number. Images are shown from the vault's
+> bytes, an SVG only as an image so it runs nothing, and PDFs page by page with pdf.js. The web version downloads a
+> file it cannot show; programs and scripts are never opened. In the CLI, `mosaic note attach <note> <file>` adds an
+> attachment and `mosaic note attachments-folder` sets the folder.
 
 ---
 

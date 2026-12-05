@@ -780,6 +780,7 @@ project-less item uses the personal key.
 | SyncState.ItemId, Revision, MergeBase | uuid, bigint, blob | | Last synced revision and, for notes, the merge base |
 | RemoteSettings | — | Device setting | The remote's kind and address or folder; drive tokens in secure storage |
 | TemplatesFolder | — | Device setting | The folder whose notes are templates (FR-NO-03) |
+| AttachmentsFolder | — | Device setting, `attachments` by default | Where added attachments are copied (FR-NO-16) |
 | KeyReplacement | — | Device state | The keys being replaced and the items still to re-encrypt, so an interrupted replacement resumes |
 | Device keys, vault key, content keys | — | Secure storage only, never in SQLite | |
 
