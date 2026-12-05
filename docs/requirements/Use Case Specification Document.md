@@ -1166,6 +1166,10 @@ graph LR
 | AF-01 | The note is already pinned | The action unpins it |
 | AF-02 | A pinned note is deleted | Its pin is removed with it |
 
+> Until the Today dashboard (UC-38) exists, pinned notes are listed in a Pinned section above the file tree; UC-38
+> lists the same notes. A note restored from the Trash comes back unpinned. In the CLI, `mosaic note pin`,
+> `mosaic note unpin` and `mosaic note pinned` pin, unpin and list notes.
+
 ---
 
 ### UC-25: Write a Mermaid diagram

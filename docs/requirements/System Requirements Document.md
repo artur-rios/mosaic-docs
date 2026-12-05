@@ -772,7 +772,7 @@ project-less item uses the personal key.
 | VaultFile.Path | text | Primary key, relative to the vault | Note, drawing or attachment; a folder made on its own is an item of kind `folder` named by its path, kept with the sync state rather than here, and other folders are implied by the files' paths |
 | VaultFile.ItemId | uuid | Required, unique | Its item in the remote |
 | VaultFile.ModifiedAt, Hash | timestamp, text | Required | For detecting outside changes |
-| VaultFile.Pinned | boolean | | Pins sync as a record |
+| Pin.Note, Pinned | uuid, boolean | A record of kind `pin`, merged field by field | Pins a note by its item id, so the pin follows renames and moves. A note's pin is the latest change among its pin records, pinned winning a tie; a note sent to the Trash loses its pin |
 | NoteLink.FromPath, ToTarget | text | | Links and embeds, for backlinks and renames: one row per link with its position, the target as written, heading or block, whether it embeds, and the resolved path, unset while nothing is there so a later note fills its backlinks |
 | NoteLinkFile.Path, Size, ModifiedAt | text, bigint, timestamp | | The files the note index (links, tags and text) has read, to re-read those changed by other apps and rebuild a missing index |
 | NoteTag.Path, Tag | text | Tag lowercased | |
