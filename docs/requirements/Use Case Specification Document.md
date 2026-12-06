@@ -1230,6 +1230,11 @@ graph LR
 | AF-02 | The file is not a valid drawing | The app says it cannot open it and leaves the file unchanged |
 | AF-03 | The embedded drawing does not exist | The embed shows as missing |
 
+> A drawing changed on another device while it is open reloads if nothing was drawn here; otherwise this device's
+> drawing is kept and the other becomes a conflict copy. A drawing is embedded by its full name: `![[name]]`
+> without `.excalidraw` names a note. In the CLI, `mosaic drawing create` makes an empty drawing and
+> `mosaic drawing list` lists them (FR-CL-02).
+
 ---
 
 ### UC-27: Export a diagram or drawing
