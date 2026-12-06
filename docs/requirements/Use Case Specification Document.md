@@ -1263,6 +1263,12 @@ graph LR
 | AF-02 | The User saves the image into the vault | It becomes an attachment and syncs |
 | AF-03 | The User exports a drawing from the CLI | The CLI writes the PNG or SVG file; drawings cannot be edited in a terminal |
 
+> The image uses the theme shown, at twice the size for PNG; a diagram's file is named "<note> diagram". "Save to
+> the vault" adds it as an attachment, in the attachments folder and within the item limit; installed apps save
+> elsewhere through the system's save dialog. In the CLI, `mosaic drawing export <drawing> --format png|svg
+> [--output <file>] [--force]` syncs once, draws the drawing light, never replaces a file without `--force`, and
+> refuses agent devices.
+
 ---
 
 ### 2.5 Projects and Tasks

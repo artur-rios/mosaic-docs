@@ -230,6 +230,7 @@ list of the tools.
 | Notes | unified, remark and rehype packages | as pinned above |
 | Diagrams | pele | `1.13.0` |
 | Drawings | @excalidraw/excalidraw | `0.18.1` |
+| CLI drawing export | jsdom, @resvg/resvg-wasm | jsdom `31.0.1` runs Excalidraw's SVG export without a browser; resvg-wasm `2.6.2` draws the PNG from TrueType copies of Excalidraw's Latin fonts made at build time. Both live in a renderer bundle the executable holds as an asset and loads only for an export, and nothing is fetched. The CLI holds no CJK font, so CJK text is missing from its PNGs |
 | Calendar | @fullcalendar/react and plugins | latest stable at implementation time |
 | Calendar | ical.js | latest stable at implementation time |
 | Boards | @dnd-kit/core, @dnd-kit/sortable | latest stable at implementation time |
