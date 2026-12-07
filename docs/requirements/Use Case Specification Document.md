@@ -1293,7 +1293,7 @@ graph LR
 | **Description** | The User creates a normal project of tasks or an issue project of issues and milestones, with a name and a key, and sees it among their projects |
 | **Preconditions** | The vault is unlocked on a full device |
 | **Postconditions** | The project exists with its kind, key, content key, three columns and a *Board* view, and syncs |
-| **Requirements** | FR-PJ-01, FR-PJ-04, FR-PJ-09, FR-PJ-11, FR-PJ-12, FR-VW-02, FR-VK-15 |
+| **Requirements** | FR-PJ-01, FR-PJ-03, FR-PJ-04, FR-PJ-09, FR-PJ-11, FR-PJ-12, FR-PJ-13, FR-VW-02, FR-VK-15 |
 
 **Main Flow**
 
@@ -1314,6 +1314,16 @@ graph LR
 | AF-02 | Another project has the name, ignoring case | The app says so |
 | AF-03 | The key is empty, longer than 20 characters, has other characters than lowercase letters, digits and hyphens, or is taken | The app says why |
 | AF-04 | The device is an agent device | The CLI refuses: an agent device cannot create a project |
+| AF-05 | Another device created a project with the same name, ignoring case, or the same key before the two synced | The project created first keeps it; the newer one gets a numbered name or key (FR-PJ-13) |
+| AF-06 | The vault has no Inbox | A full device makes it when the vault is created, unlocked, recovered or paired, before the User creates a project (FR-PJ-03) |
+
+> **How it was built.** The Inbox is made with the vault, and an existing vault gets it on its first unlock on a
+> full device; its identifiers and content key derive from the vault key, so two devices make the same Inbox
+> (SRD §4.10). A project's content key is stored with `PUT /api/keys/{id}` before its items upload; a device that
+> gets 409 compares the stored key with its own and keeps it when they match. The CLI creates and lists projects
+> with `mosaic project create --kind normal|issue <name> [--key <key>]` and `mosaic project list`. Content keys do
+> not count toward the storage quota, the server tells other devices of a new key only through their next
+> `GET /api/keys`, and the number of keys an account may hold has no limit yet.
 ---
 
 ### UC-29: Rename a project
@@ -2891,7 +2901,7 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | UC-25: Write a Mermaid diagram | FR-DG-01, FR-DG-02, FR-DG-03 |
 | UC-26: Make a drawing | FR-DG-04, FR-DG-05, FR-DG-06 |
 | UC-27: Export a diagram or drawing | FR-DG-07, FR-DG-08 |
-| UC-28: Create a project | FR-PJ-01, FR-PJ-04, FR-PJ-09, FR-PJ-11, FR-PJ-12, FR-VW-02, FR-VK-15 |
+| UC-28: Create a project | FR-PJ-01, FR-PJ-03, FR-PJ-04, FR-PJ-09, FR-PJ-11, FR-PJ-12, FR-PJ-13, FR-VW-02, FR-VK-15 |
 | UC-29: Rename a project | FR-PJ-02, FR-PJ-11 |
 | UC-30: Manage board columns | FR-PJ-05, FR-PJ-06, FR-PJ-07, FR-PJ-08 |
 | UC-31: Delete a project | FR-PJ-03, FR-PJ-10, FR-TR-01, FR-IS-06 |

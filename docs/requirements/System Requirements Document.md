@@ -261,7 +261,7 @@ graph LR
 | --- | --- |
 | FR-PJ-01 | The app shall create a project as a normal project or an issue project, with a name unique in the vault, ignoring case, and a project key. |
 | FR-PJ-02 | The app shall rename a project, keeping its name unique. |
-| FR-PJ-03 | The system shall give every vault exactly one Inbox, a normal project created with the vault, which cannot be deleted. |
+| FR-PJ-03 | The system shall give every vault exactly one Inbox, a normal project created with the vault, which cannot be deleted; a vault without one gets it the first time it is unlocked on a full device. |
 | FR-PJ-04 | The app shall give every new normal project, the Inbox included, the columns *To do*, *Doing* and *Done*, and every new issue project the columns *To do*, *Doing* and *Closed*. |
 | FR-PJ-05 | The app shall add a column to a board that has fewer than 8 columns. |
 | FR-PJ-06 | The app shall rename a column, keeping its name unique in its board. |
@@ -271,6 +271,7 @@ graph LR
 | FR-PJ-10 | The app shall, when a normal project is deleted, ask whether its tasks move to the Inbox or go to the Trash with it, and when an issue project is deleted, ask whether its issues and milestones move to another issue project or go to the Trash with it. |
 | FR-PJ-11 | The app shall suggest a project key from the project's name and accept a key of at most 20 lowercase letters, digits and hyphens, unique in the vault; the key can be changed, and the project's issues are then addressed by the new key. |
 | FR-PJ-12 | The app shall keep a project's kind from its creation on, offering no way to change it. |
+| FR-PJ-13 | The app shall, when two projects were given the same name, ignoring case, or the same key on devices that had not synced, leave them to the project created first (the Inbox before any other) and give the newer one a numbered name or key. |
 
 ### 3.8 Tasks (TK)
 
@@ -684,6 +685,14 @@ USD prices are before tax.
 | View.Position | real | Required | Order of the project's views |
 | LastView.ProjectId, ViewId | uuid | Device setting, never synced | |
 
+A project, each board column, each view and an issue project's counter is a record of its own (kinds `project`,
+`board-column`, `view` and `issue-counter`), merged field by field like a pin; its body carries `format: 1`, and a
+device leaves alone a record of a format it does not know. The Inbox's identifiers and content key are derived from
+the vault key (libsodium `crypto_kdf_derive_from_key`, context `MosInbx1`), and its records are the same on every
+device, so two devices that make it before syncing make one Inbox; a device that already holds a project marked as
+the Inbox makes none, so the Inbox keeps its identifiers when the vault key is replaced (FR-VK-20). The name *Inbox*
+and the key `inbox` are left to it.
+
 ### 4.11 WorkItem, Subtask, Recurrence and TodayPlan (app)
 
 | Field | Type | Constraints | Description |
@@ -831,7 +840,7 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 | PUT | `/api/vault/passphrase-envelope` | Replace the passphrase envelope, naming the `replacedWrappedKey` the device read: 409 when it changed meanwhile, 404 without a vault, 403 for an agent device; limited per account | FR-VK-11, FR-VK-12 |
 | PUT | `/api/vault/envelopes` | Replace both envelopes after a vault key replacement | FR-VK-20 |
 | GET | `/api/keys` | The content keys wrapped by the vault key (`id`, `kind`, `wrappedKey`; full devices), and the keys sealed to the calling device | FR-VK-15, FR-VK-18 |
-| PUT | `/api/keys/{id}` | Create a content key, wrapped by the vault key | FR-VK-15, FR-VK-19 |
+| PUT | `/api/keys/{id}` | Create a content key, wrapped by the vault key: 201, or 200 when the same key is sent again; 409 when another key has the id (a stored key is never replaced), 403 for an agent device | FR-VK-15, FR-VK-19 |
 | DELETE | `/api/keys/{id}` | Retire a replaced content key once no item uses it | FR-VK-19 |
 | PUT | `/api/devices/{id}/keys` | Seal keys to a device: the vault key to a full device, content keys to an agent device | FR-VK-18, FR-VK-19, FR-DV-06 |
 | DELETE | `/api/devices/{id}/keys/{keyId}` | Take a project from an agent device | FR-DV-06 |
@@ -1024,7 +1033,7 @@ flowchart TD
 | F-04 Sync | FR-SY-01 through FR-SY-28 |
 | F-05 Notes | FR-NO-01 through FR-NO-19 |
 | F-06 Diagrams and drawings | FR-DG-01 through FR-DG-08 |
-| F-07 Projects and boards | FR-PJ-01 through FR-PJ-12 |
+| F-07 Projects and boards | FR-PJ-01 through FR-PJ-13 |
 | F-08 Tasks | FR-TK-01 through FR-TK-18 |
 | F-09 Today dashboard | FR-TD-01 through FR-TD-09 |
 | F-10 Calendar | FR-CA-01 through FR-CA-13 |
