@@ -2000,6 +2000,12 @@ graph LR
 | AF-04 | An issue's or a milestone's project is in the Trash | The project is restored with it |
 | AF-05 | An issue's or a milestone's project is gone for good | The app asks for an issue project to restore it into |
 
+> A folder deleted with its contents is one entry in the Trash and is restored whole; a folder that exists again is
+> merged into, and only a file whose name is taken gets a number. Days left count calendar days in the User's time
+> zone, 30 from the deletion. A restore never shows UC-50's notice that another device's change brought the item
+> back. The Trash is not available to agent devices. In the CLI, `mosaic trash list` and `mosaic trash restore` list
+> and restore entries. Tasks, issues, milestones and projects (AF-02 to AF-05) come with their use cases.
+
 ---
 
 ### UC-52: Delete permanently
