@@ -1164,7 +1164,7 @@ graph LR
 | ID | Condition | Outcome |
 | --- | --- | --- |
 | AF-01 | The note is already pinned | The action unpins it |
-| AF-02 | A pinned note is deleted | Its pin is removed with it |
+| AF-02 | A pinned note is deleted | Its pin is removed with it; a note restored or brought back from the Trash stays unpinned |
 
 > Until the Today dashboard (UC-38) exists, pinned notes are listed in a Pinned section above the file tree; UC-38
 > lists the same notes. A note restored from the Trash comes back unpinned. In the CLI, `mosaic note pin`,
@@ -1936,7 +1936,7 @@ graph LR
 | **Description** | The User deletes a note, drawing, attachment, folder, work item, milestone or event; it goes to the Trash |
 | **Preconditions** | The item exists |
 | **Postconditions** | The item is trashed on every device and in the remote, with its deletion time |
-| **Requirements** | FR-TR-01, FR-TR-05, FR-IS-11 |
+| **Requirements** | FR-TR-01, FR-TR-05, FR-IS-11, FR-SY-27 |
 
 **Main Flow**
 
@@ -1954,6 +1954,13 @@ graph LR
 | AF-03 | The Inbox | Cannot be deleted |
 | AF-04 | A milestone is deleted | It is cleared from its issues |
 | AF-05 | The device is an agent device | The CLI refuses: an agent device cannot delete |
+| AF-06 | Another device changed the item before it synced the deletion | The change wins (FR-SY-27): the item comes back out of the Trash with both sides' changes, and this device says which device brought it back; a folder's other contents stay in the Trash |
+
+> A file in the Trash leaves the vault folder for the device's Trash area, outside the vault, keeping its last content
+> and original path; the folder a deletion empties stays. Text or strokes still waiting to be saved when another
+> device's deletion arrives are saved and bring the item back. In the CLI, `mosaic note delete`, `mosaic drawing
+> delete`, `mosaic attachment delete` and `mosaic folder delete` move an item to the Trash. Projects (AF-02), the
+> Inbox (AF-03) and milestones (AF-04) come with their use cases.
 
 ---
 
@@ -2876,7 +2883,7 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | UC-47: Finish a session | FR-PO-04, FR-PO-08, FR-PO-11 |
 | UC-48: Review focus history | FR-PO-10 |
 | UC-49: Adjust Pomodoro settings | FR-PO-09 |
-| UC-50: Delete to the Trash | FR-TR-01, FR-TR-05, FR-IS-11 |
+| UC-50: Delete to the Trash | FR-TR-01, FR-TR-05, FR-IS-11, FR-SY-27 |
 | UC-51: Restore from the Trash | FR-TR-02, FR-TR-03 |
 | UC-52: Delete permanently | FR-TR-04 |
 | UC-53: Purge expired Trash items | FR-TR-06, FR-TR-07 |

@@ -215,6 +215,7 @@ graph LR
 | FR-SY-24 | The app shall upload to a folder, Dropbox or OneDrive only on condition that the file's current revision is the one its change was based on, and treat a refusal as the server's conflict of FR-SY-02. |
 | FR-SY-25 | The app shall learn of other devices' changes through Dropbox's long polling, through OneDrive's delta checked every few seconds, and through watching a folder remote. |
 | FR-SY-26 | The app shall back off when a drive limits its requests, waiting at least as long as the drive asks. |
+| FR-SY-27 | The app shall, when one side moved an item to the Trash and the other changed its content or name, keep the item out of the Trash with both sides' changes merged, and tell the device that held it in its Trash that another device changed it. |
 
 ### 3.5 Notes (NO)
 
@@ -1018,7 +1019,7 @@ flowchart TD
 | F-01 Accounts and invite-only access | FR-AC-01 through FR-AC-17 |
 | F-02 End-to-end encrypted vault | FR-VK-01 through FR-VK-23 |
 | F-03 Devices | FR-DV-01 through FR-DV-09, FR-VK-09, FR-VK-10, FR-VK-19 through FR-VK-22 |
-| F-04 Sync | FR-SY-01 through FR-SY-26 |
+| F-04 Sync | FR-SY-01 through FR-SY-27 |
 | F-05 Notes | FR-NO-01 through FR-NO-19 |
 | F-06 Diagrams and drawings | FR-DG-01 through FR-DG-08 |
 | F-07 Projects and boards | FR-PJ-01 through FR-PJ-12 |
