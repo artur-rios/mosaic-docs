@@ -2016,9 +2016,9 @@ graph LR
 | **Name** | Delete permanently |
 | **Actors** | User |
 | **Description** | The User removes an item from the Trash for good, or empties the Trash |
-| **Preconditions** | The item is in the Trash; the device is online |
-| **Postconditions** | The item and its history are gone from every device and the remote |
-| **Requirements** | FR-TR-04 |
+| **Preconditions** | The item is in the Trash |
+| **Postconditions** | The item and its history are gone from every device and the remote, which keeps only the fact that it was deleted |
+| **Requirements** | FR-TR-04, FR-SY-28 |
 
 **Main Flow**
 
@@ -2032,7 +2032,16 @@ graph LR
 | --- | --- | --- |
 | AF-01 | The device is offline | The app queues the deletion and runs it when online |
 | AF-02 | The item belongs to another account | The server answers 404 |
-| AF-03 | The device is an agent device | The CLI refuses: an agent device cannot delete |
+| AF-03 | The device is an agent device | The CLI refuses, and the server answers 403: an agent device cannot delete |
+| AF-04 | Another device restored the item first | The server refuses the deletion with 409; the item comes back and the app says it was restored on another device |
+| AF-05 | Another device holds the item outside its Trash with changes not yet synced | That device keeps its version as a new item, at the same path or under a numbered name, and says why it came back (FR-SY-28) |
+
+> The server keeps a deleted item's row as a tombstone (`Item.DeletedAt`) with a new revision number, so the change
+> feed reports the deletion to devices that were offline; an upload over a tombstone answers 410, and the item's
+> content answers 404. Deleting an item already deleted answers 404, which the app treats as done. A folder entry
+> deletes its whole group. Text waiting in an open editor and strokes waiting in a canvas count as unsynced changes
+> for AF-05. In the CLI, `mosaic trash delete <path|id>` and `mosaic trash empty` ask for confirmation at a terminal,
+> or take `--yes`.
 
 ---
 
@@ -2899,7 +2908,7 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | UC-49: Adjust Pomodoro settings | FR-PO-09 |
 | UC-50: Delete to the Trash | FR-TR-01, FR-TR-05, FR-IS-11, FR-SY-27 |
 | UC-51: Restore from the Trash | FR-TR-02, FR-TR-03 |
-| UC-52: Delete permanently | FR-TR-04 |
+| UC-52: Delete permanently | FR-TR-04, FR-SY-28 |
 | UC-53: Purge expired Trash items | FR-TR-06, FR-TR-07 |
 | UC-54: Choose where to keep the data | FR-RM-01, FR-RM-02, FR-VK-06, FR-VK-17, FR-VK-23, FR-PJ-03, FR-PJ-04, FR-VW-02 |
 | UC-55: Move the vault to another remote | FR-RM-05, FR-BL-10 |

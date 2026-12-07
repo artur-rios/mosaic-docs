@@ -216,6 +216,7 @@ graph LR
 | FR-SY-25 | The app shall learn of other devices' changes through Dropbox's long polling, through OneDrive's delta checked every few seconds, and through watching a folder remote. |
 | FR-SY-26 | The app shall back off when a drive limits its requests, waiting at least as long as the drive asks. |
 | FR-SY-27 | The app shall, when one side moved an item to the Trash and the other changed its content or name, keep the item out of the Trash with both sides' changes merged, and tell the device that held it in its Trash that another device changed it. |
+| FR-SY-28 | The app shall, when an item it holds outside its Trash with changes not yet synced was deleted permanently on another device, keep its version as a new item, at the same path or under a numbered name when that path is taken, and tell the User why it came back. |
 
 ### 3.5 Notes (NO)
 
@@ -349,7 +350,7 @@ graph LR
 | FR-TR-01 | The app shall move a deleted note, drawing, attachment, folder, work item, milestone, project or event to the Trash. |
 | FR-TR-02 | The app shall list the Trash with each item's deletion date and the days left before it is purged. |
 | FR-TR-03 | The app shall restore an item from the Trash to where it was, recreating a missing folder, putting a task whose project is gone in the Inbox, restoring with an issue or a milestone the issue project it belongs to when that project is in the Trash, and asking for an issue project when it is gone for good. |
-| FR-TR-04 | The system shall delete an item from the Trash permanently on request, removing it and its history from the remote. |
+| FR-TR-04 | The system shall delete an item from the Trash permanently on request, removing its content and its history from the remote and keeping only the fact that it was deleted, so that every device learns of it; it shall refuse to delete an item that is not in the Trash. |
 | FR-TR-05 | The remote shall mark an item as trashed, with its deletion time, in metadata it can read. |
 | FR-TR-06 | The server shall purge, once a day, every item trashed more than 30 days earlier, whether or not a device is online. |
 | FR-TR-07 | The app shall, in a folder or drive remote, purge every item trashed more than 30 days earlier when a full device syncs, at most once a day. |
@@ -594,6 +595,7 @@ An agent device's projects are the content keys granted to it (§4.4).
 | Item.CurrentRevision | bigint | Required | Number of the current revision |
 | Item.Size | bigint | Required, ≤ item limit | Size of the current encrypted content |
 | Item.TrashedAt | timestamptz | Optional | Set when the item is in the Trash |
+| Item.DeletedAt | timestamptz | Optional | Set when the item was deleted permanently; its content and revision are gone, and the row stays so that the change feed reports the deletion |
 | Item.UpdatedAt | timestamptz | Required | Time of the current revision |
 | Revision.Id | bigint | Primary key | Internal key |
 | Revision.ItemId | bigint | Required, FK, unique | Only the current revision is kept |
@@ -1019,7 +1021,7 @@ flowchart TD
 | F-01 Accounts and invite-only access | FR-AC-01 through FR-AC-17 |
 | F-02 End-to-end encrypted vault | FR-VK-01 through FR-VK-23 |
 | F-03 Devices | FR-DV-01 through FR-DV-09, FR-VK-09, FR-VK-10, FR-VK-19 through FR-VK-22 |
-| F-04 Sync | FR-SY-01 through FR-SY-27 |
+| F-04 Sync | FR-SY-01 through FR-SY-28 |
 | F-05 Notes | FR-NO-01 through FR-NO-19 |
 | F-06 Diagrams and drawings | FR-DG-01 through FR-DG-08 |
 | F-07 Projects and boards | FR-PJ-01 through FR-PJ-12 |
