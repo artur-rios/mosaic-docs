@@ -691,7 +691,7 @@ device leaves alone a record of a format it does not know. The Inbox's identifie
 the vault key (libsodium `crypto_kdf_derive_from_key`, context `MosInbx1`), and its records are the same on every
 device, so two devices that make it before syncing make one Inbox; a device that already holds a project marked as
 the Inbox makes none, so the Inbox keeps its identifiers when the vault key is replaced (FR-VK-20). The name *Inbox*
-and the key `inbox` are left to it.
+and the key `inbox` are left to it, even once it is renamed.
 
 ### 4.11 WorkItem, Subtask, Recurrence and TodayPlan (app)
 
@@ -964,7 +964,7 @@ folder or drive remote there is no server: the devices themselves refuse what an
 | Operation on the device | Full device | Agent device |
 | --- | --- | --- |
 | Notes, drawings, attachments, the calendar, Pomodoro, the Trash | ✅ | ❌ |
-| Create a project, delete a project | ✅ | ❌ |
+| Create a project, rename it or change its key, delete a project | ✅ | ❌ |
 | Create and edit work items and milestones, close and reopen them | ✅ | ⚠️ its projects |
 | Delete a work item, a milestone or a view | ✅ | ❌ |
 | Write a comment | ✅ | ⚠️ its projects |
