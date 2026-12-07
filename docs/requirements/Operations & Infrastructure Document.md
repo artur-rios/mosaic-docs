@@ -240,7 +240,7 @@ environment, never from a committed file.
 | Plan prices | `MOSAIC_PADDLE_PRICE_<PLAN>_<PERIOD>`, such as `MOSAIC_PADDLE_PRICE_SYNCPLUS_YEARLY` | Paddle's price identifier of each plan and period |
 | Subscriptions | `MOSAIC_SUBSCRIPTION_VAULT_RETENTION_DAYS`, `MOSAIC_SUBSCRIPTION_DOWNGRADE_WARNING_DAYS` | 30, and 7 days before a renewal |
 | Pairing | `MOSAIC_PAIRING_LIFETIME_SECONDS` | How long a QR code and its typed code work |
-| Trash | `MOSAIC_TRASH_RETENTION_DAYS` | 30 |
+| Trash | `MOSAIC_TRASH_RETENTION_DAYS` | 30; keep it at 30, the days left the apps show in the Trash (FR-TR-02) count 30 |
 | Calendar pass-through | `MOSAIC_CALENDAR_FEED_MAX_BYTES`, `MOSAIC_CALENDAR_FEED_TIMEOUT_SECONDS` | Bounds on each fetch |
 | Rate limits | `MOSAIC_RATE_LIMIT_*` | Per address and per target on the anonymous endpoints |
 | Web | `MOSAIC_CORS_ORIGINS` | The web version's origins |

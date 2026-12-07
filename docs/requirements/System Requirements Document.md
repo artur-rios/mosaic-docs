@@ -422,7 +422,7 @@ graph LR
 | FR-RM-01 | The app shall ask, when it first opens, how to keep the data: on this device only, a folder on this computer, Dropbox, OneDrive, or a Mosaic server at an address, the hosted one by default; the answer can be changed later. |
 | FR-RM-02 | The app shall offer a folder remote only on Linux and Windows, in the desktop app and the CLI. |
 | FR-RM-03 | The app shall connect to Dropbox and to OneDrive by OAuth with PKCE, ask only for access to Mosaic's app folder, and keep the drive's tokens in the device's secure storage. |
-| FR-RM-04 | The app shall store in a folder or drive remote only encrypted items under random names, key envelopes, the signed device list, pairing files and the issue counters. |
+| FR-RM-04 | The app shall store in a folder or drive remote only encrypted items under random names, key envelopes, the signed device list, pairing files, the issue counters and the day of the last Trash purge (FR-TR-07). |
 | FR-RM-05 | The app shall move the vault to another remote from an unlocked full device, uploading every item to the new remote, recording the move in the old one so that the other devices ask to be connected to the new one, and then stop using the old one. |
 | FR-RM-06 | The app shall, when an agent device is paired through a folder or drive remote, warn that it can reach every file of Mosaic's folder there, though it can decrypt only its projects. |
 | FR-RM-07 | The app shall disconnect a drive on request, removing its tokens from the device. |
