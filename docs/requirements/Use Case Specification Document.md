@@ -1374,7 +1374,8 @@ graph LR
 
 **Main Flow**
 
-1. The User adds a column with a name, renames one, or drags one to another position.
+1. The User adds a column with a name, which goes before the last column, renames one, or drags one to another
+   position.
 2. The app checks the count and the name's uniqueness, and saves.
 3. The User removes a column; if it holds work items, the app asks which column they move to, suggesting the
    one to its left (or the right one for the first column), moves them, and removes the column.
@@ -1386,7 +1387,16 @@ graph LR
 | AF-01 | The board already has 8 columns | Adding is not offered |
 | AF-02 | The board has 2 columns | Removing is not offered |
 | AF-03 | The name is empty or used in the board | The app says why |
-| AF-04 | A reorder changes which column is last | Tasks in the new last column become done and issues there close as *completed*; those in the old last column reopen (UC-34, UC-63) |
+| AF-04 | A reorder or a removal changes which column is last | Tasks in the new last column become done and issues there close as *completed*; those in the old last column reopen (UC-34, UC-63) |
+| AF-05 | The device is an agent device | The CLI refuses: an agent device cannot change a board's columns |
+
+> **How it was built.** A new column goes before the last one, which keeps holding what is done; the User can drag it
+> to the end. Names are compared ignoring case. A removed column keeps its record, naming where its work items went,
+> so an item another device moved into it offline follows them (§4.10 of the System Requirements Document). Boards
+> merged from several devices keep more than 8 columns until some are removed, get back the column removed last when
+> under 2, and number the newer of two columns with one name. Other devices reject any change to a column signed by
+> an agent device. Moving work items and AF-04 wait for tasks and issues (UC-32, UC-34, UC-61, UC-63). The CLI
+> manages columns with `mosaic project column add|rename|move|remove|list`.
 
 ---
 
