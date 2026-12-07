@@ -2070,6 +2070,13 @@ graph LR
 | AF-01 | An item was restored before the job ran | Its trash time is cleared, so it is not purged |
 | AF-02 | Deleting a stored content file fails | The job logs it and retries on its next run |
 | AF-03 | The vault syncs through a folder or drive | The first full device to sync each day deletes the expired items' files, and records the day so that other devices skip it |
+
+> The server's job runs at 03:00 UTC and purges an item trashed more than `MOSAIC_TRASH_RETENTION_DAYS` (30) days
+> earlier, in batches, through the same deletion as UC-52, so a device learns of it as of a permanent deletion and
+> keeps its own unsynced changes as a new item (FR-SY-28). An item exactly 30 days in the Trash is kept, and running
+> the job twice, or on two instances, deletes each item once. The Trash labels an item's last day "Last day", since
+> it goes at the next run. For AF-03, a folder remote can purge expired files and record the day in `vault/purged`;
+> running it on sync, and other devices noticing the files are gone, come with UC-56.
 ---
 
 ### 2.9 Remotes, Keys and Agents
