@@ -1336,7 +1336,7 @@ graph LR
 | **Description** | The User changes a project's name or key |
 | **Preconditions** | The project exists |
 | **Postconditions** | The project has the new name or key; its issues are addressed by the new key |
-| **Requirements** | FR-PJ-02, FR-PJ-11 |
+| **Requirements** | FR-PJ-02, FR-PJ-11, FR-PJ-13 |
 
 **Main Flow**
 
@@ -1350,6 +1350,13 @@ graph LR
 | --- | --- | --- |
 | AF-01 | The name is empty or taken | The app says why |
 | AF-02 | The key is invalid or taken | The app says why |
+| AF-03 | The device is an agent device | The CLI refuses: an agent device cannot rename a project |
+
+> **How it was built.** The Inbox can be renamed and given another key; the name *Inbox* and the key `inbox` stay
+> refused for every other project. The old key addresses nothing once changed: records refer to a project by its
+> identifier, so its issues follow the new key. Two devices renaming one project keep the latest change of each
+> field; two projects ending with one name or key follow FR-PJ-13. Other devices reject any change to a project
+> signed by an agent device. The CLI renames with `mosaic project rename <key> [--name <name>] [--key <key>]`.
 
 ---
 
@@ -2902,7 +2909,7 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | UC-26: Make a drawing | FR-DG-04, FR-DG-05, FR-DG-06 |
 | UC-27: Export a diagram or drawing | FR-DG-07, FR-DG-08 |
 | UC-28: Create a project | FR-PJ-01, FR-PJ-03, FR-PJ-04, FR-PJ-09, FR-PJ-11, FR-PJ-12, FR-PJ-13, FR-VW-02, FR-VK-15 |
-| UC-29: Rename a project | FR-PJ-02, FR-PJ-11 |
+| UC-29: Rename a project | FR-PJ-02, FR-PJ-11, FR-PJ-13 |
 | UC-30: Manage board columns | FR-PJ-05, FR-PJ-06, FR-PJ-07, FR-PJ-08 |
 | UC-31: Delete a project | FR-PJ-03, FR-PJ-10, FR-TR-01, FR-IS-06 |
 | UC-32: Create a task | FR-TK-01, FR-TK-02, FR-TK-03, FR-TK-04, FR-TK-05, FR-TK-06, FR-TK-07 |
