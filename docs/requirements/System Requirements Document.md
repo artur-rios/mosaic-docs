@@ -264,7 +264,7 @@ graph LR
 | FR-PJ-03 | The system shall give every vault exactly one Inbox, a normal project created with the vault, which cannot be deleted; a vault without one gets it the first time it is unlocked on a full device. |
 | FR-PJ-04 | The app shall give every new normal project, the Inbox included, the columns *To do*, *Doing* and *Done*, and every new issue project the columns *To do*, *Doing* and *Closed*. |
 | FR-PJ-05 | The app shall add a column to a board that has fewer than 8 columns. |
-| FR-PJ-06 | The app shall rename a column, keeping its name unique in its board. |
+| FR-PJ-06 | The app shall rename a column, keeping its name unique in its board ignoring case. |
 | FR-PJ-07 | The app shall reorder a board's columns. |
 | FR-PJ-08 | The app shall remove a column from a board that has more than 2 columns, asking which column its work items move to and suggesting the one to its left. |
 | FR-PJ-09 | The app shall list the vault's projects with their kind, key and count of open work items. |
@@ -672,8 +672,9 @@ USD prices are before tax.
 | Project.CreatedAt | timestamp | Required | |
 | BoardColumn.Id | uuid | Primary key | |
 | BoardColumn.ProjectId | uuid | Required | |
-| BoardColumn.Name | text | Required, unique per project | |
-| BoardColumn.Position | integer | Required; 2 to 8 columns per project | First receives new work items; last holds done tasks and closed issues |
+| BoardColumn.Name | text | Required, unique per project ignoring case | |
+| BoardColumn.Position | real | Required; 2 to 8 columns per project | First receives new work items; last holds done tasks and closed issues |
+| BoardColumn.RemovedInto | uuid | Optional, a column of the project | Set when the column is removed: the column its work items went to; the record stays |
 | IssueCounter.ProjectId | uuid | Primary key, issue projects only | Its own item, changed only by conditional upload |
 | IssueCounter.NextNumber | integer | Required, starts at 1, only grows | |
 | View.Id | uuid | Primary key | |
@@ -692,6 +693,15 @@ the vault key (libsodium `crypto_kdf_derive_from_key`, context `MosInbx1`), and 
 device, so two devices that make it before syncing make one Inbox; a device that already holds a project marked as
 the Inbox makes none, so the Inbox keeps its identifiers when the vault key is replaced (FR-VK-20). The name *Inbox*
 and the key `inbox` are left to it, even once it is renamed.
+
+A board's columns settle the same way on every device, from their records alone. A moved column takes a position
+between its new neighbours and changes no other column, so two devices that reorder offline keep each one's move;
+equal positions go by identifier. A work item that names a removed column belongs to the column it names in
+`RemovedInto`, or to the first column when that one is removed too. A board merged to more than 8 columns keeps them
+all, and adding waits until it has fewer than 8; a board merged to fewer than 2 gets back, empty, the column removed
+last, then the one before, until it has 2. Two columns of a board with one name, ignoring case, leave it to the
+column made first (when its record was first written; ties by the lower identifier), and the newer takes the next
+numbered name the board does not have (*Review 2*). Only a full device saves what settling changed.
 
 ### 4.11 WorkItem, Subtask, Recurrence and TodayPlan (app)
 
@@ -965,6 +975,7 @@ folder or drive remote there is no server: the devices themselves refuse what an
 | --- | --- | --- |
 | Notes, drawings, attachments, the calendar, Pomodoro, the Trash | ✅ | ❌ |
 | Create a project, rename it or change its key, delete a project | ✅ | ❌ |
+| Add, rename, reorder or remove a board's columns | ✅ | ❌ |
 | Create and edit work items and milestones, close and reopen them | ✅ | ⚠️ its projects |
 | Delete a work item, a milestone or a view | ✅ | ❌ |
 | Write a comment | ✅ | ⚠️ its projects |
@@ -1011,7 +1022,8 @@ flowchart TD
 - Restoring a task whose project was purged puts it in the Inbox's first column; restoring an issue or a
   milestone whose project is in the Trash restores the project too.
 - Deleting a milestone clears it from its issues.
-- A removed board column is not trashed; its work items are moved first.
+- A removed board column is not trashed; its work items are moved first, and its record stays, naming the column
+  they went to. A work item another device moved into it before syncing goes there too, or to the first column.
 - History entries older than 1 year are removed by the devices as they sync.
 - When a subscription ends, the server keeps the encrypted vault for 30 days, then deletes its items,
   revisions and keys, keeping the account; the devices keep their data.
