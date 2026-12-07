@@ -902,6 +902,14 @@ graph LR
 | AF-02 | The User keeps the conflict copy | It stays an ordinary file in the vault |
 | AF-03 | Changes do not overlap | The three-way merge combines them; no copy is written |
 
+> The device whose upload came second merges: it keeps its own version and writes the other device's version as a
+> new item, so every device ends with the same note and the same copy, and a note never holds conflict markers. A
+> copy is named `<name> (conflict copy from <device>, <YYYY-MM-DD>)` with the UTC date, numbered ` 2`, ` 3`… when the
+> name is taken, in the same folder; the editor, the canvas and the merge all name it this way. A file has a copy
+> while a file of that name sits beside it, and renaming or moving the file takes its copies along. The copy shows
+> read-only beside the note (one pane at a time on narrow screens); opening it alone edits it as any file. In the
+> CLI, `mosaic note conflicts` lists the files that have copies, and the `delete` commands delete one.
+
 ---
 
 ### UC-17: Pick up outside changes
