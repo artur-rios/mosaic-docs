@@ -1614,8 +1614,16 @@ graph LR
 
 | ID | Condition | Outcome |
 | --- | --- | --- |
-| AF-01 | The repeating task already has an open next occurrence | No second one is created |
+| AF-01 | The repeating task already has a next occurrence, open, done or in the Trash | No second one is created |
 | AF-02 | The User reopens a completed occurrence | It reopens; the next occurrence stays |
+
+> **How it was built.** A task becomes done, and a repeating one gets its next occurrence, by its Done box, a move
+> into the last column (drag, keys, `mosaic task move`), `mosaic task done`, an edit, or a change of which column is
+> last; settling done states after a sync and restoring from the Trash make none. A schedule's next due date is the
+> next the rule allows after the due date, stepping past days already gone, and every N months keeps the rule's
+> anchor day; a start date moves with it. The board's announcement and the CLI say "Next on" its date (`--json`:
+> `next`). An agent device's next occurrence carries no links, which its tasks may not hold (§7). The dashboard's
+> tick comes with M-05.
 
 ---
 

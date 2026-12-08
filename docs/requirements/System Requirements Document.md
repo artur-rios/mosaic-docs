@@ -730,6 +730,7 @@ later, and a done task out of the last column reopens. Only a full device saves 
 | Recurrence.Kind | enum | `Schedule` or `AfterCompletion` | |
 | Recurrence.Weekdays, DayOfMonth, Interval, IntervalUnit | various | Per kind; interval ≥ 1 | Schedule rule |
 | Recurrence.DaysAfterCompletion | integer | ≥ 1 for `AfterCompletion` | |
+| Recurrence.AnchorDay | integer | 1 to 31, every N months only | The day of the month the rule keeps, from the due date when the rule is saved or the due date changes |
 | TodayPlan.WorkItemId | uuid | Primary key | |
 | TodayPlan.Date | date | Required | The day the work item was planned for |
 | WorkItemNoteLink.WorkItemId, NoteId | uuid, uuid | Unique pair | Link from a work item to a note, by the note's item id, so it follows renames and moves |
@@ -737,7 +738,10 @@ later, and a done task out of the last column reopens. Only a full device saves 
 A work item is a record of kind `work-item`, encrypted with its project's content key, carrying `format: 1` and
 merged field by field. Its subtasks, tags and note links are kept one field per entry, so two devices that changed
 them before syncing keep both sides' entries. A task's recurrence is one field of its record, so two devices that
-changed it before syncing keep one side's whole rule, never a mix of both.
+changed it before syncing keep one side's whole rule, never a mix of both. A repeating task's next occurrence takes
+an identifier derived from the completed occurrence's, under a key derived from its project's content key (which an
+agent device of the project holds, and the server never does), and writes its fields as of time zero: two devices
+that complete one occurrence before syncing make one next occurrence, and a later edit of it wins.
 
 ### 4.12 Milestone, Comment and HistoryEntry (app)
 
