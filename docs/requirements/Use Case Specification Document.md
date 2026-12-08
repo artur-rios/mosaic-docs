@@ -1430,6 +1430,16 @@ graph LR
 | AF-03 | The User cancels | Nothing changes |
 | AF-04 | No other issue project exists | Moving the issues is not offered |
 | AF-05 | The device is an agent device | The CLI refuses: an agent device cannot delete |
+
+> **How it was built.** A deleted project is one Trash entry with its board's columns, its views and an issue
+> project's counter, restored, deleted permanently and purged together (§8 of the System Requirements Document). In
+> the Trash it frees its name and key; restored when another project has them, it gets numbered ones (FR-PJ-13). A
+> change another device made to the project before the deletion reached it brings the whole project back, and the
+> app says which device did. After deleting the open project, the app shows the Inbox's board. Moving and trashing
+> work items and milestones wait for tasks, issues and milestones (UC-32, UC-61, UC-65); work items trashed with the
+> project come back with it. The CLI deletes with `mosaic project delete <key> [--tasks inbox|trash] [--issues
+> <key>|trash] [--yes]`, and `mosaic trash` lists, restores and deletes projects.
+
 ---
 
 ### UC-32: Create a task
@@ -2026,12 +2036,14 @@ graph LR
 | AF-03 | A task's column no longer exists | The task is restored to its project's first column |
 | AF-04 | An issue's or a milestone's project is in the Trash | The project is restored with it |
 | AF-05 | An issue's or a milestone's project is gone for good | The app asks for an issue project to restore it into |
+| AF-06 | A project's name or key now belongs to another project | The project is restored with the next numbered name or key (FR-PJ-13) |
 
 > A folder deleted with its contents is one entry in the Trash and is restored whole; a folder that exists again is
 > merged into, and only a file whose name is taken gets a number. Days left count calendar days in the User's time
 > zone, 30 from the deletion. A restore never shows UC-50's notice that another device's change brought the item
 > back. The Trash is not available to agent devices. In the CLI, `mosaic trash list` and `mosaic trash restore` list
-> and restore entries. Tasks, issues, milestones and projects (AF-02 to AF-05) come with their use cases.
+> and restore entries. A project is one entry with its board and views (UC-31). Tasks, issues and milestones (AF-02 to AF-05) come with
+> their use cases.
 
 ---
 
