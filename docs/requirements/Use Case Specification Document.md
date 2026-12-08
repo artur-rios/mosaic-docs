@@ -1653,6 +1653,16 @@ graph LR
 | --- | --- | --- |
 | AF-01 | The line's text is longer than 200 characters | The app proposes the first 200 for the title and puts the rest in the description |
 | AF-02 | The User only ticks the line | Only the note changes; no work item is touched or shown elsewhere |
+| AF-03 | The note changed meanwhile, and the line is gone or its text is on more than one line | The work item stays; the note is left as it is, and the app says the line was not rewritten |
+
+> **How it was built.** A checklist line is an unticked `[ ]` list item with text, outside code, comments, front
+> matter and block quotes. The rewritten line is a plain list item, its checkbox dropped and its indentation and
+> marker kept, whose text links to the task: `- [ ] Buy paint` becomes `- [Buy paint](mosaic://task/<id>)`. `[` and
+> `]` in the text are escaped, so a wikilink on the line becomes plain text. Following the link opens the task on
+> its board, or says it is in the Trash or gone; installed apps open `mosaic://task/<id>` links from other apps. The
+> work item links back to its note. The CLI does the same with `mosaic task from-line <note> <line>`. Issue projects
+> are offered with UC-61.
+
 ---
 
 ### 2.6 Today and Calendar
