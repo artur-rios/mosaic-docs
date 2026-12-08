@@ -1497,7 +1497,7 @@ graph LR
 
 1. The User opens the task and changes any of its fields, ticks or adds subtasks, or opens a linked note.
 2. The app validates and saves the changes.
-3. If the User moved it to another project, the app puts it in that board's first column.
+3. If the User moved it to another project, the app puts it in that board's first column, reopened if it was done.
 
 **Alternative Flows**
 
@@ -1505,6 +1505,13 @@ graph LR
 | --- | --- | --- |
 | AF-01 | A field is invalid | As UC-32 AF-01 to AF-03 |
 | AF-02 | Another device changed the task meanwhile | Sync merges field by field, the later change to each field winning |
+| AF-03 | The device is an agent device | It edits tasks in its projects and moves them only between them; it cannot delete a task or change its links |
+
+> **How it was built.** A task opens from its card in a dialog with its details, project, subtasks, links and
+> Delete; only the fields the User changed are written. A deleted task is its own Trash entry (UC-50 to UC-52), and
+> is restored to its column, to the first column when that one is gone, or to the Inbox when its project is gone or
+> in the Trash. The CLI has `mosaic task show`, `mosaic task edit`, `mosaic task subtask add|check|uncheck|rename|
+> move|remove` and `mosaic task delete`, naming a task by its id or an unambiguous prefix.
 
 ---
 
@@ -2039,7 +2046,7 @@ graph LR
 | ID | Condition | Outcome |
 | --- | --- | --- |
 | AF-01 | A file with the same name now exists in the folder | The app restores it with a numbered name |
-| AF-02 | A task's project no longer exists | The task is restored to the Inbox's first column |
+| AF-02 | A task's project no longer exists or is in the Trash | The task is restored to the Inbox's first column |
 | AF-03 | A task's column no longer exists | The task is restored to its project's first column |
 | AF-04 | An issue's or a milestone's project is in the Trash | The project is restored with it |
 | AF-05 | An issue's or a milestone's project is gone for good | The app asks for an issue project to restore it into |
