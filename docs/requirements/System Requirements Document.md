@@ -714,8 +714,8 @@ numbered name the board does not have (*Review 2*). Only a full device saves wha
 | WorkItem.Position | real | Required | Order within the column |
 | WorkItem.Title | text | Required, at most 200 characters | |
 | WorkItem.Description | text | Optional, Markdown | |
-| WorkItem.StartDate | date | Optional, not after the due date | |
-| WorkItem.DueDate | date | Optional | |
+| WorkItem.StartDate | date | Optional, not after the due date | A calendar date, in no time zone |
+| WorkItem.DueDate | date | Optional | A calendar date, in no time zone |
 | WorkItem.DueTime | time | Optional, only with a due date | |
 | WorkItem.Tags | text list | Optional, compared ignoring case | An issue's labels |
 | WorkItem.PomodoroEstimate | integer | Optional, ≥ 1 | |
@@ -730,7 +730,11 @@ numbered name the board does not have (*Review 2*). Only a full device saves wha
 | Recurrence.DaysAfterCompletion | integer | ≥ 1 for `AfterCompletion` | |
 | TodayPlan.WorkItemId | uuid | Primary key | |
 | TodayPlan.Date | date | Required | The day the work item was planned for |
-| WorkItemNoteLink.WorkItemId, NotePath | uuid, text | Unique pair | Link from a work item to a note |
+| WorkItemNoteLink.WorkItemId, NoteId | uuid, uuid | Unique pair | Link from a work item to a note, by the note's item id, so it follows renames and moves |
+
+A work item is a record of kind `work-item`, encrypted with its project's content key, carrying `format: 1` and
+merged field by field. Its subtasks, tags and note links are kept one field per entry, so two devices that changed
+them before syncing keep both sides' entries.
 
 ### 4.12 Milestone, Comment and HistoryEntry (app)
 

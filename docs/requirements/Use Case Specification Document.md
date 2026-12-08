@@ -1471,6 +1471,13 @@ graph LR
 | AF-03 | The estimate is below 1 | The app refuses it |
 | AF-04 | A linked note does not exist | The app offers to create it (UC-18) |
 | AF-05 | The start date is after the due date | The app says why |
+| AF-06 | The device is an agent device | It creates tasks only in its projects and links no notes; other devices reject a task it puts in another project |
+
+> **How it was built.** The task form picks the project, preselected to the open board's; a task saved in another
+> project says where it went and offers to open that board. Links name the note's item id, so they follow renames
+> and moves. Removing a column moves its tasks (UC-30), and deleting a project moves them to the Inbox, reopened, or
+> trashes them with it (UC-31). The dashboard's entry comes with it (M-05). The CLI creates with `mosaic task create
+> <title>` and its options, and lists with `mosaic task list`.
 
 ---
 
