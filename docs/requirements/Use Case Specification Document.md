@@ -1418,7 +1418,8 @@ graph LR
 2. For a normal project, the app asks whether its tasks move to the Inbox or go to the Trash with it; for an
    issue project, whether its issues and milestones move to another issue project the User picks or go to
    the Trash with it.
-3. The app moves the tasks to the Inbox's first column, or the issues and milestones to the other project,
+3. The app moves the tasks to the Inbox, the open ones to its first column and the done ones to its last, still
+   done, or the issues and milestones to the other project,
    where the issues get new numbers on their next sync, or trashes them, and trashes the project.
 
 **Alternative Flows**
@@ -1475,9 +1476,9 @@ graph LR
 
 > **How it was built.** The task form picks the project, preselected to the open board's; a task saved in another
 > project says where it went and offers to open that board. Links name the note's item id, so they follow renames
-> and moves. Removing a column moves its tasks (UC-30), and deleting a project moves them to the Inbox, reopened, or
-> trashes them with it (UC-31). The dashboard's entry comes with it (M-05). The CLI creates with `mosaic task create
-> <title>` and its options, and lists with `mosaic task list`.
+> and moves. Removing a column moves its tasks (UC-30), and deleting a project moves them to the Inbox, a done one
+> still done, or trashes them with it (UC-31). The dashboard's entry comes with it (M-05). The CLI creates with
+> `mosaic task create <title>` and its options, and lists with `mosaic task list`.
 
 ---
 
@@ -2062,7 +2063,7 @@ graph LR
 | ID | Condition | Outcome |
 | --- | --- | --- |
 | AF-01 | A file with the same name now exists in the folder | The app restores it with a numbered name |
-| AF-02 | A task's project no longer exists or is in the Trash | The task is restored to the Inbox's first column |
+| AF-02 | A task's project no longer exists or is in the Trash | The task is restored to the Inbox: its first column, or its last when it is done, still done |
 | AF-03 | A task's column no longer exists | The task is restored to its project's first column |
 | AF-04 | An issue's or a milestone's project is in the Trash | The project is restored with it |
 | AF-05 | An issue's or a milestone's project is gone for good | The app asks for an issue project to restore it into |

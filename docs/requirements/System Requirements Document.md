@@ -1001,7 +1001,7 @@ flowchart TD
     A[User deletes something] --> B{What?}
     B -->|Note, drawing, attachment, folder,<br/>work item, milestone or event| T[Move to the Trash:<br/>item marked trashed]
     B -->|Normal project| P{Its tasks?}
-    P -->|Move to Inbox| P1[Tasks move to the Inbox's<br/>first column]
+    P -->|Move to Inbox| P1[Open tasks move to the Inbox's<br/>first column, done ones to its last]
     P -->|Delete with it| P2[Tasks move to the Trash]
     P1 --> T
     P2 --> T
@@ -1026,8 +1026,8 @@ flowchart TD
 - Trashing is a revision like any other: the item's content stays encrypted, and the remote records only
   the trash time it needs to purge. A Mosaic server purges daily; in a folder or drive remote, the first
   full device to sync each day does.
-- Restoring a task whose project was purged puts it in the Inbox's first column; restoring an issue or a
-  milestone whose project is in the Trash restores the project too.
+- Restoring a task whose project was purged puts it in the Inbox's first column, or its last when the task is
+  done; restoring an issue or a milestone whose project is in the Trash restores the project too.
 - Deleting a project puts its record, its board's columns, its views and an issue project's counter in the Trash
   at one deletion time, as one entry, restored, deleted permanently and purged together; each of those records
   carries the deletion time in its body too, so a device that sees only some of them settles the rest the same way.
