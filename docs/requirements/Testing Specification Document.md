@@ -86,7 +86,7 @@ mosaic-api/
 mosaic-ui/
 ├── packages/core/
 │   ├── src/
-│   │   ├── tasks/
+│   │   ├── projects/
 │   │   │   ├── recurrence.ts
 │   │   │   └── recurrence.test.ts
 │   │   └── ...

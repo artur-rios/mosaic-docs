@@ -736,7 +736,8 @@ later, and a done task out of the last column reopens. Only a full device saves 
 
 A work item is a record of kind `work-item`, encrypted with its project's content key, carrying `format: 1` and
 merged field by field. Its subtasks, tags and note links are kept one field per entry, so two devices that changed
-them before syncing keep both sides' entries.
+them before syncing keep both sides' entries. A task's recurrence is one field of its record, so two devices that
+changed it before syncing keep one side's whole rule, never a mix of both.
 
 ### 4.12 Milestone, Comment and HistoryEntry (app)
 

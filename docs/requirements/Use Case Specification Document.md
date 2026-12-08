@@ -1576,9 +1576,17 @@ graph LR
 
 | ID | Condition | Outcome |
 | --- | --- | --- |
-| AF-01 | The interval or number of days is below 1, or no weekday is picked | The app says why |
+| AF-01 | The interval or number of days is below 1 or above 999, the day of the month is outside 1 to 31, or no weekday is picked | The app says why |
 | AF-02 | The User stops the repeat | The recurrence is removed; the current occurrence stays |
 | AF-03 | A day of the month does not exist in a month (the 31st) | That month's occurrence falls on its last day |
+
+> **How it was built.** The task dialog has a Repeat setting (never, on a schedule, after completion) with Save
+> repeat and Stop repeating, and a repeating task's card shows ↻, named with its rule in words. A task without a due
+> date gets the first day the rule allows from today, today included, or from its start date when that is later; a
+> due date already set is kept. An issue never repeats. The CLI has `mosaic task repeat <task>` with one of
+> `--weekdays`, `--day-of-month`, `--every <n> --unit days|weeks|months`, `--after-completion <days>` or `--stop`,
+> and `mosaic task show` prints the rule. Every N months keeps the day the rule started on (the 31st falls on a
+> shorter month's last day and comes back after it), which UC-36 applies when it makes the next occurrence.
 
 ---
 
