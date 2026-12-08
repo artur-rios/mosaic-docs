@@ -701,7 +701,9 @@ equal positions go by identifier. A work item that names a removed column belong
 all, and adding waits until it has fewer than 8; a board merged to fewer than 2 gets back, empty, the column removed
 last, then the one before, until it has 2. Two columns of a board with one name, ignoring case, leave it to the
 column made first (when its record was first written; ties by the lower identifier), and the newer takes the next
-numbered name the board does not have (*Review 2*). Only a full device saves what settling changed.
+numbered name the board does not have (*Review 2*). A task's done state follows its column: a task in the last column
+that is not done becomes done, as from when it entered that column or when that column became last, whichever is
+later, and a done task out of the last column reopens. Only a full device saves what settling changed.
 
 ### 4.11 WorkItem, Subtask, Recurrence and TodayPlan (app)
 

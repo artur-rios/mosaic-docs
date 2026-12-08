@@ -1542,6 +1542,14 @@ graph LR
 | AF-02 | The User unticks a done task in a list or table | It moves to the first column and reopens |
 | AF-03 | The task repeats and enters the last column | The next occurrence is created (UC-36) |
 
+> **How it was built.** Only the board view exists yet (the list and table views come with UC-66 and UC-67): a card
+> is dragged to a column or before or after another card, or moved from the keyboard with Alt+Arrow keys (up and
+> down within its column, left and right to the neighbouring column at the same place), each move announced; its Done
+> box completes it to the last column or reopens it to the first. A moved work item takes a position between its new
+> neighbours, renumbering its column only when there is no room. When reordering or removing a column changes which
+> column is last, its tasks become done and the old last column's reopen (UC-30 AF-04). The CLI has `mosaic task move
+> <task> [--column <name>] [--to <n>]` (1-based, the end by default), `mosaic task done` and `mosaic task reopen`.
+
 ---
 
 ### UC-35: Make a task repeat
