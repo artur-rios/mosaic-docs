@@ -1021,6 +1021,15 @@ flowchart TD
   full device to sync each day does.
 - Restoring a task whose project was purged puts it in the Inbox's first column; restoring an issue or a
   milestone whose project is in the Trash restores the project too.
+- Deleting a project puts its record, its board's columns, its views and an issue project's counter in the Trash
+  at one deletion time, as one entry, restored, deleted permanently and purged together; each of those records
+  carries the deletion time in its body too, so a device that sees only some of them settles the rest the same way.
+  A project in the Trash frees its name and key: restored when another project has them, it takes the next numbered
+  ones (FR-PJ-13). A change another device made to any of its records before the deletion reached it brings the
+  whole project back (FR-SY-27); a column added offline to a deleted project goes to the Trash with it. The Inbox is
+  never trashed: a full device takes it back out of the Trash. Deleting a project permanently deletes its record
+  first, and the rest only once that went through, so a restore on another device leaves the whole project or none
+  of it. Its content key stays, for its work items trashed on their own.
 - Deleting a milestone clears it from its issues.
 - A removed board column is not trashed; its work items are moved first, and its record stays, naming the column
   they went to. A work item another device moved into it before syncing goes there too, or to the first column.
