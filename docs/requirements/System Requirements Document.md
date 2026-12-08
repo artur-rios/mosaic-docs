@@ -350,7 +350,7 @@ graph LR
 | --- | --- |
 | FR-TR-01 | The app shall move a deleted note, drawing, attachment, folder, work item, milestone, project or event to the Trash. |
 | FR-TR-02 | The app shall list the Trash with each item's deletion date and the days left before it is purged. |
-| FR-TR-03 | The app shall restore an item from the Trash to where it was, recreating a missing folder, putting a task whose project is gone in the Inbox, restoring with an issue or a milestone the issue project it belongs to when that project is in the Trash, and asking for an issue project when it is gone for good. |
+| FR-TR-03 | The app shall restore an item from the Trash to where it was, recreating a missing folder, putting a task whose project is gone or in the Trash in the Inbox, restoring with an issue or a milestone the issue project it belongs to when that project is in the Trash, and asking for an issue project when it is gone for good. |
 | FR-TR-04 | The system shall delete an item from the Trash permanently on request, removing its content and its history from the remote and keeping only the fact that it was deleted, so that every device learns of it; it shall refuse to delete an item that is not in the Trash. |
 | FR-TR-05 | The remote shall mark an item as trashed, with its deletion time, in metadata it can read. |
 | FR-TR-06 | The server shall purge, once a day, every item trashed more than 30 days earlier, whether or not a device is online. |
