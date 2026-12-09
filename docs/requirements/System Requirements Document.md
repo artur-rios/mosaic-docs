@@ -732,7 +732,7 @@ later, and a done task out of the last column reopens. Only a full device saves 
 | Recurrence.DaysAfterCompletion | integer | ≥ 1 for `AfterCompletion` | |
 | Recurrence.AnchorDay | integer | 1 to 31, every N months only | The day of the month the rule keeps, from the due date when the rule is saved or the due date changes |
 | TodayPlan.WorkItemId | uuid | Primary key | |
-| TodayPlan.Date | date | Required | The day the work item was planned for |
+| TodayPlan.Date | date | Required | The day the work item was planned for. Kept as the field `plannedFor` (YYYY-MM-DD, on the planning device's calendar) of the work item's record, merged with its other fields: at most one plan per work item, and removing it clears the field |
 | WorkItemNoteLink.WorkItemId, NoteId | uuid, uuid | Unique pair | Link from a work item to a note, by the note's item id, so it follows renames and moves |
 
 A work item is a record of kind `work-item`, encrypted with its project's content key, carrying `format: 1` and

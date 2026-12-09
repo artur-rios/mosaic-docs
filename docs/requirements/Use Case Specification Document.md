@@ -1739,6 +1739,16 @@ graph LR
 | AF-01 | The work item is already due today or overdue | It is already listed; the action is not offered |
 | AF-02 | The work item is done or closed | The action is not offered |
 
+> **How it was built.** *Add to today* is offered in the task's dialog, on its board card, among the dashboard's
+> suggestions and by `mosaic today add`; *remove from today* wherever a planned task shows, and by
+> `mosaic today remove`. The dashboard's due part offers neither: a task due today is on today already. The
+> suggestions (owner's decision of 2026-12-09) are the open tasks not on today whose start date has come, latest
+> first, then those due within the next 7 days, soonest first, at most 8, each saying why; on a clear day they
+> follow the message "Nothing is due or planned: the day is clear." Planned tasks are listed after the due ones,
+> oldest plan first, an earlier day's marked with its date; a task both due and planned shows once, as due. A
+> repeating task's next occurrence is not planned. An agent device, which may edit its projects' work items, may
+> plan them too.
+
 ---
 
 ### UC-40: Browse the calendar
