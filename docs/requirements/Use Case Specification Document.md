@@ -1818,6 +1818,19 @@ graph LR
 | AF-02 | The User deletes the event | It goes to the Trash and its reminders are cancelled |
 | AF-03 | The User edits one occurrence of a repeating event | The app asks whether to change this occurrence or the whole series |
 
+> **How it was built.** Events are created from the calendar (a New event button, or a day or a time slot) and by
+> `mosaic event`; a timed event without an end given on the command line lasts an hour. The repeat choices are every N
+> days, weeks on chosen weekdays, months on the start's day or years, ending never, on a date or after N times (at most
+> 999); a rule set elsewhere that the form can't show is kept and shown as "Custom repeat". Deleting an occurrence of
+> a repeating event asks the same question as editing one (owner's decision of 2026-12-09): this occurrence is
+> skipped, the whole series goes to the Trash. Moving the whole series' start moves its changed and removed
+> occurrences with it. Reminders (owner's decision of 2026-12-09): Android schedules them with the system, up to 200
+> within the next 30 days, topped up at each start, sync and change, so they come while the app is closed, inexact
+> (a few minutes late under battery saving: no exact-alarm permission is asked for); the desktop app and the web
+> version notify while open, and on starting, the reminders missed in the last 15 minutes; the CLI does not notify.
+> Each device notifies a reminder once, asks for the permission to notify with the first reminder saved, and forgets
+> its scheduled reminders at sign-out. Agent devices are refused (§7).
+
 ---
 
 ### UC-42: Reschedule a work item on the calendar
