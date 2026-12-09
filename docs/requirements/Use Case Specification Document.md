@@ -1777,6 +1777,18 @@ graph LR
 | AF-01 | The User opens a subscribed event | It shows read-only |
 | AF-02 | The User opens a work item | It opens in its detail view (UC-33 or UC-62) |
 
+> **How it was built.** The calendar is Mosaic's own views, with no calendar library (owner's decision of
+> 2026-12-09): FullCalendar, which the Technology Stack Document named, moves focus between days with no arrow
+> key, as NFR-16's grid needs, adds about 1 MB, and lays out by measuring the page. The month shows whole weeks from
+> Monday, a full day "+N more"; the week and day an hour grid under an all-day row; the agenda the days with entries
+> from the date through the next 30 days. The view and the date are kept in the address. A work item with a due
+> date shows on it, done ones muted and marked done, those in the Trash not; each entry names its kind, title,
+> project, time and done state, so the kind is never told by color alone: events take the accent color, work items
+> a second color, and a subscribed calendar its own. Mosaic's events and their occurrences (FR-CA-05) come with
+> UC-41, and subscribed events, read-only (AF-01), with UC-43, as further kinds of entry. `mosaic calendar` lists
+> the entries of a range, today and the next 7 days unless given; the calendar is a full device's (§7), so an agent
+> device is refused, as for notes.
+
 ---
 
 ### UC-41: Manage an event
