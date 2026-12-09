@@ -730,7 +730,8 @@ later, and a done task out of the last column reopens. Only a full device saves 
 | Recurrence.Kind | enum | `Schedule` or `AfterCompletion` | |
 | Recurrence.Weekdays, DayOfMonth, Interval, IntervalUnit | various | Per kind; interval ≥ 1 | Schedule rule |
 | Recurrence.DaysAfterCompletion | integer | ≥ 1 for `AfterCompletion` | |
-| Recurrence.AnchorDay | integer | 1 to 31, every N months only | The day of the month the rule keeps, from the due date when the rule is saved or the due date changes |
+| Recurrence.AnchorDay | integer | 1 to 31, every N months only | The day of the month the rule keeps, from the due date when the rule is saved or the due date is changed in the work item's form; a move on the calendar (UC-42) leaves it |
+| WorkItem.ScheduledFor | date | Optional, repeating tasks only | The day the rule gave this occurrence: set when the occurrence is made, kept when it is moved on the calendar, set to the due date when the due date is changed in the form or the rule changes; absent means the due date. The next occurrence is the rule's first date after both it and the due date |
 | TodayPlan.WorkItemId | uuid | Primary key | |
 | TodayPlan.Date | date | Required | The day the work item was planned for. Kept as the field `plannedFor` (YYYY-MM-DD, on the planning device's calendar) of the work item's record, merged with its other fields: at most one plan per work item, and removing it clears the field |
 | WorkItemNoteLink.WorkItemId, NoteId | uuid, uuid | Unique pair | Link from a work item to a note, by the note's item id, so it follows renames and moves |
