@@ -811,6 +811,7 @@ project-less item uses the personal key.
 | NoteTag.Path, Tag | text | Tag lowercased | |
 | Search index | FTS5 table | Tokenizer `unicode61 remove_diacritics 2` | Each note's title, folder and text, so a search ignores case and accents; ranked with the title weighing most |
 | SyncState.ItemId, Revision, MergeBase | uuid, bigint, blob | | Last synced revision and, for notes, the merge base |
+| SyncState.ChangedAt, RevisedAt | timestamp, timestamp | ChangedAt required | ChangedAt: when the item last changed on this device, saved or downloaded. RevisedAt: when its content or name last changed on any device, from its revision's encrypted header (below); unset for a revision written before change times travelled, which then counts as ChangedAt |
 | RemoteSettings | — | Device setting | The remote's kind and address or folder; drive tokens in secure storage |
 | TemplatesFolder | — | Device setting | The folder whose notes are templates (FR-NO-03) |
 | AttachmentsFolder | — | Device setting, `attachments` by default | Where added attachments are copied (FR-NO-16) |
@@ -821,6 +822,12 @@ In a folder or drive remote, the same data lives as files in Mosaic's folder: on
 under a random name, holding its content key identifier, base revision, device and signature beside the
 ciphertext; the passphrase and recovery envelopes; one file per content key wrapped by the vault key and per
 key sealed to a device; the signed device list; and pairing request and answer files.
+
+Each item revision is encrypted with its kind and name in a header before its body, so a remote sees neither. The
+header also says when a change brought the item back out of another device's Trash, and, as `changedAt`, when its
+content or name last changed (UC-38): set by the device that changes them, kept by every other device as it
+applies, re-encrypts or re-keys the item, the later of the two in a merge, and its own side's in a conflict copy.
+Both are optional, so the format stays 1 and a reader that knows neither ignores them.
 
 ---
 
