@@ -66,7 +66,6 @@ toolchain. Each section says which one a technology belongs to.
 | **unified**, **remark-parse**, **remark-gfm**, **remark-rehype**, **rehype-react** | unified `11.0.5`, remark-parse `11.0.0`, remark-gfm `4.0.1`, remark-rehype `11.1.2`, rehype-react `8.0.0` | Notes | Read mode rendering, with plugins for wiki links, tags, embeds and diagrams. Raw HTML is dropped, and Mosaic's own rehype plugin keeps only http(s), mailto and in-page links and loads no image from outside the vault (vault images and PDFs are drawn from the vault's bytes, an SVG and a Mermaid diagram only as an image), so no sanitizer package is needed |
 | **pele** | `1.13.0` | Diagrams | Renders Mermaid syntax to SVG, synchronously, isolated behind one rendering module and loaded with the first diagram shown. Links and outside images are off, and the SVG is shown as an image with the theme's colors written in, so it runs and loads nothing |
 | **@excalidraw/excalidraw** | `0.18.1` | Drawings | The drawing canvas and PNG/SVG export, loaded with the first drawing. Its fonts are served by the app, its Mermaid converter is left out, and its libraries, collaboration, AI and embedded websites are off, so it loads nothing from outside. A preview is shown as an image |
-| **@fullcalendar/react** and its day grid, time grid, list and interaction plugins | latest stable at implementation time | Calendar | Month, week, day and agenda views, drag to reschedule |
 | **ical.js** | latest stable at implementation time | Calendar | Parses subscribed iCalendar feeds, repeating events included |
 | **@dnd-kit/core**, **@dnd-kit/sortable** | latest stable at implementation time | Boards | Accessible drag and drop for columns and cards |
 | **zustand** | `5.1.0` | State | One small store per feature |
@@ -231,7 +230,6 @@ list of the tools.
 | Diagrams | pele | `1.13.0` |
 | Drawings | @excalidraw/excalidraw | `0.18.1` |
 | CLI drawing export | jsdom, @resvg/resvg-wasm | jsdom `31.0.1` runs Excalidraw's SVG export without a browser; resvg-wasm `2.6.2` draws the PNG from TrueType copies of Excalidraw's Latin fonts made at build time. Both live in a renderer bundle the executable holds as an asset and loads only for an export, and nothing is fetched. The CLI holds no CJK font, so CJK text is missing from its PNGs |
-| Calendar | @fullcalendar/react and plugins | latest stable at implementation time |
 | Calendar | ical.js | latest stable at implementation time |
 | Boards | @dnd-kit/core, @dnd-kit/sortable | latest stable at implementation time |
 | State | zustand | `5.1.0` |

@@ -61,8 +61,8 @@ when the tests run in the delivery flow is defined in the
 
 Deliberately **not** tested: plain data types with no behavior, generated migrations, the Tauri and Kotlin
 glue that only forwards to a plugin (its behavior is covered through the interfaces' fakes and the platform
-build checks), and third-party components' own behavior (Excalidraw's canvas, FullCalendar's rendering,
-Pele's layout). Mosaic's code around them is tested.
+build checks), and third-party components' own behavior (Excalidraw's canvas, Pele's
+layout). Mosaic's code around them is tested.
 
 ## 4. Test project layout
 
