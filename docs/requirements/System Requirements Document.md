@@ -774,16 +774,21 @@ project-less item uses the personal key.
 | --- | --- | --- | --- |
 | Event.Id | uuid | Primary key | |
 | Event.Title | text | Required | |
-| Event.Start, End | timestamp | Required, End after Start, unless all-day | |
-| Event.AllDayDate | date | Set for all-day events | |
+| Event.When | start and end timestamps, or a date | Required; the end after the start | One field: a timed event's start and end, or an all-day event's date, so a merge never pairs one device's start with another's end |
 | Event.Place, Notes | text | Optional | |
-| Event.Reminders | duration list | Optional | Offsets before the start |
-| Event.RepeatRule | text | Optional, an iCalendar RRULE | |
+| Event.Reminders | integer list | Optional; 0 to 40,320, each once | Minutes before the start |
+| Event.Repeat | text and text | Optional | An iCalendar RRULE and the IANA time zone it is read in, the zone of the device that set it, so a repeat keeps its local time across daylight-saving changes |
+| Event.Exceptions | list | Optional | Occurrences changed (their own title, times, place, notes and reminders) or removed, each keyed by the occurrence's original start; moved with the series when its start moves |
+| Event.CreatedAt | timestamp | Required | |
 | CalendarSubscription.Id | uuid | Primary key | |
 | CalendarSubscription.Name | text | Required | |
 | CalendarSubscription.Address | text | Required, `http` or `https` | Encrypted like any record |
 | CalendarSubscription.Color | text | Required | |
 | SubscribedEvent | — | Device cache only, never synced | Parsed events of a subscription |
+
+An event's record is merged field by field, the later change to each field winning; each reminder and each exception
+is a field of its own, so two devices that changed different occurrences, or added different reminders, keep both.
+Occurrences are computed for the range shown, never stored.
 
 ### 4.14 PomodoroSession and PomodoroSettings (app)
 
