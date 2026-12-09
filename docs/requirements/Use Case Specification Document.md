@@ -1699,6 +1699,18 @@ graph LR
 | AF-03 | The day changes while the dashboard is open | The lists refresh for the new day |
 | AF-04 | The User runs `mosaic today` | The CLI prints the same lists, and JSON with `--json` |
 
+> **How it was built.** The dashboard is the app's home once the vault is unlocked; a signed-out or locked
+> device keeps the home screen, and the version, server and data status moved into the dashboard's "This
+> device" part. It lists open tasks due today or overdue (a due date before today, marked in words), overdue
+> first and oldest first, then today's by due time, then by title; the pinned notes by title; and the 8
+> notes changed most recently on any device, newest first, the pinned left out, ordered by the change time
+> each revision carries encrypted (owner's decision of 2026-12-09). The drawings link opens a list of the
+> vault's drawings. The lists follow sync and refresh when the local day changes. `mosaic today --json` gives
+> `{date, due, recentNotes, pinnedNotes}`; on an agent device the notes are `null` and it says notes are not
+> available there. Planned items (UC-39), the calendar link (UC-40), events (UC-41, UC-43, AF-02), Pomodoro
+> and Focus (UC-45) and milestones' issues (UC-61, UC-65) are each added to the dashboard and to
+> `mosaic today` by their own use case.
+
 ---
 
 ### UC-39: Plan a work item for today
