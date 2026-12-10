@@ -2063,6 +2063,18 @@ graph LR
 | AF-02 | The session was a break | The app offers the next focus session |
 | AF-03 | The work item now exceeds its estimate | The count shows above the estimate |
 
+> **How it was built.** Each device marks a session `Completed` once its end has passed: when it reads the sessions,
+> at start, after each sync and at the end of the session shown, so a device opened later completes one that ended
+> while none ran (AF-01), and two devices completing it at once write the same. Every full device's notification
+> rings at the end, a break's saying the break is over. A completed focus session tied to a work item counts for it,
+> counted from the sessions, never stored: "1 of 2 sessions" on the card, "3 of 4 done" in the task's details, above
+> the estimate when past it (AF-03), and in `mosaic task show`. After a focus session the app offers a short break, or
+> a long one once the focus sessions completed since the last long break, on the same local day, reach the settings'
+> number (owner's decision of 2026-12-10: stopped sessions never count, a skipped break does not reset the count, a
+> new day starts it again); after a break it offers the next focus session (AF-02). The offer is the device's own, not
+> synced, and a skip is kept on that device. Breaks are sessions of their kind, for no work item. The CLI completes a
+> passed session when it reads them, shows the offer, and adds `mosaic focus break [--short|--long]`.
+
 ---
 
 ### UC-48: Review focus history
