@@ -782,10 +782,10 @@ project-less item uses the personal key.
 | Event.Exceptions | list | Optional | Occurrences changed (their own title, times, place, notes and reminders) or removed, each keyed by the occurrence's original start; moved with the series when its start moves |
 | Event.CreatedAt | timestamp | Required | |
 | CalendarSubscription.Id | uuid | Primary key | |
-| CalendarSubscription.Name | text | Required | |
+| CalendarSubscription.Name | text | Required, 1 to 100 characters | |
 | CalendarSubscription.Address | text | Required, `http` or `https` | Encrypted like any record |
-| CalendarSubscription.Color | text | Required | |
-| SubscribedEvent | — | Device cache only, never synced | Parsed events of a subscription |
+| CalendarSubscription.Color | text | Required, a palette name | One of 8: blue, green, gold, orange, red, pink, brown, indigo, each with a light and a dark value |
+| SubscribedEvent | — | Device cache only, never synced | The last feed read of a subscription, up to 20,000 events, with when it was refreshed and whether the last refresh failed; cleared at sign-out |
 
 An event's record is merged field by field, the later change to each field winning; each reminder and each exception
 is a field of its own, so two devices that changed different occurrences, or added different reminders, keep both.
