@@ -803,7 +803,7 @@ and FR-SY-28.
 | PomodoroSession.Kind | enum | `Focus`, `ShortBreak`, `LongBreak` | |
 | PomodoroSession.WorkItemId | uuid | Optional | |
 | PomodoroSession.StartedAt, EndsAt | timestamp | Required | |
-| PomodoroSession.PausedAt | timestamp | Set while paused | Remaining time is kept from it |
+| PomodoroSession.PausedAt | timestamp | Set exactly while paused | Remaining time is kept from it; a resume sets `EndsAt` to the resume time plus `EndsAt − PausedAt` and clears it, a stop clears it (UC-46) |
 | PomodoroSession.State | enum | `Running`, `Paused`, `Completed`, `Stopped`; at most one `Running` or `Paused` per vault | Two found together after an offline start: the later `StartedAt` (then the greater id) stays, the earlier one, still on at that start, becomes `Stopped` (UC-45) |
 | PomodoroSession.DeviceId | uuid | Required | The device that started it, so it knows its own sessions |
 | PomodoroSession.SupersededBy | uuid | Set when a later session stopped it | The later session, whose device is named to the User |
