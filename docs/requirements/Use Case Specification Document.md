@@ -1898,6 +1898,20 @@ graph LR
 | AF-05 | A later refresh fails | The cached events stay, marked as possibly out of date |
 | AF-06 | The web version has no Mosaic server | The app says subscribed calendars cannot be shown on the web without one; installed apps and the CLI still fetch them |
 
+> **How it was built.** Subscribed calendars, on the calendar, lists the subscriptions with when this device last
+> refreshed each, refreshes them and subscribes to another: a name (1 to 100 characters), the private address
+> (`https` or `http`; a `webcal` one is refused, pointing to its `https` form) and a color of a palette of 8, the first
+> unused preselected (owner's decision of 2026-12-10). The feed is fetched and read before anything is saved, within
+> the same bounds everywhere: 10 MB, 20 seconds and 3 redirects (owner's decision of 2026-12-10), and up to 20,000
+> events. Installed apps and the CLI fetch directly; the web version through `POST /api/calendar-feed`, open to signed-in
+> full devices only, 60 fetches an hour per account, every hop's resolved addresses checked against private and local
+> networks and connected to as checked, so DNS rebinding cannot pass; neither the address nor the feed is logged or
+> kept. The feed is cached on each device alone, cleared at sign-out. Each device refreshes at start, every 30 minutes
+> while open, once a sync brings a subscription it never fetched, and on request; Android does not refresh in the
+> background. A failed refresh keeps the events, dashed and named possibly out of date. Events show in every view
+> read-only, in their calendar's color, opened as plain text. The CLI adds `mosaic calendar subscribe`, `subscriptions`
+> and `refresh`, and `mosaic calendar` refreshes feeds older than 30 minutes first.
+
 ---
 
 ### UC-44: Remove a subscription

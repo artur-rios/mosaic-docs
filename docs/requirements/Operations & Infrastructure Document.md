@@ -241,8 +241,8 @@ environment, never from a committed file.
 | Subscriptions | `MOSAIC_SUBSCRIPTION_VAULT_RETENTION_DAYS`, `MOSAIC_SUBSCRIPTION_DOWNGRADE_WARNING_DAYS` | 30, and 7 days before a renewal |
 | Pairing | `MOSAIC_PAIRING_LIFETIME_SECONDS` | How long a QR code and its typed code work |
 | Trash | `MOSAIC_TRASH_RETENTION_DAYS` | 30; keep it at 30, the days left the apps show in the Trash (FR-TR-02) count 30 |
-| Calendar pass-through | `MOSAIC_CALENDAR_FEED_MAX_BYTES`, `MOSAIC_CALENDAR_FEED_TIMEOUT_SECONDS` | Bounds on each fetch |
-| Rate limits | `MOSAIC_RATE_LIMIT_*` | Per address and per target on the anonymous endpoints |
+| Calendar pass-through | `MOSAIC_CALENDAR_FEED_MAX_BYTES`, `MOSAIC_CALENDAR_FEED_TIMEOUT_SECONDS`, `MOSAIC_CALENDAR_FEED_TEST_HOSTS` | Bounds on each fetch: 10 MiB and 20 seconds, the installed apps' own. The test hosts skip the private-network check for the end-to-end tests' feed, honoured only in the `E2E` environment; in any other the server refuses to start |
+| Rate limits | `MOSAIC_RATE_LIMIT_*` | Per address and per target on the anonymous endpoints; per account on the calendar pass-through (`MOSAIC_RATE_LIMIT_CALENDAR_FEED_*`, 60 an hour) |
 | Web | `MOSAIC_CORS_ORIGINS` | The web version's origins |
 | Logging | `MOSAIC_LOG_PATH`, `MOSAIC_LOG_RETENTION_DAYS` | |
 | Metrics | `MOSAIC_METRICS_PORT` | 9464, never published |
