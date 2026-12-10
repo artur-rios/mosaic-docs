@@ -1825,8 +1825,9 @@ graph LR
 > a repeating event asks the same question as editing one (owner's decision of 2026-12-09): this occurrence is
 > skipped, the whole series goes to the Trash. Moving the whole series' start moves its changed and removed
 > occurrences with it. Reminders (owner's decision of 2026-12-09): Android schedules them with the system, up to 200
-> within the next 30 days, topped up at each start, sync and change, so they come while the app is closed, inexact
-> (a few minutes late under battery saving: no exact-alarm permission is asked for); the desktop app and the web
+> within the next 30 days, topped up at each start, sync and change, so they come while the app is closed, on time
+> (exact alarms since UC-45, owner's decision of 2026-12-10: the notification plugin makes every alarm of the app
+> exact once the Pomodoro's exact-alarm permission is declared; before UC-45 they were inexact); the desktop app and the web
 > version notify while open, and on starting, the reminders missed in the last 15 minutes; the CLI does not notify.
 > Each device notifies a reminder once, asks for the permission to notify with the first reminder saved, and forgets
 > its scheduled reminders at sign-out. Agent devices are refused (§7).
@@ -1979,6 +1980,20 @@ graph LR
 | AF-01 | A session is already running or paused | The app asks whether to stop it; on yes it stops it and starts the new one, on no nothing changes |
 | AF-02 | The device is offline | The session starts locally and syncs when the connection returns |
 | AF-03 | Notifications are not allowed on the device | The app asks for permission and shows the countdown anyway |
+
+> **How it was built.** Focus, on the Today dashboard and the Pomodoro view (`/pomodoro`), starts a focus session on
+> its own; ▶ on a task due or planned today starts one for it. Its length comes from the Pomodoro settings, the defaults
+> 25, 5, 15 and 4 until UC-49 adds them. The session is an encrypted synced record with its end time; the countdown is
+> computed from the clock. A session running or paused asks whether to stop it (AF-01): the stopped one is `Stopped`,
+> never counted. Two sessions started on two devices offline (owner's decision of 2026-12-10): once a sync brings them
+> together, every device keeps the later start (by id at the same instant) and marks the earlier `Stopped`, naming the
+> later one, when it was still on at that start; its device says the session was stopped by one started later on the
+> other device. A session's end rings: Android schedules it with the system as an exact alarm, firing under battery
+> saving (owner's decision of 2026-12-10: `USE_EXACT_ALARM`, and `SCHEDULE_EXACT_ALARM` up to Android 12L), which
+> makes UC-41's event reminders exact too; the desktop app and the web version notify while open, and on starting
+> the end missed in the last 15 minutes; the CLI does not notify. The countdown shows before the permission is
+> answered (AF-03). The CLI adds `mosaic focus` and `mosaic focus start [<task>] [--yes]`, and `mosaic today` shows
+> the session. Agent devices are refused (§7).
 
 ---
 
