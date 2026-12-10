@@ -791,6 +791,10 @@ An event's record is merged field by field, the later change to each field winni
 is a field of its own, so two devices that changed different occurrences, or added different reminders, keep both.
 Occurrences are computed for the range shown, never stored.
 
+A calendar subscription is merged field by field too. Removing one deletes it at once (UC-44): it is not one of the
+items FR-TR-01 keeps in the Trash, and its removal wins over a change another device had not synced, unlike FR-SY-27
+and FR-SY-28.
+
 ### 4.14 PomodoroSession and PomodoroSettings (app)
 
 | Field | Type | Constraints | Description |
