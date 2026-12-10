@@ -1857,6 +1857,14 @@ graph LR
 | AF-01 | The User drags a subscribed event | It does not move |
 | AF-02 | The task is an occurrence of a repeating task | Only this occurrence moves; the rule is unchanged |
 
+> **How it was built.** A task is dragged onto a day of any view, its due time kept even when dropped on a time slot,
+> or moved from the keyboard (Alt and the arrows: a day or a week); the move is announced. Its start date moves by
+> the same number of days (owner's decision of 2026-12-09). A moved occurrence of a repeating task keeps the day the
+> rule gave it (`ScheduledFor`), so its next occurrence keeps the rule's schedule (owner's decision of 2026-12-09):
+> an every-3-days task moved a day later stays on its grid, a Monday task moved to Wednesday comes back the next
+> Monday. Changing the due date in the task's form still moves the whole series. Only work items move: events and
+> subscribed events are refused. Done tasks move too. `mosaic task reschedule` does what a drag does.
+
 ---
 
 ### UC-43: Subscribe to a calendar

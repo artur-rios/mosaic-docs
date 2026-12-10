@@ -66,8 +66,7 @@ toolchain. Each section says which one a technology belongs to.
 | **unified**, **remark-parse**, **remark-gfm**, **remark-rehype**, **rehype-react** | unified `11.0.5`, remark-parse `11.0.0`, remark-gfm `4.0.1`, remark-rehype `11.1.2`, rehype-react `8.0.0` | Notes | Read mode rendering, with plugins for wiki links, tags, embeds and diagrams. Raw HTML is dropped, and Mosaic's own rehype plugin keeps only http(s), mailto and in-page links and loads no image from outside the vault (vault images and PDFs are drawn from the vault's bytes, an SVG and a Mermaid diagram only as an image), so no sanitizer package is needed |
 | **pele** | `1.13.0` | Diagrams | Renders Mermaid syntax to SVG, synchronously, isolated behind one rendering module and loaded with the first diagram shown. Links and outside images are off, and the SVG is shown as an image with the theme's colors written in, so it runs and loads nothing |
 | **@excalidraw/excalidraw** | `0.18.1` | Drawings | The drawing canvas and PNG/SVG export, loaded with the first drawing. Its fonts are served by the app, its Mermaid converter is left out, and its libraries, collaboration, AI and embedded websites are off, so it loads nothing from outside. A preview is shown as an image |
-| **ical.js** | latest stable at implementation time | Calendar | Parses subscribed iCalendar feeds, repeating events included |
-| **@dnd-kit/core**, **@dnd-kit/sortable** | latest stable at implementation time | Boards | Accessible drag and drop for columns and cards |
+| **ical.js** | `2.2.1` | Calendar | Events' repeat rules (RRULE) and their occurrences; parses subscribed iCalendar feeds, repeating events included |
 | **zustand** | `5.1.0` | State | One small store per feature |
 | **drizzle-orm**, **drizzle-kit** | `0.45.4`, `0.31.11` | Storage | Schema, queries and migrations for SQLite on every platform |
 | **@sqlite.org/sqlite-wasm** | `3.54.1-build1` | Web storage | SQLite in WebAssembly over the Origin Private File System |
@@ -83,6 +82,11 @@ toolchain. Each section says which one a technology belongs to.
 | **node:sqlite**, built into Node.js, through Drizzle's `sqlite-proxy` driver | Node.js LTS | CLI | The CLI's records, index and sync state, with no native add-on for the single executable to carry |
 | **@tauri-apps/plugin-updater** | `2.14.1` | Shell | Checks the signed update manifest of each release and updates the Windows and Linux apps |
 | **@tauri-apps/plugin-barcode-scanner** (Android) and **jsQR** (web) | `2.x` / latest stable at implementation time | Devices | Scans the pairing QR code with the camera |
+
+The calendar's views and the drag and drop of boards and the calendar are Mosaic's own, with no library: native
+HTML5 drag and drop, each with a keyboard way and an announcement (UC-30, UC-33, UC-40, UC-42). A calendar library
+(FullCalendar) and a drag-and-drop one (dnd-kit) were considered and are not used: the views need arrow-key movement
+between days that FullCalendar lacks, and the boards' native drag already met the accessibility requirements.
 
 ### 3.2 Server (`mosaic-api`): first-party libraries (`ArturRios.*`)
 
@@ -230,8 +234,7 @@ list of the tools.
 | Diagrams | pele | `1.13.0` |
 | Drawings | @excalidraw/excalidraw | `0.18.1` |
 | CLI drawing export | jsdom, @resvg/resvg-wasm | jsdom `31.0.1` runs Excalidraw's SVG export without a browser; resvg-wasm `2.6.2` draws the PNG from TrueType copies of Excalidraw's Latin fonts made at build time. Both live in a renderer bundle the executable holds as an asset and loads only for an export, and nothing is fetched. The CLI holds no CJK font, so CJK text is missing from its PNGs |
-| Calendar | ical.js | latest stable at implementation time |
-| Boards | @dnd-kit/core, @dnd-kit/sortable | latest stable at implementation time |
+| Calendar | ical.js | `2.2.1` |
 | State | zustand | `5.1.0` |
 | App data | drizzle-orm, drizzle-kit | `0.45.4`, `0.31.11` |
 | App data | @sqlite.org/sqlite-wasm | `3.54.1-build1` |
