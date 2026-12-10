@@ -2023,6 +2023,15 @@ graph LR
 | AF-01 | Two devices change the session at the same time | The later change wins (record merge) |
 | AF-02 | A device was offline | It applies the session's state when it reconnects |
 
+> **How it was built.** Pause (Resume once paused) and Stop are on the running session, on the Today dashboard and
+> the Pomodoro view; `mosaic focus pause|resume|stop` do the same. Pausing records the pause time and cancels the end's
+> notification; resuming sets the end to the resume time plus the time left at the pause and schedules it again
+> (Android's exact alarm, the in-app notifier elsewhere); stopping marks the session `Stopped`, never counted, with
+> no question asked. Each change writes the state, the pause time and, on resume, the end together, so two devices
+> changing the session at once (AF-01) end with the later change's whole state, paused exactly when a pause time is
+> set; every stop clears it. A session past its end is not on: pause and stop refuse it, leaving it to UC-47. Pausing
+> a paused session or resuming a running one is refused.
+
 ---
 
 ### UC-47: Finish a session
