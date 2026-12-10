@@ -1938,6 +1938,14 @@ graph LR
 | --- | --- | --- |
 | AF-01 | The User cancels | Nothing changes |
 
+> **How it was built.** Each subscribed calendar has Remove, with a confirmation naming it; `mosaic calendar unsubscribe`
+> does the same (`--yes` without a terminal). Removing deletes it at once (owner's decision of 2026-12-10): it passes
+> through the Trash only on its way to its permanent deletion (UC-52), is never listed there and cannot be restored, and
+> this device forgets its cached feed at once; its events leave every view. Each other device drops it and its feed at
+> its next sync. The removal wins over a rename or color change another device had not synced (owner's decision of
+> 2026-12-10): unlike FR-SY-27 and FR-SY-28, that change is dropped, in whichever order the two meet. A refresh in
+> flight for a removed subscription caches nothing of it.
+
 ---
 
 ### 2.7 Pomodoro
