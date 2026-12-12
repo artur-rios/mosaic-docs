@@ -1550,6 +1550,8 @@ graph LR
 > neighbours, renumbering its column only when there is no room. When reordering or removing a column changes which
 > column is last, its tasks become done and the old last column's reopen (UC-30 AF-04). The CLI has `mosaic task move
 > <task> [--column <name>] [--to <n>]` (1-based, the end by default), `mosaic task done` and `mosaic task reopen`.
+> The list view (UC-66) has the same Done box, and the table (UC-67) has it in its State cell, which ticks and unticks
+> by Space (AF-01, AF-02).
 
 ---
 
@@ -2835,6 +2837,18 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | AF-01 | The value is invalid | The app keeps the old value and says why |
 | AF-02 | The User sorts or filters by a column | The view keeps the sorting or filter |
 | AF-03 | The User edits by keyboard only | Every cell can be reached and edited by keyboard |
+
+> **How it was built.** A table view's *Table columns* adds any field, moves it left or right, removes it but the
+> last, or goes back to the default columns, each a change of the view. A cell edits a title, start, due date and
+> time, tags or labels, estimate, or an issue's milestone, saving as the item's detail does, with the detail's
+> messages when a value is refused (AF-01); the Column cell moves the item as the board does, and the State cell holds
+> a task's Done box (UC-34 AF-01, AF-02) or closes, re-reasons and reopens an issue (UC-63). The number and a task's
+> milestone are read only, and a row's *Details* opens its detail. Header menus sort and filter by a column, setting
+> the view's own sorting and filters (AF-02); rows stay in place while a cell is edited, then move with the focus,
+> and a row the filter now hides is said to be gone, the focus on the row taking its place. The table is a grid with
+> one tab stop: arrows, Home and End move, Enter or F2 edits, Enter or Tab saves, Escape cancels (AF-03). Leaving a
+> cell saves it, and a sync meanwhile keeps what was typed. The CLI needs nothing new: `mosaic view edit --columns`,
+> `task edit`, `issue edit` and `task move` do what a cell does.
 
 ---
 
