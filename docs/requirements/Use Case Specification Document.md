@@ -2580,6 +2580,23 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | AF-05 | The CLI is offline | `issue create` fails unless `--draft` is given, which creates the draft |
 | AF-06 | The project is a normal project | The app creates a task instead (UC-32) |
 
+> **How it was built.** An issue is a work item of kind Issue with a task's details, created from *New issue* on an
+> issue project's board, from the dashboard's *New task* (whose form becomes the issue form when an issue project is
+> picked; the dashboard's entry for tasks, promised with M-05 in UC-32, comes with it), from a checklist line (UC-37)
+> or with `mosaic issue create <project-key> --title …`. It is a draft until its first sync and is never uploaded
+> without its number: the sync reads the project's issue counter, uploads it incremented on condition of the
+> revision it read, retrying with the current counter when another device took the number (AF-03), and then uploads
+> the issue numbered; drafts are numbered in the order they were made. A draft shows "Draft — no number yet" (AF-04).
+> The CLI fails offline and creates nothing unless `--draft` is given (AF-05); on a normal project it creates a task
+> and says so (AF-06). The milestone is set from UC-65, which builds milestones.
+>
+> Every change now records its item's history (FR-HI-01, owner's decision of 2026-12-12), from this use case on for
+> what was built before it too: creating a work item, each change of one (edits and moves included), creating a
+> project with its view, and renaming one. An entry is its own synced record, encrypted with the item's content key,
+> holding each field's old and new value, one field as the item's merge keeps them (a label, a link or a subtask is
+> one), signed by the device; one whose signature is not a device's of the vault that may make that change is
+> rejected, as a revision is. Showing, undoing and removing history come with UC-69.
+
 ---
 
 ### UC-62: Edit an issue
