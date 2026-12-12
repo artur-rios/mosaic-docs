@@ -684,6 +684,7 @@ USD prices are before tax.
 | View.Filters, Sorting, Grouping | JSON | Optional | |
 | View.Columns | JSON | Optional, tables only | Fields shown and their order |
 | View.Position | real | Required | Order of the project's views |
+| View.RemovedAt | timestamp | Set when deleted | A deleted view keeps its record, as a removed column does, so views merged from several devices can bring back the one deleted last (UC-66) |
 | LastView.ProjectId, ViewId | uuid | Device setting, never synced | |
 
 A project, each board column, each view and an issue project's counter is a record of its own (kinds `project`,
