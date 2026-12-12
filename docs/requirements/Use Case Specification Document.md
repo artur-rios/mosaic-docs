@@ -2709,6 +2709,16 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | AF-01 | The comment is empty or longer than 65,536 characters | The app says why |
 | AF-02 | An agent device edits or deletes a comment another device wrote | The CLI refuses, and other devices would reject the change |
 
+> **How it was built.** An issue's detail shows its thread in order, each comment with its device, marked when an
+> agent device wrote it, its time and whether it was edited, rendered as Markdown; the CLI adds `mosaic issue
+> comment <ref> "…"` (or `--body-file`, `--stdin`), `mosaic issue comments`, and `mosaic issue comment edit` and
+> `delete`. A comment is a record of the issue's project. Deleting one uploads it emptied and marked deleted, never
+> asking the server to delete (owner's decision of 2026-12-12), so an agent device deletes its own comments as it
+> edits them, FR-SY-22 unchanged; the deletion wins over any edit, every device drops the comment at once, and its
+> history entry keeps the text. A comment's history entries name its issue, for the issue's history (UC-69). An
+> agent device's edit or deletion of another device's comment is refused by the CLI and rejected by the other
+> devices, as a revision with a wrong signature is (AF-02).
+
 ---
 
 ### UC-65: Manage milestones
