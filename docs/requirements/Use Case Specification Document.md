@@ -2669,6 +2669,16 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | AF-02 | The User drags a closed issue out of the last column | It reopens in that column |
 | AF-03 | The issue's milestone is open | The milestone's progress changes accordingly |
 
+> **How it was built.** An issue shows its state, *Open*, *Closed — completed* or *Closed — not planned*, in place
+> of a task's done box, and is closed or reopened from its detail, its card or `mosaic issue close <ref>
+> [--not-planned]` and `mosaic issue reopen <ref>`. Closing moves it to the end of the last column with its reason
+> and time; reopening on request moves it to the first column. Every way into the last column closes it as
+> *completed* (a drag, the keys, `mosaic task move` or `task done`, or a column becoming last), and the reason then
+> changes in place; every way out reopens it where it lands (AF-01, AF-02). Its number never changes. After a sync,
+> an issue in the last column without a reason is settled as *completed* and one outside it loses its reason and
+> time, without a history entry, as a task's done state is settled. An agent device closes and reopens issues in
+> its projects. The milestone's progress comes with UC-65, which builds milestones.
+
 ---
 
 ### UC-64: Comment on an issue
