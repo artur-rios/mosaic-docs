@@ -723,6 +723,7 @@ later, and a done task out of the last column reopens. Only a full device saves 
 | WorkItem.PomodoroEstimate | integer | Optional, ≥ 1 | |
 | WorkItem.CompletedAt | timestamp | Set while in the last column | When the task was done or the issue closed |
 | WorkItem.Number | integer | Issues only; empty while a draft; unique per project | |
+| WorkItem.NumberedIn | uuid | Issues only; set with `Number` | The project the number was given in; an issue in another project is numbered again on its next sync (UC-62) |
 | WorkItem.CloseReason | enum | Issues only: `Completed` or `NotPlanned`, set exactly while closed | |
 | WorkItem.MilestoneId | uuid | Issues only, optional, a milestone of the project | |
 | Subtask.Id, WorkItemId, Text, Done, Position | uuid, uuid, text, boolean, real | Text required | |

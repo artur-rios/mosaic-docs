@@ -2227,7 +2227,9 @@ graph LR
 > zone, 30 from the deletion. A restore never shows UC-50's notice that another device's change brought the item
 > back. The Trash is not available to agent devices. In the CLI, `mosaic trash list` and `mosaic trash restore` list
 > and restore entries. A project is one entry with its board and views (UC-31). Tasks, issues and milestones (AF-02 to AF-05) come with
-> their use cases.
+> their use cases. An issue whose project is in the Trash is restored with it; one whose project is gone for good is
+> restored into the issue project the User picks (`mosaic trash restore <entry> --project <key>`), numbered there on
+> the next sync, and never into the Inbox (UC-62).
 
 ---
 
@@ -2628,6 +2630,16 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | AF-02 | The milestone belongs to another project | The app offers only the project's milestones |
 | AF-03 | Another device changed the issue meanwhile | Sync merges field by field, the later change to each field winning |
 | AF-04 | An agent device moves the issue to a project it was not given | The CLI refuses |
+
+> **How it was built.** Every detail of an issue is edited in its detail (*Edit issue*) or with `mosaic issue edit
+> app#12` (a draft by its id), and its subtasks with `mosaic issue subtask`; each change records its history. Issues
+> have a task's optional due time too (owner's decision of 2026-12-12). An issue moves only to an issue project, at
+> the end of its board's first column, re-encrypted under its key and numbered there on the next sync; other devices
+> see its old number until then. An issue keeps the project its number was given in (`NumberedIn`): one whose
+> project differs is numbered again, so two devices moving it to two projects at once leave it numbered where the
+> move won (AF-03). An agent device moves issues, and tasks, only between its own projects, and the CLI names the
+> rule (AF-04, FR-CL-12). Restoring an issue from the Trash (UC-51 AF-04, AF-05) is built with it. The milestone is
+> set from UC-65, which builds milestones.
 
 ---
 
