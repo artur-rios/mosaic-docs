@@ -414,7 +414,7 @@ graph LR
 | FR-CL-09 | The CLI shall sync before answering a read and after a write, keep working offline on its own data and say so, and offer a `sync` command. |
 | FR-CL-10 | The CLI shall never wait for input when its input is not a terminal or `--no-input` is given, failing instead with a message naming the option that is missing. |
 | FR-CL-11 | The CLI shall print help for every command and option. |
-| FR-CL-12 | The CLI shall, on an agent device, refuse every command outside the device's projects and every deletion, naming the rule. |
+| FR-CL-12 | The CLI shall, on an agent device, refuse every command outside the device's projects and every deletion but of its own comments (FR-IS-14), naming the rule. |
 
 ### 3.17 Remotes (RM)
 
@@ -762,6 +762,7 @@ that complete one occurrence before syncing make one next occurrence, and a late
 | Comment.CreatedAt, EditedAt | timestamp | CreatedAt required | |
 | HistoryEntry.Id | uuid | Primary key | |
 | HistoryEntry.ItemId | uuid | Required | A work item, milestone, comment, project or view |
+| HistoryEntry.WorkItemId | uuid | Set for a comment's entry | The issue the comment is on, so the issue's history shows its comments' changes (UC-64) |
 | HistoryEntry.DeviceId | uuid | Required | |
 | HistoryEntry.At | timestamp | Required; removed after 1 year | |
 | HistoryEntry.Changes | JSON | Required | Each field's old and new values |
