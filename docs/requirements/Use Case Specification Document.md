@@ -2749,6 +2749,19 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | AF-03 | An agent device deletes a milestone | The CLI refuses |
 | AF-04 | The milestone has no issues | Its progress shows as none |
 
+> **How it was built.** An issue project's board opens its *Milestones*: open ones first by due date, undated after,
+> then closed ones, each with its progress, the closed issues over all its issues not in the Trash, or "No issues"
+> (AF-04); the CLI adds `mosaic milestone list|create|edit|close|reopen|delete`, a milestone named by its project key
+> and title or its id. A milestone is a record of its project; two devices giving one title before syncing leave it
+> to the milestone created first, the other numbered, as projects are (FR-PJ-13), and so is one restored or moved
+> into a taken title. An issue's milestone is set when it is created or edited, from its project's open milestones
+> (or the closed one it has); an issue moved or restored into another project loses it. A deleted milestone is
+> cleared from its issues, those in the Trash too, and restored onto none of them; restoring follows UC-51 AF-04 and
+> AF-05. A deleted issue project's milestones move or go to the Trash with its issues. An agent device's deletion is
+> refused by the CLI and rejected by the other devices (AF-03). The dashboard and `mosaic today` list the open
+> issues of the open milestones due today or overdue, by milestone (owner's decision of 2026-12-12: a closed
+> milestone's are not), an issue due by its own date staying in the due list.
+
 ---
 
 ### UC-66: Manage a project's views
