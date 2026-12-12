@@ -2795,6 +2795,19 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | AF-04 | An agent device deletes a view | The CLI refuses |
 | AF-05 | The CLI shows a view | It prints the view's work items as a list or a table, and as JSON with `--json` |
 
+> **How it was built.** A project's screen switches between its views, opening on the one last used on the device
+> (kept on the device, not synced) or else the first; views are in the order they were made, nothing reordering them
+> yet. A filter matches any of its values, and a work item must match every filter: state, column, tags or labels
+> (ignoring case), milestone, start and due date ranges of fixed days (an item without the date is outside), and
+> text in the title or description. Views sort by title, start, due or creation, undated last, and group by column,
+> state or milestone. A board view keeps its columns, a column filter hiding the others, and in a sorted board a
+> card dropped lands at its column's end. Until UC-67 a table is read only, and until UC-68 a roadmap lists its dated
+> items by date and the undated apart. A deleted view keeps its record, marked removed, as a column does (UC-30), and
+> views merged from several devices follow the columns' rules: more than 20 kept until some are deleted, the one
+> deleted last back when none is left, and the newer of two with one name numbered. An agent device's deletion is
+> refused by the CLI and rejected by the other devices (AF-04). The CLI adds `mosaic view list|add|rename|type|edit|
+> show|delete`.
+
 ---
 
 ### UC-67: Work in a table
