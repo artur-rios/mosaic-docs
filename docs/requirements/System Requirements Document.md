@@ -755,6 +755,7 @@ that complete one occurrence before syncing make one next occurrence, and a late
 | Milestone.Description | text | Optional, Markdown | |
 | Milestone.DueDate | date | Optional | |
 | Milestone.ClosedAt | timestamp | Set while closed | |
+| Milestone.CreatedAt | timestamp | Required | Decides which of two milestones given one title before syncing keeps it (FR-PJ-13's rule, UC-65) |
 | Comment.Id | uuid | Primary key | |
 | Comment.WorkItemId | uuid | Required, an issue | |
 | Comment.Body | text | Required, at most 65,536 characters, Markdown | |
@@ -769,7 +770,10 @@ that complete one occurrence before syncing make one next occurrence, and a late
 | HistoryEntry.Signature | bytea | Required | The device's Ed25519 signature |
 
 A history entry is a record of its item's project, encrypted with the project's content key; one for a
-project-less item uses the personal key.
+project-less item uses the personal key. When a work item moves to another project, the first full device to sync re-encrypts its
+comments' and history entries' records, and a moved milestone's, under the new project's key, their content
+unchanged; an agent device never does, and another device rejects an agent's upload of a history entry another
+device made (`agent-history`), as it rejects an agent's change of another device's comment.
 
 ### 4.13 Event, CalendarSubscription and SubscribedEvent (app)
 
