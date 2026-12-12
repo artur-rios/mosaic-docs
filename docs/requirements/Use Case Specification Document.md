@@ -2803,7 +2803,7 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 > (ignoring case), milestone, start and due date ranges of fixed days (an item without the date is outside), and
 > text in the title or description. Views sort by title, start, due or creation, undated last, and group by column,
 > state or milestone. A board view keeps its columns, a column filter hiding the others, and in a sorted board a
-> card dropped lands at its column's end. Until UC-67 a table is read only, and until UC-68 a roadmap lists its dated
+> card dropped lands at its column's end. Until UC-67 a table was read only, and until UC-68 a roadmap listed its dated
 > items by date and the undated apart. A deleted view keeps its record, marked removed, as a column does (UC-30), and
 > views merged from several devices follow the columns' rules: more than 20 kept until some are deleted, the one
 > deleted last back when none is left, and the newer of two with one name numbered. An agent device's deletion is
@@ -2878,6 +2878,18 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | --- | --- | --- |
 | AF-01 | A drag would put the start after the due date | The app keeps them in order |
 | AF-02 | The User zooms out or in | The timeline shows weeks, months or quarters |
+
+> **How it was built.** The timeline counts days and marks today. An item with only a start date is a point at its
+> start, saying it has no due date; a milestone without a due date still gathers its issues, with no marker, and
+> closed milestones keep their markers unless the view's filter leaves them out. A roadmap ignores its view's sorting
+> and grouping, keeping them for when the view changes type: an issue project's rows are always grouped by milestone,
+> "No milestone" last, and a task project's are not grouped. Dates change as the item's detail changes them, keeping
+> the due time and a repeating task's rule; a milestone's marker changes its due date. A point grows a start handle
+> to become a bar. An undated item placed on a day becomes a bar one zoom unit long (a week, a month or three months);
+> by Enter or a click it starts today. The zoom (months at first) and the first day shown are kept on the device for
+> each view. Every shape can be moved from the keyboard: Left and Right by a day, with Shift by a week, Alt for the
+> start alone and Alt+Shift for the due date alone, each change announced. Drags follow the pointer, by mouse or
+> touch, and Escape cancels one. The CLI's `mosaic view show` keeps listing a roadmap's items by date.
 
 ---
 
