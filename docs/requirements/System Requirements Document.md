@@ -808,8 +808,8 @@ and FR-SY-28.
 | PomodoroSession.State | enum | `Running`, `Paused`, `Completed`, `Stopped`; at most one `Running` or `Paused` per vault | Two found together after an offline start: the later `StartedAt` (then the greater id) stays, the earlier one, still on at that start, becomes `Stopped` (UC-45) |
 | PomodoroSession.DeviceId | uuid | Required | The device that started it, so it knows its own sessions |
 | PomodoroSession.SupersededBy | uuid | Set when a later session stopped it | The later session, whose device is named to the User |
-| PomodoroSettings.FocusMinutes, ShortBreakMinutes, LongBreakMinutes | integer | Each ≥ 1 | Defaults 25, 5, 15 |
-| PomodoroSettings.SessionsBeforeLongBreak | integer | ≥ 1 | Default 4 |
+| PomodoroSettings.FocusMinutes, ShortBreakMinutes, LongBreakMinutes | integer | Each ≥ 1; the User may set focus up to 240 and each break up to 120 (UC-49) | Defaults 25, 5, 15 |
+| PomodoroSettings.SessionsBeforeLongBreak | integer | ≥ 1; the User may set up to 12 (UC-49) | Default 4 |
 
 ### 4.15 Vault index, sync state and keys (app)
 
