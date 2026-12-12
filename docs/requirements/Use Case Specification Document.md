@@ -2101,6 +2101,18 @@ graph LR
 | AF-01 | No sessions in the period | The app says so |
 | AF-02 | A session's work item was deleted | Its time shows under "deleted work item" |
 
+> **How it was built.** The focus history opens from the Pomodoro view (*Focus history*) on this week, and the User
+> picks today, this week or this month, each with previous and next, or a range of days (owner's decision of
+> 2026-12-10). Weeks start on Monday, as the calendar's (UC-40), and days are the device's local days. It sums the
+> completed focus sessions only, never stopped ones or breaks, each on the local day it ended, per day, per project and
+> per work item, with the total, in captioned tables; a session for no work item shows under "No work item". A session
+> counts the length it was started with, which it keeps (`Length`, owner's decision of 2026-12-12), so a pause never
+> counts as focus; one recorded before it was kept counts from its start to its end. A period with none says so
+> (AF-01). Only a work item deleted for good, whose record this device no longer holds, shows under "Deleted work
+> item"; one in the Trash keeps its title and project, marked "in the Trash" (AF-02, owner's decision of 2026-12-10).
+> The CLI adds `mosaic focus history [--today|--week|--month|--from <date> --to <date>]`, with `--json`; an agent
+> device is refused.
+
 ---
 
 ### UC-49: Adjust Pomodoro settings
