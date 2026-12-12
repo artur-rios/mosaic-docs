@@ -2139,6 +2139,16 @@ graph LR
 | AF-01 | A value is below 1 | The app says why |
 | AF-02 | A session is running | It keeps its end time; the settings apply from the next session |
 
+> **How it was built.** The Pomodoro view links to *Pomodoro settings*, a form showing the current values, which are
+> 25, 5 and 15 minutes and 4 sessions until changed. They are one record per vault, synced: its id is derived from
+> the personal key, as the Inbox's is, so two devices creating it offline make one item, merged field by field, and a
+> change writes only the values it changes. Each value is a whole number from 1 to a maximum (owner's decision of
+> 2026-12-12): focus at most 240 minutes, each break at most 120, at most 12 sessions before a long break. A value
+> outside it is refused with the reason, under its field, and nothing is saved (AF-01). A session reads the settings
+> only when it starts, so a running or paused one keeps its end and its length (AF-02); the break offer uses the
+> number in force when it is made. The settings cannot go to the Trash. The CLI adds `mosaic focus settings [--focus N]
+> [--short-break N] [--long-break N] [--sessions N]`, with `--json`; an agent device is refused.
+
 ---
 
 ### 2.8 Trash
