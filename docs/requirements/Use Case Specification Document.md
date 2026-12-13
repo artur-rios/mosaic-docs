@@ -940,6 +940,22 @@ graph LR
 | AF-02 | A file cannot be read | The app skips it and lists it in the sync state |
 | AF-03 | The Android folder permission was revoked | The app asks the User to pick the folder again |
 
+> **How it was built.** The installed apps scan the vault folder when the vault opens and when they return to the
+> foreground, one scan at a time; the CLI scans before `mosaic sync` and the commands that open notes, the Trash or
+> today. The web version's vault, in the browser's storage, is out of other apps' reach and is not scanned. A file is
+> compared by size and modification time, then by its hash; hidden (dot-prefixed) paths are ignored, and a scan never
+> runs beside a sync. A new file becomes a note, a drawing or an attachment in its folder; a changed one a new revision,
+> dated by the file; a file moved or renamed outside, matched by a single hash, keeps its identity, its links followed
+> as UC-20 follows them; an open note takes the change as from "another app" (UC-19 AF-01). A missing note goes to the
+> Trash with the text Mosaic last read; a missing synced attachment or drawing with the remote's copy, unless another
+> device changed it meanwhile (FR-SY-27), and offline it waits; content never uploaded is forgotten, kept only by the
+> other app's own trash; a missing folder is one Trash entry. The index is rebuilt at start when lost, and on request
+> (*Rebuild the index* in the settings, `mosaic index rebuild`), matching files by path, then by their bytes, so
+> nothing is duplicated or uploaded again (AF-01). An unreadable file is skipped, listed with its reason, and retried
+> at the next scan (AF-02). A vault folder that is missing, unreadable, refused (AF-03) or suddenly empty while the
+> index holds files deletes nothing: the app asks for the folder again with UC-54's chooser, and is never made again
+> empty.
+
 ---
 
 ### 2.4 Notes and Diagrams
