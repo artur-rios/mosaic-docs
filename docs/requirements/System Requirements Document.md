@@ -574,6 +574,14 @@ erDiagram
 
 An agent device's projects are the content keys granted to it (§4.4).
 
+When the vault moves to another remote (UC-55), the server keeps one **VaultMove** per account (its kind:
+`Server`, `Device`, `Folder`, `Dropbox` or `OneDrive`; its address, unset for a device; the device that moved it;
+and when) and then answers every sync and write with 410 Gone and the move, still serving the vault for download.
+The new remote receives the old one's signers as **FormerDevice** rows (public identifier, kind, name, at most 100
+characters and optional, and Ed25519 signing public key; at most 1000 per account), given only with the vault's
+creation: devices treat them as removed signers at revision 0, so the history entries and comments they signed still
+verify and are shown as "<name> (before the move)", while the moving device signs every item's first revision there.
+
 ### 4.6 DeviceSession (server)
 
 | Field | Type | Constraints | Description |
@@ -840,6 +848,7 @@ and FR-SY-28.
 | TemplatesFolder | — | Device setting | The folder whose notes are templates (FR-NO-03) |
 | AttachmentsFolder | — | Device setting, `attachments` by default | Where added attachments are copied (FR-NO-16) |
 | KeyReplacement | — | Device state | The keys being replaced and the items still to re-encrypt, so an interrupted replacement resumes |
+| VaultMove | — | Device state | A move under way (UC-55): its target, its phase and the new remote's session in secure storage, with the items already uploaded and their hashes, so an interrupted move resumes; on another device, the move found, so it stops syncing |
 | Device keys, vault key, content keys | — | Secure storage only, never in SQLite | |
 
 In a folder or drive remote, the same data lives as files in Mosaic's folder: one file per item revision

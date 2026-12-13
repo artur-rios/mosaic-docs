@@ -2411,6 +2411,26 @@ graph LR
 | AF-04 | The old remote is the hosted server after the subscription ended | The server still serves the vault for download until it deletes it (UC-76) |
 | AF-05 | The User moves the vault back to this device only | The app keeps the vault on the device and stops syncing; the keys stay in secure storage |
 
+> **How it was built.** The settings' *Change where the data is kept* and `mosaic move --keep device|server` move the
+> vault between this device only and a Mosaic server, or between two servers; a folder, Dropbox and OneDrive are
+> listed as coming later, each to add itself as a target and a source (the owner's decision of 2026-12-13). A server
+> is checked and signed in to, or registered at, as in UC-54. A vault kept on the device gets its passphrase, recovery
+> key and envelopes around the keys it already has, in the CLI too, which is the one case where the CLI wraps keys
+> (UC-09); from a server, the envelopes, content keys and devices are copied. Every item is uploaded with *n of m*
+> shown, signed by the moving device, and the old remote's devices go along as former devices (§4.5), named
+> "<name> (before the move)". The old server records the move and refuses syncing and writes from then on, keeping
+> the vault for download whatever the subscription (AF-04), and tells the online devices at once; a move never
+> deletes the old copy, so moving back to an account that still holds it is refused (AF-01). An interrupted move
+> resumes at the next start, the old remote in use meanwhile, and a cancelled one says what it left on the new
+> remote (AF-02). Another device finding the move stops syncing and offers to connect to the new server, joining
+> with the keys it holds when it was one of the vault's devices and they open the new remote's keys, else as UC-10,
+> UC-11 or UC-13 do; after a move to one device only, it says "The vault was moved to <device> and no longer syncs."
+> and offers to keep a copy as a vault of its own or to remove it (AF-05, the owner's decision). The web version
+> reaches the new server in a move, started or followed there (the owner's decision of 2026-12-13): the target must
+> allow the web version's origin (`MOSAIC_CORS_ORIGINS`), and the web version says so when it does not answer. The
+> CLI exits 10 (`vault-moved`) on a moved vault. A device's comments written before a move are no longer its own to
+> edit after it.
+
 ---
 
 ### UC-56: Sync through a folder on the computer
