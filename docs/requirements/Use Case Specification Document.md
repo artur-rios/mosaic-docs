@@ -2344,6 +2344,23 @@ graph LR
 | AF-03 | The server address does not answer as a Mosaic server | The app says so and keeps the choice open |
 | AF-04 | The User changes the answer later | The app continues in UC-55 |
 
+> **How it was built.** A device that opens with no vault asks, as a radio group, where to keep the data: on this
+> device only, or a Mosaic server; a folder on this computer (Windows and Linux), Dropbox and OneDrive are listed,
+> each saying it comes later (UC-56 to UC-58). A server's address, the build's by default, is checked with
+> `GET /api/about`, which must answer its version; one that does not answer, or not as Mosaic, is said and the
+> question stays open (AF-03). The web version shows its own server read-only, since its content security policy
+> reaches no other. On this device only, the vault has no passphrase, envelope or account: it is unencrypted in
+> FR-VK-23's sense, its records kept by the same sync engine with a vault key and a personal content key that stay
+> in the device's secure storage, signed by an identifier of the device's own. It opens on the Today dashboard with
+> the Inbox and its *Board* view, numbers issues on the device, and never uploads; the web version warns first that
+> clearing the site's data deletes it (AF-01). The Windows and Linux apps ask for the vault folder, which the shell
+> checks it can read and write (AF-02); Android picks one through the Storage Access Framework. A device signed in,
+> or holding a vault's keys, from before keeps the build's server and is never asked. The settings show the answer,
+> changing it coming with UC-55 (AF-04), which must wrap the device-only keys for the account and register the
+> device under a new identifier, earlier history naming the local one. The CLI adds
+> `mosaic init [--keep device|server] [--server <url>]`; another command run before it exits 9 (`no-vault`), and
+> with the vault kept on the computer the sync, sign-in, pairing and account commands exit 3 (`kept-on-device`).
+
 ---
 
 ### UC-55: Move the vault to another remote
