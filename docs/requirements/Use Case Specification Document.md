@@ -2921,6 +2921,18 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | AF-03 | An entry is older than 1 year | It is no longer listed; the devices remove it |
 | AF-04 | An agent device asks to undo | The CLI refuses |
 
+> **How it was built.** A task's or an issue's detail, a milestone, a project's board and a view open a *History*
+> panel, 50 entries at a time, each field's old and new values in words; an issue's lists its comments' entries too.
+> The device list and an entry's device open *Changes by this device*, across the items the device holds keys for.
+> An undo changes back every field of its entry through the item's own edits, and its entry names the one undone, so
+> an undo can be undone. Undoing a creation moves the item to the Trash after asking; undoing a move to the Trash
+> restores it as UC-51 does; undoing a move between projects moves it back, unless the project is gone; a value the
+> item no longer allows, or an item in the Trash, is refused with the reason. Undoing a comment's deletion writes it
+> back, its edit restores the old text, and its writing deletes it (AF-02). AF-01 compares every field the user
+> edits, never restoring a number, a kind or a creation time. Full devices remove entries past a year at sync, and an
+> agent device, which may read its projects' histories, is refused an undo by the CLI (AF-04). The CLI adds
+> `mosaic history task|issue|milestone|project|view`, `history device` and `history undo [--anyway]`.
+
 ---
 
 ### 2.11 Command-Line Interface

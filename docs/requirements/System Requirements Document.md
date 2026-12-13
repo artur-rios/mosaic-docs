@@ -768,13 +768,17 @@ that complete one occurrence before syncing make one next occurrence, and a late
 | HistoryEntry.DeviceId | uuid | Required | |
 | HistoryEntry.At | timestamp | Required; removed after 1 year | |
 | HistoryEntry.Changes | JSON | Required | Each field's old and new values |
+| HistoryEntry.Undoes | uuid | Set for an undo | The entry it undoes (UC-69), part of the signed bytes |
 | HistoryEntry.Signature | bytea | Required | The device's Ed25519 signature |
 
 A history entry is a record of its item's project, encrypted with the project's content key; one for a
 project-less item uses the personal key. When a work item moves to another project, the first full device to sync re-encrypts its
 comments' and history entries' records, and a moved milestone's, under the new project's key, their content
 unchanged; an agent device never does, and another device rejects an agent's upload of a history entry another
-device made (`agent-history`), as it rejects an agent's change of another device's comment.
+device made (`agent-history`), as it rejects an agent's change of another device's comment. Moving an item to the Trash and restoring it are
+entries too. Only full devices remove entries older than a year from the server; a permanent delete or purge
+removes an item's whole history, its comments' included, and a removed history record wins over a re-encryption
+made meanwhile.
 
 ### 4.13 Event, CalendarSubscription and SubscribedEvent (app)
 
