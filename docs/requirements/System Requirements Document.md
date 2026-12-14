@@ -856,6 +856,7 @@ and FR-SY-28.
 | KeyReplacement | — | Secure storage only | The replacement under way (UC-59): its phase, the vault key version it replaces, the new vault key, envelopes and content keys, kept before they are sent so none is lost; the items still to re-encrypt are those whose key has a successor, so an interrupted replacement resumes without sending anything twice |
 | VaultMove | — | Device state | A move under way (UC-55): its target, its phase and the new remote's session in secure storage, with the items already uploaded and their hashes, so an interrupted move resumes; on another device, the move found, so it stops syncing |
 | Device keys, vault key, content keys | — | Secure storage only, never in SQLite | |
+| SignInChallenge | — | Secure storage only, CLI | A sign-in's two-factor challenge kept between commands when the CLI has no terminal (UC-70, owner's decision of 2026-12-14): its token and methods, deleted once used, refused, expired or replaced, and at sign-out |
 
 In a folder or drive remote, the same data lives as files in Mosaic's folder: one file per item revision
 under a random name, holding its content key identifier, base revision, device and signature beside the
