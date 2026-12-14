@@ -2667,6 +2667,24 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | AF-01 | The User takes away the agent device's last project | The app offers to remove the device instead (UC-14) |
 | AF-02 | The agent device is offline | It receives the change at its next sync |
 
+> **How it was built.** A full device changes an agent device's projects from its entry in Account › Devices, which
+> names them (*Change projects*: a checklist of the vault's projects, normal and issue projects alike), or with `mosaic
+> device projects <device> --add <project> --remove <project>`; several changes are made in one edit, an agent device
+> cannot make them (FR-CL-12), and on a server they need the connection, nothing changing offline. Projects are given
+> first: each one's current content key is sealed to the agent device alone (`PUT /api/devices/{id}/keys`; on a folder
+> or Dropbox, under the lock, its entry in the signed device list and its sealed file). Then each project taken away,
+> in turn, loses its grant and has its key recorded as due (`DELETE /api/devices/{id}/keys/{keyId}`, or the folder's
+> device list), and the same device replaces that key at once through UC-59, with *n of m* shown, sealing the new key
+> only to the devices that keep the project; an interrupted replacement resumes as UC-59 AF-01. Both changes take
+> UC-59's claim for that moment only, so they never interleave with a replacement. From then on the remote refuses the
+> agent's uploads to that project and leaves its items out of the agent's feed. The agent device reads its keys at
+> every sync (AF-02): a project given is read from the start of the feed, so its older items arrive too; a project
+> taken away is dropped with its items, an item under a key whose successor it holds being re-keyed rather than
+> dropped, and it says once how many unsent changes there were lost, then refuses commands on that project. Taking
+> away the last project changes nothing and offers to remove the device instead (AF-01), as an agent device always
+> keeps one (UC-11 AF-07). While building it, `mosaic device add --kind agent` was found never to offer a project; the
+> CLI was fixed with this use case, and the app's *Add a device*, which has the same gap, is left for its own fix.
+
 ---
 
 ### 2.10 Issue Projects, Views and History
