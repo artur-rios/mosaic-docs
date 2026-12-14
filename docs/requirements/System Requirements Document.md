@@ -534,6 +534,7 @@ erDiagram
 | Salt | bytea | Required | Argon2id salt, fresh on every key replacement |
 | OpsLimit | integer | Required | Argon2id operations limit |
 | MemLimit | bigint | Required | Argon2id memory limit |
+| VaultKeyVersion | integer | Required, starts at 1 | Which vault key the envelope wraps; one above the last on every vault key replacement (UC-59), so of two replacements only one is stored |
 | UpdatedAt | timestamptz | Required | Last replacement |
 
 ### 4.4 ContentKey and DeviceKeyGrant (server)
@@ -545,7 +546,9 @@ erDiagram
 | ContentKey.AccountId | bigint | Required, FK | |
 | ContentKey.WrappedKey | bytea | Required | The content key, wrapped by the vault key |
 | ContentKey.Kind | enum | Required: `Personal` or `Project`; at most one live `Personal` key per account | Tells devices which key is the personal one (FR-VK-01); says nothing about what a key encrypts |
-| ContentKey.RetiredAt | timestamptz | Set when a key replacement completes | A retired key encrypts no item and is deleted |
+| ContentKey.ReplacesId | bigint | FK to the key it replaces, set null when that key is deleted | Set on a successor made by a key replacement (UC-59) |
+| ContentKey.ReplacedAt | timestamptz | Set when its successor is stored | A replaced key is no longer used for new writes; at most one live `Personal` key counts only keys neither retired nor replaced |
+| ContentKey.RetiredAt | timestamptz | Set when a key replacement retires it | Only once no item the vault keeps, in the Trash included, is encrypted with it; its wrapped bytes are then erased, the row kept for the items' references |
 | DeviceKeyGrant.Id | bigint | Primary key | Internal key |
 | DeviceKeyGrant.DeviceId | bigint | Required, FK | The device the key is sealed to |
 | DeviceKeyGrant.Kind | enum | `VaultKey` or `ContentKey` | A full device receives the vault key; an agent device the content keys of its projects |
@@ -554,6 +557,9 @@ erDiagram
 | PendingKeyReplacement.AccountId | bigint | Required, FK | Set when a removed device held keys (FR-VK-22) |
 | PendingKeyReplacement.ContentKeyId | bigint | FK; unset for the vault key; unique per account | The key a removed device held; cleared by the key replacement (UC-59) |
 | PendingKeyReplacement.DueSince | timestamptz | Required | When the first removal made it due |
+| KeyReplacementClaim.AccountId | bigint | Required, FK, unique | One key replacement at a time per vault (UC-59) |
+| KeyReplacementClaim.DeviceId | bigint | Required, FK | The full device replacing the keys |
+| KeyReplacementClaim.ExpiresAt | timestamptz | Required, concurrency token | Two minutes ahead, renewed while the replacement runs; an expired claim may be taken by another full device |
 
 ### 4.5 Device (server)
 
@@ -847,7 +853,7 @@ and FR-SY-28.
 | RemoteSettings | — | Device setting | The remote's kind and address or folder; drive tokens in secure storage |
 | TemplatesFolder | — | Device setting | The folder whose notes are templates (FR-NO-03) |
 | AttachmentsFolder | — | Device setting, `attachments` by default | Where added attachments are copied (FR-NO-16) |
-| KeyReplacement | — | Device state | The keys being replaced and the items still to re-encrypt, so an interrupted replacement resumes |
+| KeyReplacement | — | Secure storage only | The replacement under way (UC-59): its phase, the vault key version it replaces, the new vault key, envelopes and content keys, kept before they are sent so none is lost; the items still to re-encrypt are those whose key has a successor, so an interrupted replacement resumes without sending anything twice |
 | VaultMove | — | Device state | A move under way (UC-55): its target, its phase and the new remote's session in secure storage, with the items already uploaded and their hashes, so an interrupted move resumes; on another device, the move found, so it stops syncing |
 | Device keys, vault key, content keys | — | Secure storage only, never in SQLite | |
 
@@ -906,10 +912,11 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 | GET | `/api/vault` | Whether a vault exists, and its envelopes; 404 without one, 403 for an agent device | FR-VK-07, FR-VK-12 |
 | POST | `/api/vault` | Create the vault: both envelopes (`wrappedKey`, `salt`, `opsLimit`, `memLimit`) and the first content keys (`id`, `kind`, `wrappedKey`), exactly one of them `Personal`, in one operation; 409 when the account already has them, 403 for an agent device | FR-VK-01 through FR-VK-04, FR-VK-15 |
 | PUT | `/api/vault/passphrase-envelope` | Replace the passphrase envelope, naming the `replacedWrappedKey` the device read: 409 when it changed meanwhile, 404 without a vault, 403 for an agent device; limited per account | FR-VK-11, FR-VK-12 |
-| PUT | `/api/vault/envelopes` | Replace both envelopes after a vault key replacement | FR-VK-20 |
+| PUT | `/api/vault/envelopes` | Replace the vault key after a full device's removal, in one transaction: both envelopes, every content key wrapped again, a successor for each key due (`replaces`), the new vault key sealed to every remaining full device and each successor to the agent devices that held the key it replaces; names the `vaultKeyVersion` it replaces (409 when another replacement came first, or a key or device was added meanwhile; 200 when the same replacement is sent again); needs the caller's claim | FR-VK-19, FR-VK-20 |
+| PUT | `/api/keys/replacement-claim` | Claim the key replacement for the calling full device, or renew its claim, for two minutes; 409 naming the holder while another device holds it. `DELETE` releases it | FR-VK-21 |
 | GET | `/api/keys` | The content keys wrapped by the vault key (`id`, `kind`, `wrappedKey`; full devices), and the keys sealed to the calling device | FR-VK-15, FR-VK-18 |
-| PUT | `/api/keys/{id}` | Create a content key, wrapped by the vault key: 201, or 200 when the same key is sent again; 409 when another key has the id (a stored key is never replaced), 403 for an agent device | FR-VK-15, FR-VK-19 |
-| DELETE | `/api/keys/{id}` | Retire a replaced content key once no item uses it | FR-VK-19 |
+| PUT | `/api/keys/{id}` | Create a content key, wrapped by the vault key: 201, or 200 when the same key is sent again; 409 when another key has the id (a stored key is never replaced), 403 for an agent device; with `replaces`, the successor of a key a removed agent device held (needs the caller's claim); an optional `vaultKeyVersion` refuses a key wrapped by a vault key replaced since (409) | FR-VK-15, FR-VK-19 |
+| DELETE | `/api/keys/{id}` | Retire a replaced content key once no item the vault keeps uses it (409 while one does), erasing its wrapped bytes and the keys sealed of it; needs the caller's claim | FR-VK-19 |
 | PUT | `/api/devices/{id}/keys` | Seal keys to a device: the vault key to a full device, content keys to an agent device | FR-VK-18, FR-VK-19, FR-DV-06 |
 | DELETE | `/api/devices/{id}/keys/{keyId}` | Take a project from an agent device | FR-DV-06 |
 | POST | `/api/pairings` | Open a pairing from an unlocked full device: the device kind and, for an agent, the projects | FR-VK-09 |

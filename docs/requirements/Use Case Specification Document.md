@@ -2614,6 +2614,30 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | AF-03 | The User does not confirm saving the new recovery key | The app does not continue past step 2 and asks again at its next start |
 | AF-04 | The device goes offline | The replacement pauses and resumes when the connection returns |
 
+> **How it was built.** The replacement runs on a full device right after it removes a device, and otherwise at the
+> first sync after start or unlock of any full device that finds keys due, those left by earlier removals included
+> (the removal of UC-14 had only recorded them); an agent device's keys are replaced without asking, as no
+> passphrase is needed, and an agent device never replaces keys. A full device's removal makes due the vault key and
+> every content key; an agent device's, its projects' keys. For the vault key the User enters the passphrase, checked
+> first (in the CLI before the device is even removed, so a wrong one removes nothing), and sees the new recovery key
+> once; nothing is kept or sent before *I saved it*, so an unconfirmed attempt leaves nothing behind and the next start
+> asks again with a new key (AF-03). The device then claims the replacement, one at a time per vault for two minutes
+> renewed while it runs, the other device being told who holds it; keeps the new keys in its secure storage before
+> sending them; commits them in one step (a server's `PUT /api/vault/envelopes`; on a folder or Dropbox, under the
+> lock, `sealed/<device>` files for the remaining devices, the removed device's deleted, the envelopes last), keys it
+> did not hold being only wrapped again; re-encrypts every affected item with *n of m* shown, keeping each item's
+> `changedAt`, history and authorship, the re-keying device only signing and uploading; and retires each old key once
+> nothing the vault keeps uses it, the remote refusing before that. A revision a device refused (UC-15 AF-08) is
+> superseded rather than re-signed: an item it holds gets its kept version uploaded under the new key, one it never
+> accepted is checked again and, still refused, deleted for good, so that it cannot keep an old key in use. An
+> interrupted or offline replacement resumes from the device's state, sending nothing twice (AF-01, AF-04). The other
+> devices take the new keys at their next sync (`KeysChanged` on a server; the sealed files and the device list,
+> whose MAC is checked again only when the envelopes name a newer vault key version, on a folder or Dropbox) and
+> re-key their unsent changes before uploading them (AF-02). At the end the app offers to change the vault
+> passphrase and, on a server, reminds the User to change the account password (FR-VK-22). In the CLI, `mosaic device
+> remove` runs it and `mosaic keys replace` finishes keys left due. A vault with keys due cannot be moved (UC-55)
+> until they are replaced; UC-60 replaces one project's key through the same code.
+
 ---
 
 ### UC-60: Change an agent device's projects
