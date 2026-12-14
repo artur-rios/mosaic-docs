@@ -855,7 +855,8 @@ In a folder or drive remote, the same data lives as files in Mosaic's folder: on
 under a random name, holding its content key identifier, base revision, device and signature beside the
 ciphertext; the passphrase and recovery envelopes; one file per content key wrapped by the vault key and per
 key sealed to a device; the signed device list; and pairing request and answer files.
-A folder remote (UC-56) lays them out as layout 1, every JSON file carrying `"format": 1`:
+A folder remote (UC-56) and Dropbox (UC-57, in Mosaic's app folder) lay them out as layout 1, every JSON
+file carrying `"format": 1`:
 `items/<number>-<128 random bits>`, the number one above the revision it was based on (1 for a new item), so
 a revision not above the one held is refused as a rollback (FR-SY-24); `keys/<key id>`; `vault/envelopes`,
 `vault/devices`, `vault/purged` (the day of the last Trash purge), `vault/moved` (where the vault went, after
