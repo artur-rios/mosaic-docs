@@ -3115,6 +3115,26 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | AF-05 | The remote does not answer in time | The CLI answers from its own data and says it may be out of date |
 | AF-06 | The User asks for help | The CLI prints the command's usage, options and examples |
 
+> **How it was built.** The CLI grew with every use case; this one checked each step and requirement against it and
+> closed what was missing. The release attaches `mosaic-cli-<version>-linux-x64.tar.gz` and `-windows-x64.zip`, each the
+> executable with its keychain add-on, and the CLI's README says how to install them. `mosaic init` asks where the data
+> is kept and then joins: by a pairing code (`--pair-code`, a full or an agent device) or as a full device with the
+> passphrase (`--email --password-stdin` on a server, `--passphrase-stdin` on a folder or drive); with `--no-input` and
+> no way to join given, it keeps the answer and says how to join (`joined: false`). Without a keychain it stops, naming
+> `MOSAIC_CLI_KEY_FILE=1`, the opt-in to a key file readable only by its user (AF-01). Every item other than a project
+> or an issue is taken by a prefix of at least 8 characters of its identifier, notes, drawings, folders and attachments
+> also by their path; a shorter prefix is refused naming the rule, and a prefix or path matching several items is
+> refused listing them, in JSON as the error's `matches` (AF-03). A read that could not reach the remote within 15
+> seconds answers from the CLI's data with `outOfDate` (AF-05). Every command's help gives its usage, options, examples
+> and JSON shape, the one error shape included, and a test walks every command so none goes without them (AF-06);
+> `mosaic help <command>` prints the same. On an agent device a project not given to it is refused naming the rule,
+> without saying whether it exists (AF-04). The CLI offers what the app does but drawing on a canvas, approving a
+> pairing, Google sign-in and creating a server account's vault (made in the app, UC-09), and OneDrive until UC-58 is
+> built; its commands for plans and billing come with UC-71 to UC-77. Diagrams are listed and exported as PNG, SVG or
+> their Mermaid source. Without a terminal, a sign-in waiting for its emailed code keeps its challenge in the keychain
+> or key file, so that `mosaic sign-in --code`, `--recovery-code` or `--resend-code` can finish it from a later command
+> (owner's decision of 2026-12-14); it is deleted once used, refused, expired or replaced, and at sign-out.
+
 ---
 
 ### 2.12 Paid Hosting
