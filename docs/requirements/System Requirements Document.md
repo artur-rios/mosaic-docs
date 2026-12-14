@@ -917,8 +917,8 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 | GET | `/api/keys` | The content keys wrapped by the vault key (`id`, `kind`, `wrappedKey`; full devices), and the keys sealed to the calling device | FR-VK-15, FR-VK-18 |
 | PUT | `/api/keys/{id}` | Create a content key, wrapped by the vault key: 201, or 200 when the same key is sent again; 409 when another key has the id (a stored key is never replaced), 403 for an agent device; with `replaces`, the successor of a key a removed agent device held (needs the caller's claim); an optional `vaultKeyVersion` refuses a key wrapped by a vault key replaced since (409) | FR-VK-15, FR-VK-19 |
 | DELETE | `/api/keys/{id}` | Retire a replaced content key once no item the vault keeps uses it (409 while one does), erasing its wrapped bytes and the keys sealed of it; needs the caller's claim | FR-VK-19 |
-| PUT | `/api/devices/{id}/keys` | Seal keys to a device: the vault key to a full device, content keys to an agent device | FR-VK-18, FR-VK-19, FR-DV-06 |
-| DELETE | `/api/devices/{id}/keys/{keyId}` | Take a project from an agent device | FR-DV-06 |
+| PUT | `/api/devices/{id}/keys` | Seal keys to a device: during a replacement, with the caller's claim, the vault key to a full device or a successor to an agent device that held the key it replaces; otherwise give an agent device a project, its current content key sealed to it alone (400 for a key that is not a project's current key or for a full device, 404 for an unknown or removed device, 409 while another device holds the claim) | FR-VK-18, FR-VK-19, FR-DV-06 |
+| DELETE | `/api/devices/{id}/keys/{keyId}` | Take a project from an agent device, recording its key as due to be replaced: `{ deviceId, keyId, removed, keyReplacement }`, `removed` false when the device no longer held it; 409 for the device's last project, a key replaced meanwhile, or while another device holds the claim; 400 for a full device | FR-DV-06 |
 | POST | `/api/pairings` | Open a pairing from an unlocked full device: the device kind and, for an agent, the projects | FR-VK-09 |
 | PUT | `/api/pairings/request` | The new device sends its public keys with the QR secret or the typed code (anonymous) | FR-VK-09, FR-VK-10 |
 | GET | `/api/pairings/{id}` | The creator reads the request | FR-VK-10 |
@@ -967,7 +967,7 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 | Message | Direction | Content | Requirement |
 | --- | --- | --- | --- |
 | `ItemsChanged` | Server → devices | Item identifiers and revision numbers, only those a device may receive | FR-SY-10, FR-SY-22, FR-PO-07 |
-| `KeysChanged` | Server → devices | Keys were created, sealed or retired | FR-VK-19, FR-DV-06 |
+| `KeysChanged` | Server → devices | Keys were created, sealed, taken from an agent device or retired | FR-VK-19, FR-DV-06 |
 | `DeviceSignedOut` | Server → device | Sent to the removed device before closing its connection, with the reason (`DeviceRemoved` or `AccountClosed`) | FR-DV-03 |
 | `PairingRequested` | Server → creator device | A new device asked to pair | FR-VK-10 |
 | `SubscriptionChanged` | Server → devices | The plan, its status, a scheduled change or a downgrade warning | FR-BL-04, FR-BL-07 |
