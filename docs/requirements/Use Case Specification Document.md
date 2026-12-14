@@ -2519,6 +2519,29 @@ graph LR
 | AF-04 | The User disconnects Dropbox | The app removes its tokens; the vault stays on the device |
 | AF-05 | The Dropbox account is full | The app shows the drive's storage error |
 
+> **How it was built.** Dropbox is offered by the web version, the Windows, Linux and Android apps and the CLI: in
+> first open's question, `mosaic init --keep dropbox`, and as a move's source and target (UC-55), a device following a
+> move into Dropbox after connecting it. Connecting is OAuth 2.0 with PKCE and offline access, scoped to Mosaic's app
+> folder (`Apps/Mosaic`, the app being an "App folder" app): the web version goes to Dropbox's page and back to
+> `/dropbox/callback`, the installed apps open it in the system browser and take the code on the fixed loopback
+> address `http://127.0.0.1:53917/` (Dropbox matches redirect addresses exactly, port included; a port in use fails
+> the connection, naming it), and the CLI prints the address and takes the code Dropbox shows. The tokens live only
+> in secure storage, the web version's included. A build without the public app key (`VITE_DROPBOX_APP_KEY`) shows
+> Dropbox as not configured. Dropbox holds the folder remote's layout 1 through the same code (UC-56), so the rollback
+> rule, the signed device list, pairing files, the move record, the purge and the issue numbers are the same on both.
+> **Step 3 and AF-01 hold as on a folder, not by Dropbox's update on a revision:** a revision is always a new file and
+> none is ever overwritten, so no file's Dropbox revision stands for an item's current one. Every write takes the lock
+> `vault/lock`, created with Dropbox's upload that refuses an existing file; under it the change's base is checked
+> against the current revision in the listing, a stale base being the conflict of UC-15 AF-01; and the revision file
+> is created the same way (decided while building it, in place of `mode: update`). Each change reaches the
+> other online devices through Dropbox's long polling, within 5 seconds; the CLI syncs at each command. Dropbox
+> limiting the requests, or its long polling asking to back off, is waited out at least as long as asked, the sync
+> shown as delayed (AF-02); an expired access token is refreshed silently, and a refused refresh asks to connect
+> Dropbox again, the changes queued (AF-03). *Disconnect Dropbox* in the settings and `mosaic dropbox disconnect`
+> revoke the token when Dropbox answers and forget it in any case, the vault staying on the device unsynced until
+> Dropbox is connected again (AF-04); a full Dropbox says so, the changes queued (AF-05). The tests use a local fake
+> of Dropbox's HTTP API and never reach Dropbox; the real-account `drives` check is still to come.
+
 ---
 
 ### UC-58: Sync through OneDrive
