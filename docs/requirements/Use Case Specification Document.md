@@ -2463,6 +2463,29 @@ graph LR
 | AF-02 | A lock is left behind by a program that stopped | The lock expires after a short time and the next writer takes it |
 | AF-03 | The folder becomes unreachable | The app shows the sync state as failing with the reason and queues the changes |
 
+> **How it was built.** The Windows and Linux apps and the CLI offer the folder, never the web version or Android. In
+> the app, first open's *A folder on this computer* asks for the vault folder, then for the folder to sync through:
+> the desktop shell refuses the vault folder, a folder inside it or holding it (links resolved, case ignored on
+> Windows), checks it can be read and written, keeps the choice beside the vault folder's and admits it to the file
+> access at every start. An empty folder gets a new vault (UC-09), one holding a Mosaic vault is joined, anything else
+> is refused. `mosaic init --keep folder --folder <path>` does the same in the CLI, and creates the vault's keys in an
+> empty folder, the one case besides UC-55's where the CLI makes keys, as no app may be there to make them first. The
+> folder holds layout 1: `items/` with one file per revision named `<number>-<128 random bits>`, the number one above
+> the revision it was based on, so a device refuses a revision whose number is not above the one it holds as it
+> refuses a rollback from a server (FR-SY-24), and the count of an item's edits is visible there as it is to a server;
+> `keys/` with the content keys wrapped by the vault key; `vault/envelopes`, `vault/devices`, `vault/purged`,
+> `vault/moved` and `vault/lock`; and `pairing/<id>/` while a pairing runs. Every write takes the lock, made
+> exclusively and naming its program; a lock older than 30 seconds is taken over (AF-02), a live one is waited for up
+> to about 60 seconds, then the sync fails "the remote folder is locked by <program>" and the changes stay queued.
+> Files are written whole, and an upload whose base is no longer the current revision is a conflict (AF-01). The
+> desktop app watches the folder (one second's debounce); the CLI syncs at each command, having no process left to
+> watch. Each device makes its own identifier, and the device list is signed by a full device and, for full devices,
+> checked with a MAC keyed from the vault key; devices pair through files in the folder and are listed and removed
+> there, renaming does not exist, and a removed device's key replacement comes with UC-59. A folder that is gone,
+> unreadable, no longer permitted or no longer holding the vault fails the sync with that reason, the changes waiting
+> (AF-03); a folder keeps no tombstones, so an item missing from a listing is removed here only when that listing was
+> complete. A folder is also a move's source and target (UC-55).
+
 ---
 
 ### UC-57: Sync through Dropbox
