@@ -3407,6 +3407,28 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | AF-02 | The User moves the vault to another remote | The server serves the vault for download until the move completes |
 | AF-03 | The account is closed meanwhile | Everything is deleted at once (UC-08) |
 
+> **How it was built.** One rule decides that a subscription ended, for what `GET /api/subscription` shows, for
+> whether uploads are accepted and for the daily jobs: a cancelled subscription past the period paid, a grant past
+> its end, or a full refund of the first payment (UC-75). A past-due subscription never ends here, as Paddle ends it
+> once its retries fail and its notification does; until then uploads go on. From the instant it ended the server
+> shows it ended, with `vaultDeletesAt`, the end plus `MOSAIC_SUBSCRIPTION_VAULT_RETENTION_DAYS` (30), before the
+> daily `subscription-end` job marks it and sets the date; a renewal or a new subscription saved at the same moment
+> wins. The sync status and Account › Plans say syncing stopped, the data stays on the device and the day the server
+> deletes its copy, with Subscribe again (AF-01) and Move the vault (AF-02), and `mosaic sync` exits 8 with
+> `subscription-ended`. On that day the `ended-vault-deletion` job checks again, under the subscription's
+> concurrency token, that no subscription is live, deletes the items, revisions, content keys, envelopes, grants and
+> pairings, sets the stored bytes to 0 and the account's `VaultDeletedAt`, and then erases the stored contents; it
+> logs counts only. The account stays (AF-03: closing it before then deletes everything at once, UC-08). Afterwards
+> the server answers 410 `vault-deleted` for the vault, the change feed and the keys, and each device stops syncing
+> for good, across restarts, keeping its data. What follows was decided while building it and is the owner's to
+> change: a full device that holds the vault can upload it again once a subscription is live, under a passphrase
+> chosen then and a new recovery key, the old one no longer working; the vault key and content keys stay the ones
+> the devices hold, the first device to upload wins, and the other full devices catch up by themselves, sending what
+> the server lacks. A device signing in over a deleted vault is told to upload it from a device that holds it, never
+> offered a new empty vault, which the server refuses; with no device holding it, closing the account is the only
+> way to start over. An agent device lost its projects' keys with the deletion and is given its projects again from
+> a full device (UC-60).
+
 ---
 
 ### UC-77: Grant or remove a plan

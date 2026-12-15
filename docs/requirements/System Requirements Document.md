@@ -521,6 +521,7 @@ erDiagram
 | NextRevision | bigint | Required, starts at 1 | The account's revision sequence |
 | StoredBytes | bigint | Required, ≥ 0 | Total size of current revisions |
 | VaultDeletesAt | timestamptz | Set while a subscription has ended | When the server deletes the vault (FR-BL-09) |
+| VaultDeletedAt | timestamptz | Set once the server deleted the vault | When it did; cleared when a device uploads the vault again (UC-76) |
 | CreatedAt | timestamptz | Required | When the account was created |
 
 ### 4.3 VaultEnvelope (server)
@@ -915,12 +916,12 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
-| GET | `/api/vault` | Whether a vault exists, and its envelopes; 404 without one, 403 for an agent device | FR-VK-07, FR-VK-12 |
-| POST | `/api/vault` | Create the vault: both envelopes (`wrappedKey`, `salt`, `opsLimit`, `memLimit`) and the first content keys (`id`, `kind`, `wrappedKey`), exactly one of them `Personal`, in one operation; 409 when the account already has them, 403 for an agent device | FR-VK-01 through FR-VK-04, FR-VK-15 |
+| GET | `/api/vault` | Whether a vault exists, and its envelopes; 404 without one, 410 `vault-deleted` once the server deleted it after the subscription ended (UC-76), 403 for an agent device | FR-VK-07, FR-VK-12 |
+| POST | `/api/vault` | Create the vault: both envelopes (`wrappedKey`, `salt`, `opsLimit`, `memLimit`) and the first content keys (`id`, `kind`, `wrappedKey`), exactly one of them `Personal`, in one operation; 409 when the account already has them, 403 for an agent device. Over a vault the server deleted (UC-76), only a device that holds it uploads it again, naming its `vaultKeyVersion`: 410 without one, 402 without a live subscription, 409 for the second device to try | FR-VK-01 through FR-VK-04, FR-VK-15 |
 | PUT | `/api/vault/passphrase-envelope` | Replace the passphrase envelope, naming the `replacedWrappedKey` the device read: 409 when it changed meanwhile, 404 without a vault, 403 for an agent device; limited per account | FR-VK-11, FR-VK-12 |
 | PUT | `/api/vault/envelopes` | Replace the vault key after a full device's removal, in one transaction: both envelopes, every content key wrapped again, a successor for each key due (`replaces`), the new vault key sealed to every remaining full device and each successor to the agent devices that held the key it replaces; names the `vaultKeyVersion` it replaces (409 when another replacement came first, or a key or device was added meanwhile; 200 when the same replacement is sent again); needs the caller's claim | FR-VK-19, FR-VK-20 |
 | PUT | `/api/keys/replacement-claim` | Claim the key replacement for the calling full device, or renew its claim, for two minutes; 409 naming the holder while another device holds it. `DELETE` releases it | FR-VK-21 |
-| GET | `/api/keys` | The content keys wrapped by the vault key (`id`, `kind`, `wrappedKey`; full devices), and the keys sealed to the calling device | FR-VK-15, FR-VK-18 |
+| GET | `/api/keys` | The content keys wrapped by the vault key (`id`, `kind`, `wrappedKey`; full devices), and the keys sealed to the calling device; 410 `vault-deleted` once the server deleted the vault (UC-76) | FR-VK-15, FR-VK-18 |
 | PUT | `/api/keys/{id}` | Create a content key, wrapped by the vault key: 201, or 200 when the same key is sent again; 409 when another key has the id (a stored key is never replaced), 403 for an agent device; with `replaces`, the successor of a key a removed agent device held (needs the caller's claim); an optional `vaultKeyVersion` refuses a key wrapped by a vault key replaced since (409) | FR-VK-15, FR-VK-19 |
 | DELETE | `/api/keys/{id}` | Retire a replaced content key once no item the vault keeps uses it (409 while one does), erasing its wrapped bytes and the keys sealed of it; needs the caller's claim | FR-VK-19 |
 | PUT | `/api/devices/{id}/keys` | Seal keys to a device: during a replacement, with the caller's claim, the vault key to a full device or a successor to an agent device that held the key it replaces; otherwise give an agent device a project, its current content key sealed to it alone (400 for a key that is not a project's current key or for a full device, 404 for an unknown or removed device, 409 while another device holds the claim) | FR-VK-18, FR-VK-19, FR-DV-06 |
@@ -942,7 +943,7 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
-| GET | `/api/changes?since={revision}&limit={n}` | The change feed, paged (`changes`, `cursor`, `more`); an agent device's holds only its projects' items | FR-SY-09, FR-SY-11, FR-SY-22 |
+| GET | `/api/changes?since={revision}&limit={n}` | The change feed, paged (`changes`, `cursor`, `more`); an agent device's holds only its projects' items; 410 `vault-deleted` once the server deleted the vault (UC-76) | FR-SY-09, FR-SY-11, FR-SY-22 |
 | PUT | `/api/items/{id}` | Upload a revision: the encrypted content as the body, with base revision, content key, trashed time and signature in `Mosaic-*` headers; 409 with the current revision when the base is stale, 413 with the use and the quota, 402 without an active subscription when payments are on | FR-SY-01, FR-SY-02, FR-SY-13, FR-SY-14, FR-SY-20, FR-SY-22, FR-SY-23, FR-TR-05, FR-BL-02 |
 | GET | `/api/items/{id}/content` | Download the current revision's encrypted content, device and signature | FR-SY-03, FR-SY-11, FR-SY-21 |
 | DELETE | `/api/items/{id}` | Delete an item permanently (full devices only) | FR-TR-04, FR-SY-22 |
@@ -958,7 +959,7 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
 | GET | `/api/server` | Whether payments are enabled, and the plans with their storage, item size and prices in cents of USD (before tax) and BRL; with payments disabled, no plans and the server's limits instead, null where there is none; with payments enabled, Paddle's environment and public client token for the checkout page (anonymous, cached for five minutes) | FR-BL-01, FR-BL-14 |
-| GET | `/api/subscription` | The account's subscription (source, plan, period, status, whether uploads are accepted, period end, scheduled change, Pix), its first payment, the vault's deletion date, and the stored bytes with the limits; full devices only, never cached | FR-BL-05 through FR-BL-10 |
+| GET | `/api/subscription` | The account's subscription (source, plan, period, status, whether uploads are accepted, period end, scheduled change, Pix), its first payment, the vault's deletion date (`vaultDeletesAt`, shown as soon as the subscription is past its end) and the date it was deleted (`vaultDeletedAt`), and the stored bytes with the limits; full devices only, never cached | FR-BL-05 through FR-BL-10 |
 | POST | `/api/subscription/checkout` | Start a Paddle checkout for a plan and period, carrying only the account's public identifier, and answer its transaction and link; full devices only, refused while a subscription or grant accepts uploads, 20 an hour per account | FR-BL-03 |
 | POST | `/api/subscription/change/preview` | When a change of plan or period applies and what is charged now and at the renewal, from Paddle's preview; refused as the change would be | FR-BL-05 |
 | POST | `/api/subscription/change` | Apply at once a change that makes nothing smaller (at the renewal with Pix), or schedule one that does if the data fits; one change at a time, 30 an hour per account with previews and keeps | FR-BL-05, FR-BL-06 |
