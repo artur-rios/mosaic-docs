@@ -514,7 +514,7 @@ erDiagram
 | Field | Type | Constraints | Description |
 | --- | --- | --- | --- |
 | Id | bigint | Primary key | Internal key |
-| PublicId | uuid | Required, unique | Exposed identifier; the only account data passed to Paddle |
+| PublicId | uuid | Required, unique | Exposed identifier; the only account data passed to Paddle, as the checkout's `custom_data.mosaic_account_id` |
 | HeimdallIdentityId | uuid | Required, unique | Heimdall's public identity UUID |
 | Name | text | Optional | The identity's name, copied from Heimdall at each sign-in (FR-AC-14) |
 | Email | text | Optional | The identity's email, copied from Heimdall at each sign-in (FR-AC-14, FR-BL-11) |
@@ -655,7 +655,10 @@ verify and are shown as "<name> (before the move)", while the moving device sign
 | Subscription.CurrentPeriodEndsAt | timestamptz | Set for `Paddle`; for a grant, its end date if any | |
 | Subscription.ScheduledPlan, ScheduledPeriod | enum | Optional | A downgrade waiting for the renewal |
 | Subscription.FirstPaidAt | timestamptz | Optional | Starts the 14-day refund window |
-| Subscription.UpdatedAt | timestamptz | Required | |
+| Subscription.UpdatedAt | timestamptz | Required | Concurrency token: concurrent notifications retry |
+| Subscription.FirstTransactionId | text | Optional, written once | The first payment's transaction, the only one whose full refund ends the subscription |
+| Subscription.LastEventAt, LastPaymentAt | timestamptz | Optional | The `occurred_at` of the last notification applied, and the last payment's time: older ones are skipped |
+| Subscription.PaddleCancelPending | boolean | Required | Set when the server must still cancel the subscription in Paddle; the daily job retries |
 | PaddleNotification.Id | bigint | Primary key | Internal key |
 | PaddleNotification.NotificationId | text | Required, unique | Paddle's identifier; a repeated notification is ignored |
 | PaddleNotification.EventType | text | Required | |
@@ -953,7 +956,7 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
 | GET | `/api/server` | Whether payments are enabled, and the plans with their storage, item size and prices in cents of USD (before tax) and BRL; with payments disabled, no plans and the server's limits instead, null where there is none (anonymous, cached for five minutes) | FR-BL-01, FR-BL-14 |
-| GET | `/api/subscription` | The account's subscription, scheduled change and limits | FR-BL-05 through FR-BL-10 |
+| GET | `/api/subscription` | The account's subscription (source, plan, period, status, whether uploads are accepted, period end, scheduled change, Pix), its first payment, the vault's deletion date, and the stored bytes with the limits; full devices only, never cached | FR-BL-05 through FR-BL-10 |
 | POST | `/api/subscription/checkout` | Start a Paddle checkout for a plan and period | FR-BL-03 |
 | POST | `/api/subscription/change` | Upgrade at once (or at renewal with Pix), or schedule a downgrade if the data fits | FR-BL-05, FR-BL-06 |
 | POST | `/api/subscription/portal` | A link to Paddle's customer portal | FR-BL-08 |
@@ -971,7 +974,7 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 | `KeysChanged` | Server → devices | Keys were created, sealed, taken from an agent device or retired | FR-VK-19, FR-DV-06 |
 | `DeviceSignedOut` | Server → device | Sent to the removed device before closing its connection, with the reason (`DeviceRemoved` or `AccountClosed`) | FR-DV-03 |
 | `PairingRequested` | Server → creator device | A new device asked to pair | FR-VK-10 |
-| `SubscriptionChanged` | Server → devices | The plan, its status, a scheduled change or a downgrade warning | FR-BL-04, FR-BL-07 |
+| `SubscriptionChanged` | Server → devices | The subscription as `GET /api/subscription` gives it: the plan, its status, a scheduled change or a downgrade warning | FR-BL-04, FR-BL-07 |
 
 ---
 
