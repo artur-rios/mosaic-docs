@@ -3308,6 +3308,23 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | AF-04 | The account no longer exists | The server records the notification and changes nothing |
 | AF-05 | A payment is past due | The subscription shows as past due while Paddle retries; syncing continues until Paddle ends it |
 
+> **How it was built.** It was built before UC-72, whose step 4 it is. After the signature and the timestamp (NFR-23),
+> the server records the notification by Paddle's identifier, once (AF-02), and applies it in the same transaction. The
+> account is the one whose public identifier the checkout put in `custom_data` as `mosaic_account_id`; a refund, which
+> carries none, is matched by the Paddle subscription the account holds. The plan and period come from the price
+> identifier through the server's configuration; an unknown price changes nothing. A subscription created, activated or
+> updated sets the plan, period and period end; past due shows as past due and uploads go on (AF-05); a cancellation,
+> scheduled in the portal or immediate, shows as cancelled until the period paid ends; a completed transaction records
+> the first payment and whether Pix pays it. Only a full, approved refund of the first payment asked for within 14 days
+> ends the subscription at once (FR-BL-12), and the server then cancels it in Paddle too, so that it is not renewed,
+> retrying daily if Paddle cannot be reached; closing an account cancels it in Paddle the same way. A notification that
+> occurred before the last one applied is recorded and skipped, the first payment's details being written once (AF-03);
+> one for an account that no longer exists is recorded and changes nothing (AF-04). A scheduled downgrade is the
+> server's own, as Paddle has no plan change at renewal: UC-73 sets it, and notifications only clear it once applied or
+> ended. The account's devices are told `SubscriptionChanged`, and `GET /api/subscription` answers the subscription, its
+> scheduled change, the vault's deletion date and the limits. With payments enabled, uploads are accepted while the
+> subscription is active, past due, or cancelled within the period paid, up to the plan's limits (FR-BL-02).
+
 ---
 
 ### UC-76: End a subscription
