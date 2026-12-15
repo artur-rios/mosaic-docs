@@ -3264,6 +3264,26 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | AF-03 | The data grows past the smaller plan before the renewal | A set number of days before, the server warns the devices; at the renewal the smaller plan applies anyway, uploads are refused until the data fits, and the app says how much to delete |
 | AF-04 | The User cancels a scheduled downgrade | The server clears it |
 
+> **How it was built.** Account › Plans offers *Change to …* for every other plan and period, and `mosaic subscription
+> change <plan> --period monthly|yearly` does the same, asking at a terminal unless `--yes` is given. Before confirming,
+> the server previews the change with Paddle and the app says when it applies and what is charged now and at the
+> renewal. A change that makes nothing smaller (a bigger plan, monthly to yearly, or both) applies at once: the server
+> asks Paddle to change the subscription, charging the difference for the rest of the period, and nothing changes if the
+> payment is declined; Paddle's notification applies the new plan (UC-75). A change that makes anything smaller (a
+> smaller plan, yearly to monthly, or a bigger plan with yearly to monthly, which the app suggests making yearly to get
+> the space now) waits for the renewal, as does every change paid with Pix (AF-01). A smaller plan is accepted only when
+> the stored data fits it, else the server says how much to delete (AF-02). Paddle has no plan change at renewal, so the
+> server keeps the change and, within three days of the renewal, a daily job tells Paddle the new price without charging
+> anything, keeping the renewal date; Paddle's notification of that is held, the plan paid for staying until the
+> renewal's own applies the new one. If the renewal comes before Paddle was told, the change moves to the next renewal.
+> With Pix, Paddle's Pix Automático authorizes one amount, so after any change the next renewal shows as past due until
+> the User authorizes the new amount, as the confirmation says; syncing goes on meanwhile (UC-75 AF-05). From the set
+> number of days before the renewal, when the data no longer fits the smaller plan, the devices are warned how much to
+> delete; at the renewal the smaller plan applies anyway and uploads past its quota are refused (AF-03). *Keep my plan*
+> and `mosaic subscription keep` clear a scheduled change, telling Paddle the current price back if it had been told
+> (AF-04). One change is scheduled at a time; a grant, a past-due or a cancelled subscription offers no change, and says
+> why. Changes are limited to 30 an hour per account, previews included.
+
 ---
 
 ### UC-74: Manage billing in Paddle's portal
