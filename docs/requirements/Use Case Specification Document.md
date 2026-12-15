@@ -2429,7 +2429,8 @@ graph LR
 > reaches the new server in a move, started or followed there (the owner's decision of 2026-12-13): the target must
 > allow the web version's origin (`MOSAIC_CORS_ORIGINS`), and the web version says so when it does not answer. The
 > CLI exits 10 (`vault-moved`) on a moved vault. A device's comments written before a move are no longer its own to
-> edit after it.
+> edit after it. Moving to a server taking payments, whose account has no subscription or grant, is refused before
+> anything is sent (`move-subscription-required`): subscribing there comes first (UC-72).
 
 ---
 
@@ -3213,6 +3214,24 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | AF-02 | The payment fails | Paddle says so on its page; nothing changes on the server |
 | AF-03 | The notification has not arrived when the checkout closes | The app shows the subscription as pending and refreshes it when `SubscriptionChanged` arrives |
 | AF-04 | The account already has an active subscription | The app offers to change the plan instead (UC-73) |
+
+> **How it was built.** Account › Plans offers *Subscribe* for each plan and period on a server taking payments, and
+> `mosaic subscribe <plan> --period monthly|yearly` does the same; until then the sync status says syncing through that
+> server needs a plan and links to the plans, the vault working on the device meanwhile. The server creates a Paddle
+> transaction for that plan and period's price, carrying only the account's public identifier as
+> `custom_data.mosaic_account_id`, and answers Paddle's checkout link, which is the default payment link the Owner sets
+> in Paddle: the web host's `/checkout` page, which loads Paddle.js under a policy of its own and opens Paddle's
+> checkout for the transaction. The web version opens it in a new tab; the installed apps open it in the system browser,
+> which accepts only an https link naming a Paddle transaction; the CLI prints it and opens a browser at a terminal. No
+> payment data passes through Mosaic. The app cannot see a checkout close in another tab or browser, so after opening
+> one it shows the subscription as waiting for Paddle, refreshing it every few seconds, on reconnecting and on
+> `SubscriptionChanged`, until it is active (AF-03), then shows the plan and syncs at once, the uploads refused
+> meanwhile going up; *I closed the checkout without paying* ends the wait, and the plans stay offered whatever happens
+> on Paddle's page (AF-01, AF-02). With a subscription or grant that accepts uploads, the server refuses a checkout
+> (409), the app shows the current plan without *Subscribe*, and the CLI exits 8 with `subscription-exists`, until UC-73
+> offers the change (AF-04). Checkouts are limited to 20 an hour per account. If two checkouts are paid, the server logs
+> a warning naming both Paddle subscriptions so the Owner can refund the duplicate; guarding against it is the Owner's
+> decision.
 
 ---
 
