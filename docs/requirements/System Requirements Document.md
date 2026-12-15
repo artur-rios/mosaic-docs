@@ -952,7 +952,7 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
-| GET | `/api/server` | Whether payments are enabled, and the plans and prices (anonymous) | FR-BL-01, FR-BL-14 |
+| GET | `/api/server` | Whether payments are enabled, and the plans with their storage, item size and prices in cents of USD (before tax) and BRL; with payments disabled, no plans and the server's limits instead, null where there is none (anonymous, cached for five minutes) | FR-BL-01, FR-BL-14 |
 | GET | `/api/subscription` | The account's subscription, scheduled change and limits | FR-BL-05 through FR-BL-10 |
 | POST | `/api/subscription/checkout` | Start a Paddle checkout for a plan and period | FR-BL-03 |
 | POST | `/api/subscription/change` | Upgrade at once (or at renewal with Pix), or schedule a downgrade if the data fits | FR-BL-05, FR-BL-06 |

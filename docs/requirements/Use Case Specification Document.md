@@ -3168,6 +3168,20 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | AF-01 | The server is self-hosted with payments disabled | The server says so; the app shows no plans, only the server's limits |
 | AF-02 | The server cannot be reached | The app says the plans cannot be shown now |
 
+> **How it was built.** The server keeps the plans of §4.9.1 in one catalog in its code, and the app another tested
+> against the same table; Paddle's price identifiers stay in the server's configuration and are never shown. `GET
+> /api/server`, anonymous and cached for five minutes, answers whether payments are enabled, the plans with their
+> storage, item size and monthly and yearly prices in cents of USD (before tax) and BRL, and, payments disabled, the
+> server's own limits instead, null where there is none (AF-01); it asks Paddle nothing. A server with payments enabled
+> and a Paddle setting missing refuses to start, naming the setting (IR-24). In the app, Account › Plans shows the
+> plans, or this server's limits, or that the plans cannot be shown now with *Try again* (AF-02); `mosaic plans` answers
+> the same, exiting 6 when the server cannot be reached; a vault kept without a server has no plans. The public page is
+> five pages (features, prices, terms, refund policy, privacy) rendered from the app's own components into static HTML
+> when the web version is built, readable without JavaScript, and shown by the app at the same paths; the privacy notice
+> shown before registration is the privacy page's text. The features name only what is built. The terms, the refund
+> policy and the privacy notice say only what the requirements fix, each with a note that the Owner's full text replaces
+> it before the hosted service opens.
+
 ---
 
 ### UC-72: Subscribe to a plan
