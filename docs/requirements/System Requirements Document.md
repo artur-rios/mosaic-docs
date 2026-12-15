@@ -963,7 +963,7 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 | POST | `/api/subscription/change/preview` | When a change of plan or period applies and what is charged now and at the renewal, from Paddle's preview; refused as the change would be | FR-BL-05 |
 | POST | `/api/subscription/change` | Apply at once a change that makes nothing smaller (at the renewal with Pix), or schedule one that does if the data fits; one change at a time, 30 an hour per account with previews and keeps | FR-BL-05, FR-BL-06 |
 | DELETE | `/api/subscription/change` | Clear a scheduled change, telling Paddle the current price back if it had been told | FR-BL-06 |
-| POST | `/api/subscription/portal` | A link to Paddle's customer portal | FR-BL-08 |
+| POST | `/api/subscription/portal` | A new session of Paddle's customer portal for the account's Paddle subscription: its overview, cancel and payment-method links, only on Paddle's portal hosts, never stored; 20 an hour per account | FR-BL-08 |
 | POST | `/api/paddle/notifications` | Paddle's signed notifications (anonymous, verified by signature) | FR-BL-04, FR-BL-07, FR-BL-09, FR-BL-12 |
 | POST | `/api/admin/grants` | Grant an account, named by its email, a plan until a date or with no end (owner only) | FR-BL-11 |
 | POST | `/api/admin/grants/removal` | Remove an account's grant (owner only) | FR-BL-11 |
