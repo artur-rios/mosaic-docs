@@ -3460,6 +3460,26 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | AF-03 | The account has an active paid subscription | The server refuses the grant until it is cancelled |
 | AF-04 | A grant reaches its end date | The subscription ends (UC-76) |
 
+> **How it was built.** The Owner's sign-in, which UC-02 and UC-04 leave to this use case, is an explicit choice,
+> never a fallback: "Sign in as the server's owner" in the app and `mosaic sign-in --owner` send `owner: true`,
+> which the server relays to Heimdall without a scope ID (Heimdall FR-AU-02) and accepts only for the Scope Admin
+> that owns Mosaic's scope. The Owner's account is then an ordinary one, with its own vault, devices and plan; a
+> failed User sign-in is never retried as the Owner's, and there is no Google path for the Owner. The Owner's
+> password recovery is relayed the same way, and Heimdall's email links to its own page, as it does for every
+> administrator. The session that sign-in gives carries no admin authority, because the server cannot ask Heimdall
+> again whether an identity is still the Owner when a session is renewed: each grant and removal comes from a full
+> device of the Owner's account and signs in to Heimdall again, with the password and the two-factor code when
+> asked, under that account's own email; the server accepts it only for the Scope Admin of Mosaic's scope with the
+> account's own identity, keeps nothing, and limits it per account (AF-01: `not-owner`). This was decided while
+> building it and is the owner's to change. `mosaic admin grant <email> --plan <plan> [--until <date>]` grants a
+> plan through the end of that day, or with no end; `--remove` removes it. The account is found by the email copied
+> from Heimdall at its last sign-in (AF-02), and a grant is refused while a Paddle subscription accepts uploads
+> (AF-03). A grant replaces an earlier grant, or an ended Paddle subscription once Paddle has cancelled it, clears
+> the vault's deletion date, and reaches the account's devices as `SubscriptionChanged`, so they sync. Removing a
+> grant ends it now as UC-76 ends any subscription, deletion date included, and a grant reaching its end date is
+> ended by UC-76's daily job (AF-04). The app and the CLI show a grant as "Granted by the server's owner", with its
+> end date or no end, and never say it renews. The server logs the plan granted, never an email or an identity.
+
 ---
 
 ## 3. Use Case — Requirements Traceability

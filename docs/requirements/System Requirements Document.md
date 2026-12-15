@@ -896,11 +896,11 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 | --- | --- | --- | --- |
 | POST | `/api/auth/invitations/check` | Is an invitation code valid for Mosaic's scope | FR-AC-02 |
 | POST | `/api/auth/register` | Register with an invitation, then sign in the device with its public keys | FR-AC-01, FR-AC-08, FR-AC-09 |
-| POST | `/api/auth/login` | Sign in with email and password; returns a device session or a two-factor challenge | FR-AC-03, FR-AC-08, FR-AC-09 |
-| POST | `/api/auth/2fa/verify` | Complete a two-factor challenge; returns a device session | FR-AC-04, FR-AC-09 |
+| POST | `/api/auth/login` | Sign in with email and password; returns a device session or a two-factor challenge. With `owner: true`, relayed without a scope ID and accepted only for the Scope Admin that owns Mosaic's scope (UC-77); a token of the wrong kind on either path is answered as wrong credentials | FR-AC-03, FR-AC-08, FR-AC-09 |
+| POST | `/api/auth/2fa/verify` | Complete a two-factor challenge; returns a device session; `owner: true` when the sign-in was the Owner's | FR-AC-04, FR-AC-09 |
 | POST | `/api/auth/2fa/challenge/resend` | Resend a challenge's email code | FR-AC-04 |
 | POST | `/api/auth/google` | Sign in or register with a Google ID token | FR-AC-05, FR-AC-08, FR-AC-09 |
-| POST | `/api/auth/password-recovery` | Request a password-reset email | FR-AC-06 |
+| POST | `/api/auth/password-recovery` | Request a password-reset email; with `owner: true`, relayed without a scope ID, and Heimdall's email links to its own page (UC-77) | FR-AC-06 |
 | POST | `/api/auth/password-reset` | Reset the password with the emailed token | FR-AC-06 |
 | POST | `/api/sessions/renew` | Exchange a renewal token for new tokens | FR-AC-10, FR-AC-11 |
 | DELETE | `/api/sessions/current` | Sign out the calling device | FR-AC-13 |
@@ -909,7 +909,7 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
-| GET | `/api/accounts/me` | Account details, plan, and storage use with the quota and the item limit (null until a plan sets them on the hosted server), so a device refuses a file over the limit before copying it | FR-AC-14, FR-SY-13 |
+| GET | `/api/accounts/me` | Account details, plan (`granted` for a grant, which never renews), and storage use with the quota and the item limit (null until a plan sets them on the hosted server), so a device refuses a file over the limit before copying it | FR-AC-14, FR-SY-13 |
 | DELETE | `/api/accounts/me` | Close the account after re-authentication: a password (then a challenge code when Heimdall asks), or a Google token and nonce; re-authentication failures answer 403 or 400, never 401 | FR-AC-15 |
 
 ### 5.3 Vault, Key and Pairing Endpoints
@@ -966,8 +966,8 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 | DELETE | `/api/subscription/change` | Clear a scheduled change, telling Paddle the current price back if it had been told | FR-BL-06 |
 | POST | `/api/subscription/portal` | A new session of Paddle's customer portal for the account's Paddle subscription: its overview, cancel and payment-method links, only on Paddle's portal hosts, never stored; 20 an hour per account | FR-BL-08 |
 | POST | `/api/paddle/notifications` | Paddle's signed notifications (anonymous, verified by signature) | FR-BL-04, FR-BL-07, FR-BL-09, FR-BL-12 |
-| POST | `/api/admin/grants` | Grant an account, named by its email, a plan until a date or with no end (owner only) | FR-BL-11 |
-| POST | `/api/admin/grants/removal` | Remove an account's grant (owner only) | FR-BL-11 |
+| POST | `/api/admin/grants` | Grant an account, named by its email, a plan until a date or with no end (owner only: a full device of the Owner's account, re-authenticated with Heimdall on every call by `{password}` or `{challengeToken, code}`, else 403 `not-owner`); 404 `account-not-found`, 409 `email-ambiguous` or `paid-subscription-live`, 503 `paddle-unavailable` when an ended Paddle subscription cannot be cancelled first; limited per account | FR-BL-11 |
+| POST | `/api/admin/grants/removal` | Remove an account's grant, ending it now as UC-76 ends any subscription (owner only, re-authenticated as for a grant); 409 `no-grant` | FR-BL-11 |
 
 ### 5.8 Live Updates Hub
 
