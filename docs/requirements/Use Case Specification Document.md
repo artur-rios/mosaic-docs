@@ -3312,6 +3312,19 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | AF-01 | The User cancels | The subscription shows as cancelled and active until the end of the period paid, then ends (UC-76) |
 | AF-02 | The User asks for a refund within 14 days of the first payment | The app links to the refund policy and the way to ask for it; once refunded, the subscription ends (UC-75) |
 
+> **How it was built.** Account › Plans, for a subscription paid through Paddle, offers *Manage billing*, *Update the
+> payment method* and *Cancel the subscription*, and `mosaic subscription portal [--cancel|--payment-method]` does the
+> same; a grant has nothing to manage. Each click asks the server for a new session of Paddle's customer portal, created
+> for the account's Paddle customer and naming only its Paddle subscription, and opens the link chosen: a new tab on the
+> web, the system browser in the installed apps, which open only https links on Paddle's live and sandbox portal hosts.
+> The links are temporary and are never stored or logged; a link Paddle does not give opens the portal's overview
+> instead. A past-due subscription, and one paid with Pix whose plan changes at the renewal, point to updating the
+> payment method. The app reads the subscription again when it comes back into view after opening the portal, and on
+> `SubscriptionChanged`, so a cancellation shows as cancelled and active until the end of the period paid (AF-01).
+> Within 14 days of the first payment the app and the CLI say a refund can be asked of Paddle, the merchant of record,
+> through its receipt or paddle.net, link the refund policy, and say the subscription ends once the first payment is
+> refunded (AF-02); they promise nothing about the outcome. Portal sessions are limited to 20 an hour per account.
+
 ---
 
 ### UC-75: Apply a payment notification

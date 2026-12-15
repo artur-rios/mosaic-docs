@@ -214,7 +214,8 @@ use case that needs it.
   set the default payment link to the web host's `/checkout` page, on the approved domain; and add the API key and
   the notification secret to Jenkins. Before the hosted service opens, check in the sandbox that a change from yearly
   to monthly scheduled for the renewal leaves Paddle with the monthly price, the yearly renewal date and nothing
-  billed (`mosaic-api`'s README, *Changing the plan*).
+  billed (`mosaic-api`'s README, *Changing the plan*); and open one customer portal link in the sandbox to confirm
+  its host is `sandbox-customer-portal.paddle.com`, the only sandbox portal host the server accepts.
 - Register the Dropbox app with access to its app folder only, and apply for production status once it
   reaches 50 users.
 - Register the Microsoft app for OneDrive with access to its app folder only, and decide whether to have it
@@ -245,7 +246,7 @@ environment, never from a committed file.
 | Pairing | `MOSAIC_PAIRING_LIFETIME_SECONDS` | How long a QR code and its typed code work |
 | Trash | `MOSAIC_TRASH_RETENTION_DAYS` | 30; keep it at 30, the days left the apps show in the Trash (FR-TR-02) count 30 |
 | Calendar pass-through | `MOSAIC_CALENDAR_FEED_MAX_BYTES`, `MOSAIC_CALENDAR_FEED_TIMEOUT_SECONDS`, `MOSAIC_CALENDAR_FEED_TEST_HOSTS` | Bounds on each fetch: 10 MiB and 20 seconds, the installed apps' own. The test hosts skip the private-network check for the end-to-end tests' feed, honoured only in the `E2E` environment; in any other the server refuses to start. So is `MOSAIC_PADDLE_TEST_API_URL`, the end-to-end tests' fake Paddle |
-| Rate limits | `MOSAIC_RATE_LIMIT_*` | Per address and per target on the anonymous endpoints; per account on the calendar pass-through (`MOSAIC_RATE_LIMIT_CALENDAR_FEED_*`, 60 an hour) on checkouts (`MOSAIC_RATE_LIMIT_CHECKOUT_*`, 20 an hour) and on plan changes, previews and keeps included (`MOSAIC_RATE_LIMIT_PLAN_CHANGE_*`, 30 an hour) |
+| Rate limits | `MOSAIC_RATE_LIMIT_*` | Per address and per target on the anonymous endpoints; per account on the calendar pass-through (`MOSAIC_RATE_LIMIT_CALENDAR_FEED_*`, 60 an hour) on checkouts (`MOSAIC_RATE_LIMIT_CHECKOUT_*`, 20 an hour) on plan changes, previews and keeps included (`MOSAIC_RATE_LIMIT_PLAN_CHANGE_*`, 30 an hour) and on portal sessions (`MOSAIC_RATE_LIMIT_PORTAL_*`, 20 an hour) |
 | Web | `MOSAIC_CORS_ORIGINS` | The web version's origins |
 | Logging | `MOSAIC_LOG_PATH`, `MOSAIC_LOG_RETENTION_DAYS` | |
 | Metrics | `MOSAIC_METRICS_PORT` | 9464, never published |
