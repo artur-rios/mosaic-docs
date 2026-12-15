@@ -653,7 +653,9 @@ verify and are shown as "<name> (before the move)", while the moving device sign
 | Subscription.PaysWithPix | boolean | Required | Upgrades then wait for the renewal |
 | Subscription.PaddleSubscriptionId, PaddleCustomerId | text | Set for `Paddle` | |
 | Subscription.CurrentPeriodEndsAt | timestamptz | Set for `Paddle`; for a grant, its end date if any | |
-| Subscription.ScheduledPlan, ScheduledPeriod | enum | Optional | A downgrade waiting for the renewal |
+| Subscription.ScheduledPlan, ScheduledPeriod | enum | Optional | A change waiting for the renewal: a smaller plan, a shorter period, or any change paid with Pix |
+| Subscription.ScheduledAt | timestamptz | Optional | The renewal the scheduled change waits for |
+| Subscription.ScheduledSentAt | timestamptz | Optional | When Paddle may have been told the scheduled price; Paddle's notification of it is held until the renewal |
 | Subscription.FirstPaidAt | timestamptz | Optional | Starts the 14-day refund window |
 | Subscription.UpdatedAt | timestamptz | Required | Concurrency token: concurrent notifications retry |
 | Subscription.FirstTransactionId | text | Optional, written once | The first payment's transaction, the only one whose full refund ends the subscription |
@@ -958,7 +960,9 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 | GET | `/api/server` | Whether payments are enabled, and the plans with their storage, item size and prices in cents of USD (before tax) and BRL; with payments disabled, no plans and the server's limits instead, null where there is none; with payments enabled, Paddle's environment and public client token for the checkout page (anonymous, cached for five minutes) | FR-BL-01, FR-BL-14 |
 | GET | `/api/subscription` | The account's subscription (source, plan, period, status, whether uploads are accepted, period end, scheduled change, Pix), its first payment, the vault's deletion date, and the stored bytes with the limits; full devices only, never cached | FR-BL-05 through FR-BL-10 |
 | POST | `/api/subscription/checkout` | Start a Paddle checkout for a plan and period, carrying only the account's public identifier, and answer its transaction and link; full devices only, refused while a subscription or grant accepts uploads, 20 an hour per account | FR-BL-03 |
-| POST | `/api/subscription/change` | Upgrade at once (or at renewal with Pix), or schedule a downgrade if the data fits | FR-BL-05, FR-BL-06 |
+| POST | `/api/subscription/change/preview` | When a change of plan or period applies and what is charged now and at the renewal, from Paddle's preview; refused as the change would be | FR-BL-05 |
+| POST | `/api/subscription/change` | Apply at once a change that makes nothing smaller (at the renewal with Pix), or schedule one that does if the data fits; one change at a time, 30 an hour per account with previews and keeps | FR-BL-05, FR-BL-06 |
+| DELETE | `/api/subscription/change` | Clear a scheduled change, telling Paddle the current price back if it had been told | FR-BL-06 |
 | POST | `/api/subscription/portal` | A link to Paddle's customer portal | FR-BL-08 |
 | POST | `/api/paddle/notifications` | Paddle's signed notifications (anonymous, verified by signature) | FR-BL-04, FR-BL-07, FR-BL-09, FR-BL-12 |
 | POST | `/api/admin/grants` | Grant an account, named by its email, a plan until a date or with no end (owner only) | FR-BL-11 |
