@@ -91,8 +91,9 @@ App libraries:
 - **The vault is unlocked by a separate vault passphrase** that never leaves the device, with a recovery
   key shown once. A new device joins with the passphrase, or with a QR code or an 8-character code from an
   unlocked device, which also decides whether it is a full device or an agent device.
-- **Payments** are Paddle's: hosted checkout and customer portal, and webhooks signed with HMAC-SHA256 that
-  the server verifies.
+- **Payments** are Moneta's, the owner's own billing engine on their Stripe account: hosted checkout and
+  customer area, and events signed under Standard Webhooks, which `ArturRios.Billing.Moneta` verifies for the
+  server through `ArturRios.Billing`'s provider contract.
 
 ## Testing
 
@@ -110,7 +111,7 @@ or above 90%.
 | --- | --- |
 | Heimdall | Identity, authorization and invitations; it sends its emails through Hermes |
 | Calendar providers (Google, Outlook, iCloud, any iCalendar address) | Read-only calendar subscriptions, fetched by each device, and by the server's stateless pass-through for the web version |
-| Paddle | Selling the hosted plans as merchant of record: checkout, customer portal, taxes, and signed notifications to the server |
+| Moneta | Selling the hosted plans, the owner being the seller and Stripe the processor of card payments: checkout, customer area, renewals, retries, suspension, cancellation, refunds and disputes, and signed events to the server |
 | Dropbox and Microsoft Graph (OneDrive) | Syncing a vault through the user's own drive, called by the devices directly |
 
 ## Deployment
@@ -127,4 +128,4 @@ or above 90%.
   release.
 - **CLI**: each release also attaches the `mosaic` executables for Linux and Windows.
 - **Public page**: the web version's host serves a public page with the features, prices, terms, refund
-  policy and privacy notice, which Paddle reviews before selling.
+  policy and privacy notice before anything is sold.

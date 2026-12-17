@@ -77,7 +77,7 @@ Mosaic is specified before it is built. Start with the `initial/` documents for 
 | --- | --- |
 | [mosaic-docs](https://git.techcraftsmen.net/artur-rios/mosaic-docs) | This repository: the specifications, the milestones and the issues |
 | [mosaic-ui](https://git.techcraftsmen.net/artur-rios/mosaic-ui) | An npm workspace: the shared core, the app for Android, Linux, Windows and the web (TypeScript, React, Vite and Tauri), and the `mosaic` CLI |
-| [mosaic-api](https://git.techcraftsmen.net/artur-rios/mosaic-api) | The sync server: ASP.NET Core and PostgreSQL, with Heimdall for identity and Paddle for payments |
+| [mosaic-api](https://git.techcraftsmen.net/artur-rios/mosaic-api) | The sync server: ASP.NET Core and PostgreSQL, with Heimdall for identity and Moneta for payments |
 
 The foundation issue scaffolded both code repositories. These are the commands the specifications set for
 them; each repository's own README is the reference.
@@ -121,7 +121,7 @@ on earlier milestones. No due dates or labels are assigned. The closed counts ar
 | [M-06 — Pomodoro](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/97) | Sessions alone or for a work item, synced across devices, breaks, history and settings. Covers UC-45 through UC-49. | M-01, M-02, M-04, M-05 | 5 | 5 / 5 closed |
 | [M-07 — Issue projects, views and history](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/98) | Issue projects with numbered issues, milestones and comments; list, table, board and roadmap views; and a signed item history that can be reviewed and undone. Covers UC-61 through UC-69. | M-01, M-02, M-04 | 9 | 9 / 9 closed |
 | [M-08 — Remotes, agents and the CLI](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/99) | Keeping the vault on one device or syncing it through a folder, Dropbox or OneDrive, moving it between remotes, replacing keys after a device's removal, agent devices limited to chosen projects, and setting up the CLI. Covers UC-54 through UC-60 and UC-70. | M-01, M-02, M-04 | 8 | 7 / 8 closed |
-| [M-09 — Paid hosting](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/100) | Plans of the hosted server sold through Paddle, plan changes, billing, the end of a subscription and plans granted by the Owner, with the public page. Covers UC-71 through UC-77. | M-01, M-02, M-08 | 7 | 7 / 7 closed |
+| [M-09 — Paid hosting](https://git.techcraftsmen.net/artur-rios/mosaic-docs/milestone/100) | Plans of the hosted server sold through Moneta, plan changes, billing, the end of a subscription and plans granted by the Owner, with the public page. Covers UC-71 through UC-77. | M-01, M-02, M-08 | 7 | 7 / 7 closed |
 
 ## Backlog
 
@@ -243,8 +243,8 @@ on earlier milestones. No due dates or labels are assigned. The closed counts ar
 | [#73](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/73) | UC-71 — Read the plans and policies — **done** | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 | [#74](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/74) | UC-72 — Subscribe to a plan — **done** | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 | [#75](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/75) | UC-73 — Change the plan — **done** | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#76](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/76) | UC-74 — Manage billing in Paddle's portal — **done** | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#77](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/77) | UC-75 — Apply a payment notification — **done** | `mosaic-api` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#76](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/76) | UC-74 — Manage billing in Moneta's customer area — **done** | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#77](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/77) | UC-75 — Apply a Moneta event — **done** | `mosaic-api` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 | [#78](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/78) | UC-76 — End a subscription — **done** | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 | [#79](https://git.techcraftsmen.net/artur-rios/mosaic-docs/issues/79) | UC-77 — Grant or remove a plan — **done** | `mosaic-api`, `mosaic-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 
