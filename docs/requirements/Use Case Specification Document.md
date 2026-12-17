@@ -579,7 +579,8 @@ graph LR
 
 > Every table that belongs to an account cascades from it, and a model test fails when a new one does not; the
 > stored content of later use cases is erased through an extension point after the deletion commits. When Moneta
-> cannot be reached to cancel the paid subscription, nothing is deleted and the closure can be retried. An ended
+> cannot be reached to cancel the paid subscription, nothing is deleted and the closure can be retried; Moneta
+> refusing a cancellation counts as cancelled when it reports the subscription already cancelled. An ended
 > session, whatever ended it, removes the device's keys and cached details on its next contact. The CLI closes
 > with `mosaic account close`.
 
@@ -3186,7 +3187,11 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 > privacy notice say only what the requirements fix, each with a note that the Owner's full text replaces it before
 > the hosted service opens.
 >
-> The prices' reading from Moneta is rebuilt under #162; the note is completed when that code is merged.
+> Under #162 the prices come from Moneta's catalogue through `ArturRios.Billing`, read at most once an hour and the
+> last ones served while Moneta cannot be reached. The app shows each price in both currencies, as `$4 / R$19,90`,
+> and *Price at checkout* for a plan not yet priced. The public page names the Owner as the seller, Moneta as the
+> Owner's own billing system and Stripe as the card processor, takes cards only and has a *Late payments* section;
+> the Owner approved that wording on 2026-12-17.
 
 ---
 
@@ -3231,7 +3236,13 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 > that is live, an unpaid one included, the server refuses a checkout (409), the app shows the current plan without
 > *Subscribe*, and the CLI exits 8 with `subscription-exists` (AF-04). Checkouts are limited to 20 an hour per account.
 >
-> Rebuilt for Moneta under #162; the note is completed when that code is merged.
+> Under #162 the server asks Moneta for a hosted checkout through `ArturRios.Billing`, with the account's public
+> identifier as its reference, proved in the checkout's metadata, and answers its address. The app opens it in the
+> system browser on Windows, Linux and Android and in a new tab on the web, and the CLI prints it and opens it at a
+> terminal; each accepts only an `https` address on a host name. Moneta sends the User back to one of two static
+> pages of the web version's host, `/subscribed` and `/checkout-closed`, which say to go back to Mosaic. An unpaid
+> subscription is refused a checkout with a message to pay the bill first, the CLI exiting 8 with
+> `subscription-unpaid`, and Moneta out of reach answers 503.
 
 ---
 
@@ -3272,9 +3283,13 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 > delete; when the smaller plan applies, uploads past its quota are refused (AF-03). *Keep my plan* and `mosaic
 > subscription keep` clear a scheduled change (AF-04). The preview says when a change applies and its new price,
 > without asking Moneta. One change is scheduled at a time; a grant, or a past-due, unpaid or cancelled subscription,
-> offers no change, and says why. Changes are limited to 30 an hour per account, previews included.
+> offers no change, and says why. Changes are limited to 30 an hour per account; previews spend none.
 >
-> Rebuilt for Moneta under #162; the note is completed when that code is merged.
+> Under #162 the server sends every change to Moneta at once: Moneta times it, and a change it holds for the renewal
+> is recorded as the scheduled change until Moneta's event applies it, so Mosaic keeps no job of its own to send it
+> later; the downgrade warning stays Mosaic's. Keeping the plan sends the current price, which clears Moneta's
+> scheduled change. The preview shows the catalogue price, never a prorated amount, and spends none of the limit.
+> Moneta refusing a change answers 409 `change-refused`, and Moneta out of reach 503 `billing-unavailable`.
 
 ---
 
@@ -3312,7 +3327,10 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 > customer area, and on `SubscriptionChanged`, so a cancellation shows as cancelled and active until the end of the
 > period paid (AF-01). Links are limited to 20 an hour per account.
 >
-> Rebuilt for Moneta under #162; the note is completed when that code is merged.
+> Under #162 the link is a session link to Moneta's customer area for the account's Moneta customer, opened as the
+> checkout is, and Moneta's customer area links back to the web version's `/billing-done` page. It is offered for an
+> unpaid subscription too, as *Pay the overdue bill* (AF-03), and Account › Plans says that within 7 days of a
+> payment its refund is asked for there (AF-02). Moneta out of reach answers 503.
 
 ---
 
@@ -3357,7 +3375,15 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 > `SubscriptionChanged`, and `GET /api/subscription` answers the subscription, its scheduled change, the vault's
 > deletion date and the limits.
 >
-> Rebuilt for Moneta under #162; the note is completed when that code is merged.
+> Under #162 Moneta's events arrive at `POST /api/billing/events`, limited to 120 a minute, and
+> `ArturRios.Billing.Moneta` verifies them (AF-01). Only `subscription.*` events are applied, each recorded by its
+> id in `billing_event` (AF-02), and an event older than the last one applied is skipped (AF-03); the save is
+> retried three times. An event that names no Mosaic account is answered, never recorded, counted in
+> `mosaic.billing.events` as `unknown-subscription` and logged without identifiers (AF-04). Moneta's Suspended is
+> stored as Unpaid: uploads are answered 402 with the payment overdue, nothing is scheduled for deletion, and the
+> app pauses syncing without retrying until `SubscriptionChanged` or Sync now, the changes waiting on the device
+> (AF-06); `mosaic sync` exits 8 with `payment-overdue`. The daily `subscription-end` job reads back a cancelled
+> subscription still not ended a day past its period end (AF-08). `/internal/health` has a `billing` check.
 
 ---
 
@@ -3408,7 +3434,9 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 > to start over. An agent device lost its projects' keys with the deletion and is given its projects again from a full
 > device (UC-60).
 >
-> Rebuilt for Moneta under #162; the note is completed when that code is merged.
+> Under #162 a paid subscription ends only on Moneta's cancellation that ends it now, or on the daily read-back of
+> UC-75's AF-08; a subscription cancelled at the end of its period keeps accepting uploads until then, and only a
+> grant ends by Mosaic's own clock.
 
 ---
 
