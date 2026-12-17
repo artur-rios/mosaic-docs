@@ -17,7 +17,7 @@ command-line interface without being given anything else.
 
 Mosaic covers three repositories: `mosaic-ui`, a workspace holding the shared core, the app for every
 platform and the CLI; `mosaic-api`, the sync server, which relays identity to Heimdall and takes payments
-through Paddle; and `mosaic-docs`, the home of these specifications and the backlog. The first release
+through Moneta; and `mosaic-docs`, the home of these specifications and the backlog. The first release
 covers the free app and CLI, sync through a folder, Dropbox and OneDrive, the self-hosted server, and the
 paid, invite-only hosted service, all from the same code and image.
 
@@ -74,10 +74,10 @@ Out of scope for the first release (the README of `mosaic-docs` tracks what is p
 | **Revision** | One encrypted version of an item stored in the remote |
 | **Conflict copy** | The other device's version of a note or file, saved next to it when both changed the same part |
 | **Plan** | A paid tier of the hosted server: Sync, Sync Plus or Sync Pro, monthly or yearly |
-| **Subscription** | An account's plan on the hosted server, paid through Paddle or granted by the owner |
+| **Subscription** | An account's plan on the hosted server, paid through Moneta or granted by the owner |
 | **Owner** | The project owner, Scope Admin of Mosaic's scope in Heimdall, who runs and sells the hosted service, sends invitations and grants plans |
 | **Heimdall** | The owner's identity service: registration, sign-in, invitations and authorization |
-| **Paddle** | The merchant of record that sells the hosted plans |
+| **Moneta** | The owner's own billing engine, which charges for the hosted plans through the owner's Stripe account, the owner being the seller |
 | **CLI** | The `mosaic` command-line interface |
 | **PWA** | Progressive web app: a web app installable from the browser that works offline |
 | **E2E** | End-to-end encryption: data is encrypted on the user's devices and readable only there |
@@ -119,7 +119,7 @@ need a paid service to sync at all, or hand an AI agent everything once it is le
 | Owner | Builds Mosaic, runs and sells the hosted service, sends invitations, grants plans | A product they use daily, on the infrastructure they already run, paying for the server through the plans and nothing while nobody pays |
 | Self-hoster | Runs their own server, Heimdall and PostgreSQL | One image and one Compose file, without payments; storing vaults without being able to read them |
 | Heimdall | The identity service shared by the owner's applications | Mosaic stays a well-behaved consumer of one scope |
-| Paddle | Merchant of record for the hosted plans | Correct checkout, a published refund policy and a reviewed public page |
+| Moneta | The owner's own billing engine: checkout, customer area, renewals, retries, suspension, cancellation, refunds and disputes for the hosted plans | One integration of its own, signed events Mosaic applies once, and a public page whose terms and refund policy match what Moneta does |
 | Dropbox and Microsoft | Host the drives users sync through | Mosaic stays inside its app folder and within their API terms and limits |
 | Calendar providers | Serve the calendars users subscribe to | Their feeds are read, never written |
 
@@ -137,7 +137,7 @@ C4Context
     System(app, "Mosaic app and CLI", "Android, Linux, Windows, web and terminal; encrypts, signs and merges on the device")
     System(api, "mosaic-api", "Stores and relays encrypted revisions; relays identity to Heimdall; applies payments")
     System_Ext(heimdall, "Heimdall", "Identity, invitations and authorization for Mosaic's scope")
-    System_Ext(paddle, "Paddle", "Checkout, customer portal, taxes and payment notifications")
+    System_Ext(moneta, "Moneta", "The owner's billing engine on Stripe: checkout, customer area and subscription events")
     System_Ext(drives, "Dropbox and OneDrive", "Hold encrypted vaults in Mosaic's app folder")
     System_Ext(calendars, "Calendar providers", "Google, Outlook, iCloud and other iCalendar feeds")
 
@@ -146,8 +146,9 @@ C4Context
     Rel(owner, heimdall, "Sends invitations through heimdall-ui")
     Rel(app, api, "Signs in, syncs and receives live changes")
     Rel(app, drives, "Syncs encrypted items")
-    Rel(app, paddle, "Opens checkout and the customer portal")
-    Rel(paddle, api, "Notifies payments")
+    Rel(app, moneta, "Opens checkout and the customer area")
+    Rel(moneta, api, "Sends subscription events")
+    Rel(api, moneta, "Starts checkouts, changes and cancels subscriptions")
     Rel(api, heimdall, "Relays registration, sign-in and recovery")
     Rel(app, calendars, "Fetches subscribed calendars")
     Rel(api, calendars, "Relays a feed for the web version")
@@ -177,7 +178,7 @@ C4Context
 | F-16 | Command-line interface | The `mosaic` command for Linux and Windows: everything the app does, commands only, with JSON output and notes edited in the user's editor |
 | F-17 | Agent devices | CLI devices given only chosen projects, allowed to create and change work but never to delete, with every change signed |
 | F-18 | Ways to keep the data | The vault on one device, or synced through a folder on the computer, Dropbox, OneDrive or a Mosaic server, and moved between them |
-| F-19 | Paid hosting | Plans of 1, 10 and 100 GB, monthly or yearly, sold through Paddle; plan changes; billing; the end of a subscription; plans granted by the owner; a public page with prices and policies |
+| F-19 | Paid hosting | Plans of 1, 10 and 100 GB, monthly or yearly, sold through Moneta; plan changes; billing; the end of a subscription; plans granted by the owner; a public page with prices and policies |
 
 ---
 
@@ -264,7 +265,7 @@ graph TD
 - Checklist lines live only in their notes.
 - Boards have between 2 and 8 columns; the Inbox always exists; a project has 1 to 20 views.
 - Sync through drives uses only Dropbox and OneDrive in the first release, each inside Mosaic's app folder.
-- The hosted service is paid and invite-only, with plans of 1, 10 and 100 GB sold through Paddle; a
+- The hosted service is paid and invite-only, with plans of 1, 10 and 100 GB sold through Moneta; a
   self-hosted server has no payments.
 - The hosted service runs on the owner's infrastructure through yggdrasil and Jenkins; the server is also
   published as a Docker image for self-hosting next to Heimdall and PostgreSQL.
