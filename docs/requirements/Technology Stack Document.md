@@ -101,6 +101,8 @@ Pinned at their most recent stable versions, which Heimdall also tracks.
 | **ArturRios.Data.Relational.Core** | `5.0.4` | Command, Query, Domain | Entities, repositories and the EF Core context base |
 | **ArturRios.Data.PostgreSql** | `4.0.3` | Data | PostgreSQL binding for the relational core |
 | **ArturRios.Util.Test** | `6.1.2` | all test projects | Test attributes, `WebApiTest<TEntryPoint>`, repository fakes, `CustomAssert` |
+| **ArturRios.Billing** | `0.3.0` | Command, Query, Infrastructure | The provider-neutral billing contract: `IBillingProvider`, its neutral subscription states, checkouts, events and prices with one amount per currency |
+| **ArturRios.Billing.Moneta** | `0.1.0` | Infrastructure | `IBillingProvider` over Moneta's App API, registered with `AddMonetaBilling` under the `MOSAIC` prefix; verifies Moneta's Standard Webhooks signatures |
 
 ### 3.3 Server (`mosaic-api`): third-party libraries
 
@@ -108,8 +110,9 @@ Pinned at their most recent stable versions, which Heimdall also tracks.
 | --- | --- | --- | --- |
 | **Microsoft.AspNetCore.SignalR** (in the ASP.NET Core shared framework) | `10.x` | WebApi | The live updates hub |
 
-Paddle publishes no .NET SDK. `mosaic-api` calls Paddle Billing's REST API through `HttpClient`, and
-verifies the `Paddle-Signature` header of each notification with HMAC-SHA256 from the .NET base library.
+`mosaic-api` reaches Moneta only through `ArturRios.Billing.Moneta`, which calls Moneta's App API and checks each
+event's Standard Webhooks signature with a 5-minute tolerance; past its registration, the server sees only
+`IBillingProvider`.
 
 ---
 
@@ -117,7 +120,7 @@ verifies the `Paddle-Signature` header of each notification with HMAC-SHA256 fro
 
 | Concern | Choice |
 | --- | --- |
-| Server database | **PostgreSQL**, the only supported database: accounts, devices and their public keys, sessions, key envelopes, items with their content key, revisions, pairings, subscriptions, plan grants and processed Paddle notifications |
+| Server database | **PostgreSQL**, the only supported database: accounts, devices and their public keys, sessions, key envelopes, items with their content key, revisions, pairings, subscriptions, plan grants and applied billing events |
 | Server file storage | **A storage interface over a disk volume**: the encrypted contents of revisions; other implementations (object storage) can be added behind the same interface |
 | Device database | **SQLite**: projects, work items, milestones, comments, views, item history, events, subscriptions, sessions, the vault index (FTS5) and sync state, in app storage, through the Tauri SQL plugin |
 | Browser database | **SQLite in WebAssembly** over the Origin Private File System |
@@ -162,7 +165,7 @@ where they run, and the unit tests replace all three with in-memory fakes.
 | Identity | **Heimdall**, through `mosaic-api` | the deployed Heimdall | On a Mosaic server only: registration with invitations, password and Google sign-in, two-factor challenges, password recovery; `mosaic-api` relays these calls in Mosaic's scope |
 | Google sign-in | **OpenID Connect** ID tokens with a nonce | — | In the browser through a redirect with `response_type=id_token`, with no Google script (NFR-19); on Linux and Windows and in the CLI through a Google Desktop client, the authorization code with PKCE in the system browser and a loopback redirect; on Android through the Credential Manager in Mosaic's own plugin, whose server client is the web client |
 | Drive sign-in | **OAuth 2.0 with PKCE**, no client secret | — | Dropbox and OneDrive: in the browser directly; on installed apps in the Rust backend, through the system browser and a loopback or deep-link redirect; in the CLI through a copied code (Dropbox) or the device code flow (OneDrive) |
-| Payments | **Paddle Billing**, merchant of record | Paddle's current API | Hosted checkout and customer portal; prices for the plans in USD and BRL; signed notifications to `mosaic-api` |
+| Payments | **Moneta**, the Owner's own billing engine, charging cards through the Owner's Stripe account, with the Owner as the seller | Moneta's App API `/api/v1`, through `ArturRios.Billing.Moneta` (see §3.2) | Hosted checkout and customer area; prices for the plans in BRL and USD from Moneta's catalogue; events signed under Standard Webhooks to `mosaic-api`. Moneta decides renewals, retries, suspension, cancellation for non-payment, refunds and disputes |
 | Device sessions | **JWT** through `ArturRios.Jwt` | see §3.2 | Short-lived access tokens and rotating renewal tokens that `mosaic-api` issues to each device after a Heimdall sign-in |
 | Result / error model | `DataOutput<T>` | see §3.2 | Handlers return success, errors and data; `ToActionResult` maps it to HTTP |
 | API documentation | **Swagger / OpenAPI** through `ArturRios.Util.WebApi` | see §3.2 | Generated in the environments that allow it |
@@ -196,7 +199,7 @@ list of the tools.
 | App component tests | **@testing-library/react** with **jsdom** | `16.3.3`, jsdom `31.0.1` | Components rendered without a browser |
 | App end-to-end tests | **Playwright** | `1.65.2`, with testcontainers `12.2.2` and the `postgres:19-alpine` image | The web build against a real `mosaic-api` and PostgreSQL in containers |
 | CLI end-to-end tests | **Vitest**, running the built `mosaic` executable | see above | The CLI's commands and JSON output against the containerized server and a folder remote |
-| Drives and Paddle in tests | Local fakes of the Dropbox, Microsoft Graph and Paddle HTTP APIs | — | Answer as the providers document, conflicts and signatures included; an optional `drives` check runs against real test accounts on release branches |
+| Drives and Moneta in tests | Local fakes of the Dropbox, Microsoft Graph and Moneta HTTP APIs | — | Answer as the providers document, conflicts and signatures included; an optional `drives` check runs against real test accounts on release branches |
 
 ---
 
@@ -224,7 +227,7 @@ list of the tools.
 | CLI | node:sqlite | built into Node.js `26` LTS |
 | Drives | dropbox | latest stable at implementation time |
 | Drives | @azure/msal-browser, @azure/msal-node, @microsoft/microsoft-graph-client | latest stable at implementation time |
-| Payments | Paddle Billing API | Paddle's current API |
+| Payments | Moneta App API | `/api/v1` |
 | UI | react, react-dom | `19.3.1` |
 | Shell | @tauri-apps/api and official plugins, @tauri-apps/plugin-updater included | `2.13.0`; plugins as in §3.1; updater `2.14.1` |
 | Shell | keyring-core and its Windows, Secret Service and Android stores | `1.1.0`, `1.1.0`, `1.1.0`, `2.0.0` |
@@ -250,6 +253,8 @@ list of the tools.
 | First-party | ArturRios.Data.Relational.Core | `5.0.4` |
 | First-party | ArturRios.Data.PostgreSql | `4.0.3` |
 | First-party | ArturRios.Util.Test | `6.1.2` |
+| First-party | ArturRios.Billing | `0.3.0` |
+| First-party | ArturRios.Billing.Moneta | `0.1.0` |
 | Database | PostgreSQL | `19` |
 | Server data | Entity Framework Core, Microsoft.EntityFrameworkCore.Design | `10.0.15` |
 | Server data | Npgsql.EntityFrameworkCore.PostgreSQL | `10.0.4` |
