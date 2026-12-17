@@ -29,7 +29,7 @@ when the tests run in the delivery flow is defined in the
    and Tauri plugins are replaced by in-memory fakes behind their interfaces.
 4. **Realism in functional and end-to-end tests.** The server's functional tests run the real host against
    a real PostgreSQL in a container; the app's end-to-end tests run the real web build against a real
-   `mosaic-api` and PostgreSQL. Only Heimdall, Paddle, Dropbox, OneDrive and calendar providers are
+   `mosaic-api` and PostgreSQL. Only Heimdall, Moneta, Dropbox, OneDrive and calendar providers are
    replaced, by local stand-ins that answer as the providers document, conflicts and signatures included.
 5. **Encryption is asserted, not assumed.** Any test that sends data to a remote also asserts that what the
    remote stored contains none of the plaintext, and every test of an agent device asserts what it must
@@ -43,8 +43,9 @@ when the tests run in the delivery flow is defined in the
 | Server command or query handler | Unit | `mosaic-api/tests/Application/ArturRios.Mosaic.Command.Tests`, `.../Application/ArturRios.Mosaic.Query.Tests` |
 | Server validator | Unit | The handler's test project |
 | Server domain rule (revision sequence, quota, plan limits, subscription state, trash expiry, pairing state, agent filtering) | Unit | `mosaic-api/tests/Domain/ArturRios.Mosaic.Domain.Tests` |
-| Server identity relay (Heimdall client) and Paddle client | Unit, against a fake HTTP handler | `mosaic-api/tests/Infrastructure/ArturRios.Mosaic.Infrastructure.Tests` |
-| Server Paddle notification verification | Unit | `mosaic-api/tests/Infrastructure/ArturRios.Mosaic.Infrastructure.Tests` |
+| Server identity relay (Heimdall client) | Unit, against a fake HTTP handler | `mosaic-api/tests/Infrastructure/ArturRios.Mosaic.Infrastructure.Tests` |
+| Server billing registration (`ArturRios.Billing.Moneta` under the `MOSAIC` prefix, the price map holding every plan) | Unit | `mosaic-api/tests/Infrastructure/ArturRios.Mosaic.Infrastructure.Tests` |
+| Server handling of billing events and calls (each neutral subscription state of §4.9.2 of the System Requirements Document, repeats, order, unknown references) | Unit, `IBillingProvider` mocked | The handler's test project |
 | Server endpoint | Functional | `mosaic-api/tests/Presentation/ArturRios.Mosaic.WebApi.Tests` |
 | Server hub message | Functional | `mosaic-api/tests/Presentation/ArturRios.Mosaic.WebApi.Tests` |
 | Server scheduled job | Unit and functional | Domain and WebApi test projects |
@@ -155,11 +156,11 @@ keychain directly: the clock is injected, and storage goes through the fakes.
 | Collaborator | Double |
 | --- | --- |
 | Server repositories | `FakeRepository<T, long>` and `AsyncFakeRepository<T, long>` from `ArturRios.Util.Test` |
-| Other server collaborators (validators, Heimdall client, storage, clock, hub) | Moq; no second mocking library |
+| Other server collaborators (validators, Heimdall client, `IBillingProvider`, storage, clock, hub) | Moq; no second mocking library |
 | Server test data | Bogus `Faker<T>` |
 | Core record store and vault store | In-memory implementations of the interfaces |
 | Core remotes and live connection | A fake remote that records calls, replays responses and refuses stale uploads |
-| Dropbox, Microsoft Graph and Paddle HTTP APIs | Fake HTTP handlers answering as the providers document |
+| Dropbox, Microsoft Graph and Moneta HTTP APIs | Fake HTTP handlers answering as the providers document |
 | App secure storage, notifications, Tauri plugins | In-memory fakes behind the app's interfaces |
 | App clock | An injected clock set by the test |
 | Encryption | The real libsodium.js, with test parameters for Argon2id so tests stay fast |
@@ -197,7 +198,7 @@ and asserts the response **and** the resulting database and storage state.
 | Storage volume | A temporary directory per test class, removed after it |
 | Heimdall | A local fake identity endpoint started in the test host, answering Heimdall's documented contracts for registration, invitation checks, sign-in, challenges, Google sign-in, recovery and identity checks, including its error and unavailable cases |
 | Calendar providers | A local HTTP endpoint serving fixed feeds, slow responses and oversized responses |
-| Paddle | A local fake of Paddle Billing's API, and notifications signed with a test secret, including bad signatures, stale timestamps, repeats and out-of-order delivery |
+| Moneta | A local fake of Moneta's App API (`/api/v1`: products and prices, checkouts, subscriptions and their change and cancellation, customer-area session links), and events signed under Standard Webhooks with a test `whsec_` secret, including bad signatures, timestamps more than 5 minutes off, repeats and out-of-order delivery. It stands in for Moneta and the Stripe account behind it: no test reaches either |
 | Time | An injected clock, so session expiry, pairing expiry, trash purge, subscription periods and vault retention are tested without waiting |
 
 ### 7.3 Coverage per entry point
@@ -225,8 +226,12 @@ or two browser contexts standing for two devices.
 ### 8.2 External dependencies
 
 `mosaic-api` and PostgreSQL run in containers built from the server's image, with the same fake Heimdall,
-fake Paddle and fake calendar endpoint as the server's functional tests; the folder remote uses a temporary
-folder, and Dropbox and OneDrive are local fakes. The tests never reach the internet.
+fake Moneta and fake calendar endpoint as the server's functional tests; the folder remote uses a temporary
+folder, and Dropbox and OneDrive are local fakes. The tests never reach the internet. The server reaches the fake
+Moneta through `MOSAIC_MONETA_TEST_API_URL`, honoured only in the `E2E` environment. The fake also stands in for
+Moneta's hosted checkout and customer area: endpoints of its own, which are not Moneta's, pay a checkout,
+schedule or undo a cancellation, change a plan, make a renewal fail, suspend a subscription or end it, each
+sending the signed event Moneta would.
 
 The optional `drives` check runs the core's remote tests against real Dropbox and OneDrive test accounts,
 whose credentials the owner keeps in Jenkins. It runs on release branches only, and never blocks a pull

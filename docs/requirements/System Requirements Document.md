@@ -84,7 +84,7 @@ graph LR
         FS[(Storage volume)]
         HE[Heimdall]
         CAL[Calendar providers]
-        PD[Paddle]
+        MO[Moneta]
         DR[Dropbox, OneDrive<br/>or a local folder]
     end
 
@@ -112,8 +112,8 @@ graph LR
     JOB --> FS
     PT --> CAL
     UI --> BL
-    PD --> BL
-    BL --> PD
+    MO --> BL
+    BL --> MO
     BL --> DB
 ```
 
@@ -139,7 +139,7 @@ graph LR
 | FR-AC-12 | The server shall refuse any protected request whose access token is missing, expired, or belongs to an ended device session. |
 | FR-AC-13 | The server shall end the calling device's session when the device signs out, relaying Google sign-out to Heimdall for Google identities. |
 | FR-AC-14 | The server shall return the account's details: the identity's name and email, which it copies from Heimdall at each sign-in, the account's creation date, its plan and renewal date on the hosted server, and its storage use against its quota. |
-| FR-AC-15 | The server shall close an account only after the caller re-authenticates through Heimdall, cancelling its Paddle subscription and deleting every item, revision, envelope, key envelope, device, session and pairing of the account immediately. |
+| FR-AC-15 | The server shall close an account only after the caller re-authenticates through Heimdall, cancelling its paid subscription in Moneta at once and deleting every item, revision, envelope, key envelope, device, session and pairing of the account immediately; if Moneta cannot be reached, nothing is deleted and the closure can be retried. |
 | FR-AC-16 | The app shall show the privacy notice before registration and link it from the account screen. |
 | FR-AC-17 | The server shall answer 503 when Heimdall is unavailable or answers in an unexpected way, and never pass Heimdall's error text or credentials on to the app. |
 
@@ -432,20 +432,22 @@ graph LR
 
 | ID | Requirement |
 | --- | --- |
-| FR-BL-01 | The server shall tell the app whether payments are enabled and, when they are, the plans with their storage, item size and prices, monthly and yearly, in USD and BRL. |
-| FR-BL-02 | The server shall accept uploads on the hosted server only from accounts with an active subscription or a grant, and answer the others that a subscription is required. |
-| FR-BL-03 | The app shall show the plans and open Paddle's hosted checkout for the plan and period chosen, carrying only the account's public identifier. |
-| FR-BL-04 | The server shall apply Paddle's notifications of subscriptions created, renewed, changed, past due, cancelled and ended, and of refunds, only after verifying their signature, each notification once. |
-| FR-BL-05 | The app shall upgrade a subscription at once, charging the difference for the rest of the period, or at the next renewal for a subscription paid with Pix, and say which before confirming. |
-| FR-BL-06 | The server shall accept a downgrade only when the account's stored data fits the smaller plan, and schedule it for the next renewal. |
-| FR-BL-07 | The server shall, when a scheduled downgrade is a set number of days away and the stored data no longer fits the smaller plan, warn the account's devices; at the renewal it applies the smaller plan anyway and refuses uploads until the data fits, and the app says how much to delete. |
-| FR-BL-08 | The app shall open Paddle's customer portal for the payment method, invoices and cancellation; a cancelled subscription keeps its plan until the end of the period paid. |
-| FR-BL-09 | The server shall, when a subscription ends, stop accepting uploads, keep the encrypted vault for 30 days and then delete its items, revisions and key envelopes, leaving the account. |
+| FR-BL-01 | The server shall tell the app whether payments are enabled and, when they are, the plans with their storage, item size and prices, monthly and yearly, in BRL and USD as Moneta's catalogue holds them. |
+| FR-BL-02 | The server shall accept uploads on the hosted server only from accounts whose subscription or grant accepts them, as §4.9.2 sets out, and answer the others that a subscription is required, or that its payment is overdue. |
+| FR-BL-03 | The app shall show the plans and open Moneta's hosted checkout for the plan and period chosen, carrying only the account's public identifier, as the checkout's reference with its proof in the checkout's metadata. |
+| FR-BL-04 | The server shall apply Moneta's `subscription.*` events (created, updated, renewed, past due, suspended, reactivated and cancelled) only once `ArturRios.Billing.Moneta` has verified their signature, each event once and in the order they occurred; it shall answer every other event without acting on it, and an event that names no Mosaic account without recording it. |
+| FR-BL-05 | The server shall send an allowed change of plan or period to Moneta at once and follow Moneta's timing: a bigger plan on the same period applies at once, Moneta charging the prorated difference, and a longer period applies at once, with credit for the unused time; a shorter period, or a smaller plan on the same period, applies at the next renewal. The app shall say when a change applies, and its new price, before confirming, without asking Moneta. Moneta takes cards only; Pix comes with a later release of Moneta's. |
+| FR-BL-06 | The server shall accept a change to a smaller plan only when the account's stored data fits it. A change made in Moneta's customer area is seen only when Moneta applies it, so one scheduled there is neither shown nor warned about beforehand (FR-BL-07). |
+| FR-BL-07 | The server shall, when a change to a smaller plan scheduled through Mosaic is a set number of days away and the stored data no longer fits it, warn the account's devices; when Moneta applies a smaller plan, at the renewal or from its customer area, the server applies it anyway and refuses uploads until the data fits, and the app says how much to delete. |
+| FR-BL-08 | The app shall open Moneta's customer area, through a session link the server asks Moneta for, for the payment methods, bills, receipts, refunds and cancellation, and to pay an overdue bill; a cancelled subscription keeps its plan until the end of the period paid. |
+| FR-BL-09 | The server shall, when a subscription ends (Moneta reports it cancelled, or a grant reaches its end or is removed), stop accepting uploads, keep the encrypted vault for 30 days and then delete its items, revisions and key envelopes, leaving the account. |
 | FR-BL-10 | The app shall, while a subscription has ended, keep working on the device and offer to subscribe again or to move the vault to another remote, showing the date the server deletes it. |
 | FR-BL-11 | The server shall let only the owner grant an account a plan for free, until a date or with no end, and remove a grant. |
-| FR-BL-12 | The server shall end a subscription at once when Paddle notifies a full refund of its first payment. |
-| FR-BL-13 | The web version's host shall serve a public page with the features, the prices, the terms, the refund policy and the privacy notice. |
+| FR-BL-12 | **Removed (#162)** — Moneta decides refunds and disputes, and Mosaic ends a paid subscription only when Moneta reports it ended, whatever the cause (FR-BL-04, FR-BL-09). |
+| FR-BL-13 | The web version's host shall serve a public page with the features, the prices, the terms, the refund policy and the privacy notice; the terms and the privacy notice shall name the Owner as the seller, Stripe as the processor of card payments and Moneta as the Owner's own billing system, and name no merchant of record, and the refund policy shall state Moneta's refund rules (BR-68). The wording is the Owner's to approve. |
 | FR-BL-14 | The server shall run without payments when its configuration disables them, taking storage and item limits from its configuration, and the app shall then show no plans. |
+| FR-BL-15 | The app shall say that a past-due subscription's payment is late, uploads going on. While Moneta holds a subscription suspended, the server shall refuse uploads, schedule nothing for deletion and still count the subscription as live, refusing a new checkout and a grant, and the app shall say the payment is overdue and open Moneta's customer area to pay it; syncing resumes once Moneta reports it paid. |
+| FR-BL-16 | The server shall, when a cancelled subscription is still not ended a day past its period end, read it back from Moneta and apply what Moneta answers. |
 
 ---
 
@@ -480,7 +482,7 @@ erDiagram
     ACCOUNT ||--o{ PAIRING : starts
     DEVICE ||--o{ PAIRING : creates
     ACCOUNT ||--o| SUBSCRIPTION : has
-    PADDLE_NOTIFICATION }o--o| SUBSCRIPTION : changes
+    BILLING_EVENT }o--o| SUBSCRIPTION : changes
 ```
 
 App, CLI included (each device, SQLite; every record syncs as one item):
@@ -514,7 +516,7 @@ erDiagram
 | Field | Type | Constraints | Description |
 | --- | --- | --- | --- |
 | Id | bigint | Primary key | Internal key |
-| PublicId | uuid | Required, unique | Exposed identifier; the only account data passed to Paddle, as the checkout's `custom_data.mosaic_account_id` |
+| PublicId | uuid | Required, unique | Exposed identifier; the only account data passed to Moneta, as the checkout's reference, with its proof in the checkout's metadata |
 | HeimdallIdentityId | uuid | Required, unique | Heimdall's public identity UUID |
 | Name | text | Optional | The identity's name, copied from Heimdall at each sign-in (FR-AC-14) |
 | Email | text | Optional | The identity's email, copied from Heimdall at each sign-in (FR-AC-14, FR-BL-11) |
@@ -641,31 +643,26 @@ verify and are shown as "<name> (before the move)", while the moving device sign
 | PairingKey | table | One row per sealed key, cascading from the pairing; cleared when claimed | The vault key, or the chosen projects' content keys, sealed to the requester; a full device receives only the vault key and unwraps the content keys from the server |
 | ExpiresAt | timestamptz | Required | Created time plus the configured lifetime |
 
-### 4.9 Subscription and PaddleNotification (server)
+### 4.9 Subscription and BillingEvent (server)
 
 | Field | Type | Constraints | Description |
 | --- | --- | --- | --- |
 | Subscription.Id | bigint | Primary key | Internal key |
 | Subscription.AccountId | bigint | Required, FK, unique | At most one per account |
-| Subscription.Source | enum | `Paddle` or `Grant` | A grant is refused while a paid subscription is active |
+| Subscription.Source | enum | `Paid` or `Grant` | `Paid` through Moneta; a grant is refused while a paid subscription is live, an unpaid one included |
 | Subscription.Plan | enum | `Sync`, `SyncPlus` or `SyncPro` | Storage and item limits from §4.9.1 |
 | Subscription.Period | enum | `Monthly` or `Yearly`; none for a grant | |
-| Subscription.Status | enum | `Active`, `PastDue`, `Cancelled`, `Ended` | `Cancelled` keeps the plan until `CurrentPeriodEndsAt` |
-| Subscription.PaysWithPix | boolean | Required | Upgrades then wait for the renewal |
-| Subscription.PaddleSubscriptionId, PaddleCustomerId | text | Set for `Paddle` | |
-| Subscription.CurrentPeriodEndsAt | timestamptz | Set for `Paddle`; for a grant, its end date if any | |
-| Subscription.ScheduledPlan, ScheduledPeriod | enum | Optional | A change waiting for the renewal: a smaller plan, a shorter period, or any change paid with Pix |
+| Subscription.Status | enum | `Active`, `PastDue`, `Unpaid`, `Cancelled`, `Ended` | Set from Moneta's state as §4.9.2 maps it; `Cancelled` keeps the plan until `CurrentPeriodEndsAt` |
+| Subscription.ProviderSubscriptionId, ProviderCustomerId | text | Set for `Paid` | Moneta's subscription and customer ids |
+| Subscription.CurrentPeriodEndsAt | timestamptz | Set for `Paid`; for a grant, its end date if any | For a cancelled subscription, the end it is expected to reach |
+| Subscription.ScheduledPlan, ScheduledPeriod | enum | Optional | A change sent through Mosaic that Moneta holds for the renewal: a shorter period, or a smaller plan on the same period |
 | Subscription.ScheduledAt | timestamptz | Optional | The renewal the scheduled change waits for |
-| Subscription.ScheduledSentAt | timestamptz | Optional | When Paddle may have been told the scheduled price; Paddle's notification of it is held until the renewal |
-| Subscription.FirstPaidAt | timestamptz | Optional | Starts the 14-day refund window |
-| Subscription.UpdatedAt | timestamptz | Required | Concurrency token: concurrent notifications retry |
-| Subscription.FirstTransactionId | text | Optional, written once | The first payment's transaction, the only one whose full refund ends the subscription |
-| Subscription.LastEventAt, LastPaymentAt | timestamptz | Optional | The `occurred_at` of the last notification applied, and the last payment's time: older ones are skipped |
-| Subscription.PaddleCancelPending | boolean | Required | Set when the server must still cancel the subscription in Paddle; the daily job retries |
-| PaddleNotification.Id | bigint | Primary key | Internal key |
-| PaddleNotification.NotificationId | text | Required, unique | Paddle's identifier; a repeated notification is ignored |
-| PaddleNotification.EventType | text | Required | |
-| PaddleNotification.OccurredAt, ProcessedAt | timestamptz | Required | Notifications are applied in `OccurredAt` order per subscription |
+| Subscription.UpdatedAt | timestamptz | Required | Concurrency token: concurrent events retry |
+| Subscription.LastEventAt | timestamptz | Optional | When the last event applied occurred: older ones are skipped |
+| BillingEvent.Id | bigint | Primary key | Internal key |
+| BillingEvent.EventId | text | Required, unique | Moneta's event identifier; a repeated event is ignored |
+| BillingEvent.EventType | text | Required | |
+| BillingEvent.OccurredAt, ProcessedAt | timestamptz | Required | Events are applied in `OccurredAt` order per subscription |
 
 #### 4.9.1 Plans
 
@@ -675,9 +672,29 @@ verify and are shown as "<name> (before the move)", while the moving device sign
 | Sync Plus | 10 GB | 200 MB | $8 / R$39,90 | $80 / R$399,00 |
 | Sync Pro | 100 GB | 200 MB | $15 / R$74,90 | $150 / R$749,00 |
 
-Prices live in Paddle's catalog; the server maps Paddle's price identifiers to plans through its
-configuration (see the [Operations & Infrastructure Document](Operations%20%26%20Infrastructure%20Document.md)).
-USD prices are before tax.
+Prices live in Moneta's catalogue, each with its amount in BRL and in USD; the prices above are those amounts.
+The server maps Moneta's price ids to plans through its configuration (see the [Operations & Infrastructure
+Document](Operations%20%26%20Infrastructure%20Document.md)) and reads the amounts from Moneta. Moneta's checkout
+settles which currency applies, from the billing country.
+
+#### 4.9.2 Subscription status
+
+The server keeps a paid subscription's status from Moneta's events, read through `ArturRios.Billing.Moneta`, which
+reports Moneta's states as `ArturRios.Billing`'s neutral ones. Moneta decides everything about payment: renewals,
+retries, suspension, cancellation for non-payment, refunds and disputes. Mosaic ends a paid subscription only when
+Moneta reports it ended, whatever the cause; a cancelled subscription still not ended a day past its period end is
+read back from Moneta by the daily job, which applies what Moneta answers (FR-BL-16).
+
+| Moneta's state (neutral state) | Mosaic's status | Uploads | What the apps say |
+| --- | --- | --- | --- |
+| Active (Active) | `Active` | Accepted, within the plan | The plan and its renewal date |
+| PastDue (PastDue), while Moneta retries the renewal | `PastDue` | Accepted | The payment is late |
+| Suspended (Unpaid) | `Unpaid` | Refused; nothing is scheduled for deletion | The payment is overdue, and how to pay it in Moneta's customer area (UC-74); once Moneta reports it paid, back to Active, syncing resumes |
+| Active, cancelled at the end of the period | `Cancelled` | Accepted until the period ends | Cancelled, and active until the period ends; then ended when Moneta reports it (UC-76) |
+| Canceled (Canceled), ended now | `Ended` | Refused; the vault's 30 days start (UC-76) | Syncing stopped, and the date the server deletes the vault |
+| None: a grant (UC-77) is Mosaic's own | `Active`, then `Ended` at its end date or removal | Accepted until it ends | Granted by the server's owner, with its end date or no end |
+
+Mosaic sells no trial; a state the package reports as Unknown changes nothing.
 
 ### 4.10 Project, BoardColumn, IssueCounter and View (app)
 
@@ -958,15 +975,15 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
-| GET | `/api/server` | Whether payments are enabled, and the plans with their storage, item size and prices in cents of USD (before tax) and BRL; with payments disabled, no plans and the server's limits instead, null where there is none; with payments enabled, Paddle's environment and public client token for the checkout page (anonymous, cached for five minutes) | FR-BL-01, FR-BL-14 |
-| GET | `/api/subscription` | The account's subscription (source, plan, period, status, whether uploads are accepted, period end, scheduled change, Pix), its first payment, the vault's deletion date (`vaultDeletesAt`, shown as soon as the subscription is past its end) and the date it was deleted (`vaultDeletedAt`), and the stored bytes with the limits; full devices only, never cached | FR-BL-05 through FR-BL-10 |
-| POST | `/api/subscription/checkout` | Start a Paddle checkout for a plan and period, carrying only the account's public identifier, and answer its transaction and link; full devices only, refused while a subscription or grant accepts uploads, 20 an hour per account | FR-BL-03 |
-| POST | `/api/subscription/change/preview` | When a change of plan or period applies and what is charged now and at the renewal, from Paddle's preview; refused as the change would be | FR-BL-05 |
-| POST | `/api/subscription/change` | Apply at once a change that makes nothing smaller (at the renewal with Pix), or schedule one that does if the data fits; one change at a time, 30 an hour per account with previews and keeps | FR-BL-05, FR-BL-06 |
-| DELETE | `/api/subscription/change` | Clear a scheduled change, telling Paddle the current price back if it had been told | FR-BL-06 |
-| POST | `/api/subscription/portal` | A new session of Paddle's customer portal for the account's Paddle subscription: its overview, cancel and payment-method links, only on Paddle's portal hosts, never stored; 20 an hour per account | FR-BL-08 |
-| POST | `/api/paddle/notifications` | Paddle's signed notifications (anonymous, verified by signature) | FR-BL-04, FR-BL-07, FR-BL-09, FR-BL-12 |
-| POST | `/api/admin/grants` | Grant an account, named by its email, a plan until a date or with no end (owner only: a full device of the Owner's account, re-authenticated with Heimdall on every call by `{password}` or `{challengeToken, code}`, else 403 `not-owner`); 404 `account-not-found`, 409 `email-ambiguous` or `paid-subscription-live`, 503 `paddle-unavailable` when an ended Paddle subscription cannot be cancelled first; limited per account | FR-BL-11 |
+| GET | `/api/server` | Whether payments are enabled, and the plans with their storage, item size and prices, each plan's as `[{ period, amounts: [{ currency, amount }] }]` in cents of BRL and of USD, read from Moneta's catalogue, kept for an hour and empty until Moneta first answers; Moneta's checkout settles which currency applies. With payments disabled, no plans and the server's limits instead, null where there is none (anonymous, cached for five minutes) | FR-BL-01, FR-BL-14 |
+| GET | `/api/subscription` | The account's subscription (source, plan, period, status, whether uploads are accepted, period end, scheduled change), the vault's deletion date (`vaultDeletesAt`, shown as soon as the subscription is past its end) and the date it was deleted (`vaultDeletedAt`), and the stored bytes with the limits; full devices only, never cached | FR-BL-05 through FR-BL-10 |
+| POST | `/api/subscription/checkout` | Start a Moneta checkout for a plan and period, carrying only the account's public identifier as its reference, and answer the checkout's id and link; full devices only, refused while a grant accepts uploads or a paid subscription is live, an unpaid one included; 20 an hour per account | FR-BL-03, FR-BL-15 |
+| POST | `/api/subscription/change/preview` | When a change of plan or period applies, by Moneta's timing (FR-BL-05), and its new price, without asking Moneta; refused as the change would be | FR-BL-05 |
+| POST | `/api/subscription/change` | Send a change of plan or period to Moneta, which applies it at once or schedules it for the renewal, once the data fits a smaller plan; one change at a time, 30 an hour per account with previews and keeps | FR-BL-05, FR-BL-06 |
+| DELETE | `/api/subscription/change` | Keep the current plan: send the current price to Moneta, which clears its scheduled change, and clear it on the server | FR-BL-06 |
+| POST | `/api/subscription/portal` | A new session link to Moneta's customer area for the account's Moneta customer, linking back to the app; never stored; 20 an hour per account | FR-BL-08, FR-BL-15 |
+| POST | `/api/billing/events` | Moneta's events, signed under Standard Webhooks (anonymous, verified by `ArturRios.Billing.Moneta`); Moneta sends every event of the Owner's seller, and one that names no Mosaic account is answered and not recorded | FR-BL-04, FR-BL-07, FR-BL-09, FR-BL-15 |
+| POST | `/api/admin/grants` | Grant an account, named by its email, a plan until a date or with no end (owner only: a full device of the Owner's account, re-authenticated with Heimdall on every call by `{password}` or `{challengeToken, code}`, else 403 `not-owner`); 404 `account-not-found`, 409 `email-ambiguous`, or `paid-subscription-live` while a paid subscription is live, an unpaid one included; limited per account | FR-BL-11 |
 | POST | `/api/admin/grants/removal` | Remove an account's grant, ending it now as UC-76 ends any subscription (owner only, re-authenticated as for a grant); 409 `no-grant` | FR-BL-11 |
 
 ### 5.8 Live Updates Hub
@@ -991,12 +1008,12 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 | NFR-02 | Performance | The app shall return full-text search results within 500 ms in a vault of 10,000 notes on a PC. |
 | NFR-03 | Performance | The app shall open to the Today dashboard within 2 seconds on a PC. |
 | NFR-04 | Security | No remote shall store plaintext of any item, name or record; a test inspects the data stored by each remote. |
-| NFR-05 | Security | The system shall carry all traffic between the app, the server, Heimdall, Paddle and the drives over TLS. |
+| NFR-05 | Security | The system shall carry all traffic between the app, the server, Heimdall, Moneta and the drives over TLS. |
 | NFR-06 | Security | The app shall derive keys from the passphrase and the recovery key with Argon2id at parameters stored in each envelope, so they can be raised later. |
 | NFR-07 | Privacy | A remote shall see only identifiers, revision numbers, sizes, change times, trash times, the content key and signing device of each item, and the devices' public keys. |
 | NFR-08 | Security | The server shall rate-limit the anonymous endpoints per address and per account. |
 | NFR-09 | Security | Access tokens shall expire within minutes and renewal tokens be single-use; the lifetimes are configured. |
-| NFR-10 | Security | The system shall never log tokens, passwords, codes, envelopes, keys, encrypted contents, calendar addresses, drive tokens or Paddle notification bodies. |
+| NFR-10 | Security | The system shall never log tokens, passwords, codes, envelopes, keys, encrypted contents, calendar addresses, drive tokens, or Moneta's ids, API key, webhook secret and event bodies. |
 | NFR-11 | Availability | The first release states no availability target for the hosted service; its terms say so. |
 | NFR-12 | Recoverability | The hosted service shall back up PostgreSQL and the storage volume daily, with a written restore procedure. |
 | NFR-13 | Compatibility | A vault shall open unchanged in Obsidian after Mosaic has used it, and an Obsidian vault unchanged in Mosaic. |
@@ -1008,15 +1025,15 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 | NFR-19 | Security | The app shall load no code but its own build: no plugins or other outside code. |
 | NFR-20 | Performance | The CLI shall answer a read command within 1 second on an unlocked, synced PC, syncing within that time when the remote answers in time and otherwise answering from its data and saying so. |
 | NFR-21 | Reliability | A key replacement shall show its progress and resume after an interruption, the app quitting included, until it completes; until then the removed device's session stays ended and no new key is sealed to it. |
-| NFR-22 | Reliability | The server shall apply a Paddle notification within 1 minute of receiving it, and applying the same notification twice shall change nothing. |
-| NFR-23 | Security | The server shall refuse a Paddle notification whose signature does not verify or whose timestamp is more than 5 seconds from the server's clock, answering without changing anything. |
+| NFR-22 | Reliability | The server shall apply a Moneta event within 1 minute of receiving it, and applying the same event twice shall change nothing. |
+| NFR-23 | Security | The server shall refuse a Moneta event whose Standard Webhooks signature does not verify or whose timestamp is more than 5 minutes from the server's clock, as `ArturRios.Billing.Moneta` checks them, answering without changing anything. |
 | NFR-24 | Usability | Every CLI command's JSON output shall keep its shape within a major version, so agents and scripts can rely on it. |
 
 ---
 
 ## 7. Authorization Matrix
 
-| Operation | Anonymous | User (full device) | Agent device | Owner | Paddle |
+| Operation | Anonymous | User (full device) | Agent device | Owner | Moneta |
 | --- | --- | --- | --- | --- | --- |
 | Check an invitation, register, sign in, recover a password | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Read the public page, the privacy notice and the server's plans | ✅ | ✅ | ✅ | ✅ | ❌ |
@@ -1033,8 +1050,8 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 | Upload items | ❌ | ⚠️ own items, within the plan | ⚠️ its projects' items, within the plan | ⚠️ own items, within the plan | ❌ |
 | Delete items permanently | ❌ | ⚠️ own items | ❌ | ⚠️ own items | ❌ |
 | Fetch a calendar feed through the pass-through | ❌ | ✅ | ❌ | ✅ | ❌ |
-| Subscribe, change the plan, open the customer portal | ❌ | ⚠️ own account | ❌ | ⚠️ own account | ❌ |
-| Send payment notifications | ❌ | ❌ | ❌ | ❌ | ⚠️ signed |
+| Subscribe, change the plan, open the customer area | ❌ | ⚠️ own account | ❌ | ⚠️ own account | ❌ |
+| Send billing events | ❌ | ❌ | ❌ | ❌ | ⚠️ signed |
 | Grant or remove a plan | ❌ | ❌ | ❌ | ✅ | ❌ |
 | Send invitations | ❌ | ❌ | ❌ | ⚠️ in Heimdall, not in Mosaic | ❌ |
 
@@ -1140,7 +1157,7 @@ flowchart TD
 | F-16 Command-line interface | FR-CL-01 through FR-CL-11 |
 | F-17 Agent devices | FR-CL-12, FR-DV-05, FR-DV-06, FR-SY-20 through FR-SY-22, FR-RM-06 |
 | F-18 Ways to keep the data | FR-RM-01 through FR-RM-07, FR-SY-24 through FR-SY-26, FR-DV-07 through FR-DV-09, FR-TR-07 |
-| F-19 Paid hosting | FR-BL-01 through FR-BL-14 |
+| F-19 Paid hosting | FR-BL-01 through FR-BL-11, FR-BL-13 through FR-BL-16 |
 
 | Business Rule | Realized by |
 | --- | --- |
@@ -1210,6 +1227,7 @@ flowchart TD
 | BR-64 | FR-BL-06, FR-BL-07 |
 | BR-65 | FR-BL-09, FR-BL-10 |
 | BR-66 | FR-BL-11 |
-| BR-67 | FR-BL-03, FR-BL-04, FR-BL-08, NFR-23 |
-| BR-68 | FR-BL-08, FR-BL-12, FR-BL-13 |
+| BR-67 | FR-BL-03, FR-BL-04, FR-BL-08, FR-BL-16, NFR-23 |
+| BR-68 | FR-BL-08, FR-BL-13 |
 | BR-69 | FR-BL-14 |
+| BR-70 | FR-BL-02, FR-BL-15 |

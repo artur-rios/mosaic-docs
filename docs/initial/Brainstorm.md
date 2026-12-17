@@ -415,6 +415,8 @@ The plans, each monthly or yearly, the yearly price being ten months:
   Apple Pay, Google Pay and Pix, and charges only per sale. Checkout and the
   customer portal are Paddle's own pages, so Mosaic never sees card details;
   the server learns about payments from Paddle's signed notifications.
+  (*2026-12-17*: payments moved from Paddle to Moneta, the owner's own
+  billing engine on Stripe; see #162.)
 - **A self-hosted server has no payments**: it is configured without them.
 
 ## Inspiration

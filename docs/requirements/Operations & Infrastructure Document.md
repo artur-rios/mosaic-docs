@@ -24,7 +24,7 @@ duplicated. Every `IR-xx` requirement below is part of the foundation issue's De
 - Health endpoints.
 - Heimdall's scope configuration for Mosaic.
 - Environments, CI, deployment, releases, self-hosting and backups.
-- The accounts the Owner sets up outside the code: Paddle, Dropbox and Microsoft.
+- The accounts the Owner sets up outside the code: Mosaic's integration in Moneta, Dropbox and Microsoft.
 
 ---
 
@@ -34,8 +34,8 @@ duplicated. Every `IR-xx` requirement below is part of the foundation issue's De
 
 `mosaic-api` is an ASP.NET Core solution built like Heimdall: a layered DDD and CQRS structure in which
 controllers and the SignalR hub dispatch commands and queries through the mediator to handlers that return
-`DataOutput`, over EF Core and PostgreSQL, with a storage interface for encrypted contents and a typed client
-for Heimdall and one for Paddle. `mosaic-ui` is an npm workspace: a shared core holding the domain,
+`DataOutput`, over EF Core and PostgreSQL, with a storage interface for encrypted contents, a typed client
+for Heimdall, and Moneta's billing provider. `mosaic-ui` is an npm workspace: a shared core holding the domain,
 encryption, sync and remotes; the app, a Vite and React app wrapped by Tauri for Windows, Linux and Android
 and served as a progressive web app; and the CLI, a Node.js program packaged as a single executable for Linux
 and Windows. The core reaches storage, secure storage, notifications and its remote only through interfaces,
@@ -69,7 +69,7 @@ graph TD
         SH[Shared]
         DOM[Domain]
         DATA[Data<br/>EF Core]
-        INF[Infrastructure<br/>Heimdall and Paddle clients, storage,<br/>feed fetcher, purge and subscription jobs]
+        INF[Infrastructure<br/>Heimdall client, Moneta billing provider,<br/>storage, feed fetcher, purge and subscription jobs]
     end
 
     DR[(Dropbox, OneDrive<br/>or a local folder)]
@@ -182,7 +182,7 @@ mosaic-docs/
 | IR-04 | `mosaic-api` shall authenticate device sessions with its own signed tokens, and reach Heimdall through one typed client that disables redirects, bounds each response's size and time, never logs bodies, and fails closed. |
 | IR-05 | `mosaic-api` shall store encrypted contents through a storage interface whose first implementation writes to the configured volume path. |
 | IR-06 | `mosaic-api` shall rate-limit the anonymous endpoints per address and per target, with limits from configuration. |
-| IR-07 | `mosaic-api` shall run, as hosted background jobs once a day, the Trash purge, the end of subscriptions past their period, telling Paddle of the changes scheduled for a renewal three days ahead, the downgrade warnings, and the deletion of vaults kept 30 days after their subscription ended. |
+| IR-07 | `mosaic-api` shall run, as hosted background jobs once a day, the Trash purge, the end of grants past their end date, the reading back from Moneta of cancelled subscriptions still not ended a day past their period, the downgrade warnings, and the deletion of vaults kept 30 days after their subscription ended. |
 | IR-08 | `mosaic-api` shall serve `/healthcheck`, `/api/about` and, on the private metrics port, `/metrics` and `/internal/health` (§5). |
 | IR-09 | `mosaic-api` shall build a Docker image from its Dockerfile, and ship a Docker Compose file that runs it next to Heimdall and PostgreSQL for self-hosting, with an example environment file. |
 | IR-10 | `mosaic-api` shall have the test projects of the Testing Specification, a coverage gate at 90% merged line coverage, and a `yggdrasil.yml` defining the checks `test` and `docker`. |
@@ -198,8 +198,8 @@ mosaic-docs/
 | IR-20 | The hosted service shall back up PostgreSQL and the storage volume daily, with a written restore procedure tested once before the first release. |
 | IR-21 | Both code repositories shall have Renovate, a CHANGELOG with an `[Unreleased]` section, a CONTRIBUTING.md with the branch, pull request and release flow, a LICENSE and a README. |
 | IR-22 | yggdrasil's catalog shall define a `mosaic` system with the applications `mosaic-api` (host `mosaic-api`) and `mosaic-ui` (host `mosaic`), in the development, homologation and production environments, production behind an approval; the catalog change is the Owner's to merge. |
-| IR-23 | `mosaic-api` shall reach Paddle Billing through one typed client, and receive Paddle's notifications on an anonymous endpoint that verifies their signature and timestamp before anything else, records each notification once, and is turned off with payments. |
-| IR-24 | `mosaic-api` shall run without payments unless `MOSAIC_PAYMENTS_ENABLED` is true, taking its limits from configuration, and refuse to start with payments enabled but a Paddle setting missing. |
+| IR-23 | `mosaic-api` shall reach Moneta only through `ArturRios.Billing`'s `IBillingProvider`, registered by `ArturRios.Billing.Moneta`'s `AddMonetaBilling` under the `MOSAIC` prefix, and receive Moneta's events on an anonymous endpoint that has the provider verify their signature and timestamp before anything else, records each event once, and is turned off with payments. |
+| IR-24 | `mosaic-api` shall run without payments unless `MOSAIC_PAYMENTS_ENABLED` is true, taking its limits from configuration, and refuse to start with payments enabled but a Moneta setting missing or malformed, or a plan missing from the price map. |
 | IR-25 | `mosaic-ui`'s CLI shall build as a Node.js single executable application for Linux and Windows through one npm script, used by the `cli` check and the release build. |
 
 ### 2.5 Owner Tasks
@@ -207,22 +207,27 @@ mosaic-docs/
 These are the Owner's, outside the code; the foundation issue lists them so that each is done before the
 use case that needs it.
 
-- Create the Paddle account, with a sandbox for development and homologation and a live account for
-  production; submit the domain and the public page for Paddle's review; create the products and the six
-  prices of the plans (§4.9.1 of the
-  [System Requirements Document](System%20Requirements%20Document.md#491-plans)), each with its BRL price;
-  set the default payment link to the web host's `/checkout` page, on the approved domain; and add the API key and
-  the notification secret to Jenkins. Before the hosted service opens, check in the sandbox that a change from yearly
-  to monthly scheduled for the renewal leaves Paddle with the monthly price, the yearly renewal date and nothing
-  billed (`mosaic-api`'s README, *Changing the plan*); and open one customer portal link in the sandbox to confirm
-  its host is `sandbox-customer-portal.paddle.com`, the only sandbox portal host the server accepts.
+- In the Owner's Moneta seller, the one Heimdall and Fortuna bill through too, create Mosaic's integration under
+  *Integrations* in each Moneta environment Mosaic uses (development, homologation and production). Create its API
+  key, and set its webhook endpoint to `mosaic-api`'s `POST /api/billing/events` in the same environment; Moneta
+  shows the key and the signing secret in full only once, so add them to Jenkins at once as
+  `MOSAIC_MONETA_API_KEY` and `MOSAIC_MONETA_WEBHOOK_SECRET`.
+- In Moneta's catalogue, create Mosaic's three plans (§4.9.1 of the
+  [System Requirements Document](System%20Requirements%20Document.md#491-plans)), each with a monthly and a
+  yearly price carrying both its BRL and its USD amount. The seller area does not show price ids: list them with
+  the integration's key through Moneta's App API, `GET /api/v1/products`, and set `MOSAIC_MONETA_PRICE_IDS` from
+  them.
+- Before production, run the homologation trial against Moneta's homologation environment, where Stripe is in
+  test mode: a full checkout from the app, a renewal or a plan change, and a cancellation, end to end, each
+  reaching `mosaic-api` as Moneta's event and showing in the app.
 - Register the Dropbox app with access to its app folder only, and apply for production status once it
   reaches 50 users.
 - Register the Microsoft app for OneDrive with access to its app folder only, and decide whether to have it
   verified as a publisher, which is free but needs a partner account and a domain.
 - Create Dropbox and OneDrive test accounts for the optional `drives` check, and add their credentials to
   Jenkins.
-- See an accountant in Brazil about invoicing Paddle's payouts and the tax regime before the first sale.
+- See an accountant in Brazil about declaring the income of the sales, which the Owner makes as the seller, and
+  the tax regime before the first sale.
 
 ---
 
@@ -240,13 +245,13 @@ environment, never from a committed file.
 | Device sessions | `MOSAIC_AUTH_SIGNING_KEY` (secret), `MOSAIC_AUTH_SIGNING_KEY_PREVIOUS` (secret, optional), `MOSAIC_AUTH_ISSUER`, `MOSAIC_AUTH_AUDIENCE`, `MOSAIC_AUTH_ACCESS_TOKEN_SECONDS`, `MOSAIC_AUTH_RENEWAL_TOKEN_DAYS` | The previous key lets a rotation keep sessions alive |
 | Limits | `MOSAIC_QUOTA_ACCOUNT_BYTES`, `MOSAIC_QUOTA_ITEM_BYTES` | Used only when payments are disabled; unset means no limit, for self-hosters. With payments, the plan's limits apply |
 | Payments | `MOSAIC_PAYMENTS_ENABLED` | `false` by default; `true` only on the hosted service |
-| Paddle | `MOSAIC_PADDLE_ENVIRONMENT` (`sandbox` or `production`), `MOSAIC_PADDLE_API_KEY` (secret), `MOSAIC_PADDLE_NOTIFICATION_SECRET` (secret), `MOSAIC_PADDLE_CLIENT_TOKEN` | Required when payments are enabled; the sandbox in development and homologation, live in production. The client token is public and passed to the app for the checkout |
-| Plan prices | `MOSAIC_PADDLE_PRICE_<PLAN>_<PERIOD>`, such as `MOSAIC_PADDLE_PRICE_SYNCPLUS_YEARLY` | Paddle's price identifier of each plan and period |
+| Moneta | `MOSAIC_MONETA_BASE_URL`, `MOSAIC_MONETA_API_KEY` (secret), `MOSAIC_MONETA_WEBHOOK_SECRET` (secret), `MOSAIC_MONETA_SUCCESS_URL`, `MOSAIC_MONETA_CANCEL_URL`, `MOSAIC_MONETA_RETURN_URL` (optional) | Required when payments are enabled, all but the return address, and read by `ArturRios.Billing.Moneta` under Mosaic's prefix. The base URL is Moneta's API address in the environment: its development environment in development, its homologation environment (Stripe's test mode) in homologation, production in production; `https`, or `http` on localhost. The API key and the webhook secret (`whsec_…`) are those of Mosaic's integration in that environment. The success and cancel addresses are where Moneta's checkout sends the User after paying or leaving, and the return address is where Moneta's customer area links back to; without it, the customer area has no way back to the app |
+| Plan prices | `MOSAIC_MONETA_PRICE_IDS` | The price map: each plan's code (`sync`, `syncplus`, `syncpro`) to its monthly and yearly Moneta price ids, as `plan:monthlyPriceId:yearlyPriceId` entries, comma-separated; every plan of §4.9.1 must be in it, else the server refuses to start. Mosaic uses no coupons, so `MOSAIC_MONETA_COUPON_IDS` is not set |
 | Subscriptions | `MOSAIC_SUBSCRIPTION_VAULT_RETENTION_DAYS`, `MOSAIC_SUBSCRIPTION_DOWNGRADE_WARNING_DAYS` | 30, and 7 days before a renewal |
 | Pairing | `MOSAIC_PAIRING_LIFETIME_SECONDS` | How long a QR code and its typed code work |
 | Trash | `MOSAIC_TRASH_RETENTION_DAYS` | 30; keep it at 30, the days left the apps show in the Trash (FR-TR-02) count 30 |
-| Calendar pass-through | `MOSAIC_CALENDAR_FEED_MAX_BYTES`, `MOSAIC_CALENDAR_FEED_TIMEOUT_SECONDS`, `MOSAIC_CALENDAR_FEED_TEST_HOSTS` | Bounds on each fetch: 10 MiB and 20 seconds, the installed apps' own. The test hosts skip the private-network check for the end-to-end tests' feed, honoured only in the `E2E` environment; in any other the server refuses to start. So is `MOSAIC_PADDLE_TEST_API_URL`, the end-to-end tests' fake Paddle |
-| Rate limits | `MOSAIC_RATE_LIMIT_*` | Per address and per target on the anonymous endpoints; per account on the calendar pass-through (`MOSAIC_RATE_LIMIT_CALENDAR_FEED_*`, 60 an hour) on checkouts (`MOSAIC_RATE_LIMIT_CHECKOUT_*`, 20 an hour) on plan changes, previews and keeps included (`MOSAIC_RATE_LIMIT_PLAN_CHANGE_*`, 30 an hour) and on portal sessions (`MOSAIC_RATE_LIMIT_PORTAL_*`, 20 an hour) |
+| Calendar pass-through | `MOSAIC_CALENDAR_FEED_MAX_BYTES`, `MOSAIC_CALENDAR_FEED_TIMEOUT_SECONDS`, `MOSAIC_CALENDAR_FEED_TEST_HOSTS` | Bounds on each fetch: 10 MiB and 20 seconds, the installed apps' own. The test hosts skip the private-network check for the end-to-end tests' feed, honoured only in the `E2E` environment; in any other the server refuses to start. So is `MOSAIC_MONETA_TEST_API_URL`, the end-to-end tests' fake Moneta |
+| Rate limits | `MOSAIC_RATE_LIMIT_*` | Per address and per target on the anonymous endpoints, Moneta's events included (`MOSAIC_RATE_LIMIT_BILLING_EVENTS_*`); per account on the calendar pass-through (`MOSAIC_RATE_LIMIT_CALENDAR_FEED_*`, 60 an hour) on checkouts (`MOSAIC_RATE_LIMIT_CHECKOUT_*`, 20 an hour) on plan changes, previews and keeps included (`MOSAIC_RATE_LIMIT_PLAN_CHANGE_*`, 30 an hour) and on customer-area links (`MOSAIC_RATE_LIMIT_PORTAL_*`, 20 an hour) |
 | Web | `MOSAIC_CORS_ORIGINS` | The web version's origins |
 | Logging | `MOSAIC_LOG_PATH`, `MOSAIC_LOG_RETENTION_DAYS` | |
 | Metrics | `MOSAIC_METRICS_PORT` | 9464, never published |
@@ -268,8 +273,8 @@ update manifest are Jenkins credentials bound only on the release build.
 | Destination | Console, collected by the host's Loki, and the rolling files under `MOSAIC_LOG_PATH` |
 | Levels | Information for requests and jobs, Warning for refused requests and Heimdall failures, Error for unexpected failures |
 | Correlation | Each request's trace identifier in every line |
-| Metrics | ASP.NET Core, HTTP client, runtime, EF Core and Npgsql meters, plus Mosaic's own: uploads, conflicts, quota refusals, refusals to agent devices, hub connections, purged items, subscriptions by plan and status, Paddle notifications applied and refused; scraped by Prometheus |
-| Never logged | Tokens, passwords, two-factor and recovery codes, pairing codes, envelopes, keys, signatures, encrypted contents, invitation codes, calendar addresses, request and response bodies of the Heimdall and Paddle clients, and Paddle notification bodies |
+| Metrics | ASP.NET Core, HTTP client, runtime, EF Core and Npgsql meters, plus Mosaic's own: uploads, conflicts, quota refusals, refusals to agent devices, hub connections, purged items, subscriptions by plan and status, Moneta's events applied and refused (`mosaic.billing.events`); scraped by Prometheus |
+| Never logged | Tokens, passwords, two-factor and recovery codes, pairing codes, envelopes, keys, signatures, encrypted contents, invitation codes, calendar addresses, request and response bodies of the Heimdall client, and Moneta's ids, API key, webhook secret and event bodies |
 
 The app and the CLI keep a local diagnostic log of sync errors for the sync state; it never contains
 decrypted content, keys or drive tokens.
@@ -284,7 +289,7 @@ decrypted content, keys or drive tokens.
 | --- | --- | --- |
 | `GET /healthcheck` (`mosaic-api`, public port) | Liveness and readiness: the database and the storage volume answer | Public |
 | `GET /api/about` (`mosaic-api`) | The running version | Public |
-| `GET /internal/health` (`mosaic-api`, metrics port) | Detailed health, Heimdall's and, with payments, Paddle's reachability included | Private port only |
+| `GET /internal/health` (`mosaic-api`, metrics port) | Detailed health, Heimdall's and, with payments, Moneta's reachability (the `billing` check) included | Private port only |
 | `GET /metrics` (`mosaic-api`, metrics port) | Prometheus metrics | Private port only |
 | `GET /healthz` (`mosaic-ui` web image) | The static server is up | Public |
 
@@ -309,9 +314,9 @@ failing Heimdall makes the server degraded, not unhealthy: signed-in devices kee
 | Environment | Purpose | Differences |
 | --- | --- | --- |
 | Local | Development on a workstation | `mosaic-api` with a local PostgreSQL container and a fake Heimdall or a local Heimdall; the app against it with `npm run dev` or `tauri dev` |
-| Development | Integration of `develop` | Deployed by Jenkins on every push to `develop`; hosts `mosaic-dev` and `mosaic-api-dev`; on demand, like the owner's other development environments; Heimdall's development scope; Paddle's sandbox |
-| Homologation | Release candidates | Deployed from `release/*`; hosts `mosaic-hml` and `mosaic-api-hml`; Heimdall's homologation scope; Paddle's sandbox |
-| Production | The hosted service | Deployed from a release after the Owner's approval; hosts `mosaic` and `mosaic-api`; payments on with Paddle's live account; daily backups |
+| Development | Integration of `develop` | Deployed by Jenkins on every push to `develop`; hosts `mosaic-dev` and `mosaic-api-dev`; on demand, like the owner's other development environments; Heimdall's development scope; Moneta's development environment |
+| Homologation | Release candidates | Deployed from `release/*`; hosts `mosaic-hml` and `mosaic-api-hml`; Heimdall's homologation scope; Moneta's homologation environment, Stripe in test mode |
+| Production | The hosted service | Deployed from a release after the Owner's approval; hosts `mosaic` and `mosaic-api`; payments on with Moneta's production environment; daily backups |
 | Self-hosted | Someone else's server | The Compose file, building the images from a release's source, their own Heimdall and PostgreSQL; payments off; limits off unless configured |
 
 All hosted environments run on the owner's Application Server through yggdrasil, under its domain.

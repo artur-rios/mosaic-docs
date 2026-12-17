@@ -14,7 +14,7 @@ one paid part of Mosaic. Whatever carries the data cannot read it.
 
 The product is three repositories: `mosaic-ui`, a workspace holding the app for every platform (TypeScript,
 React and Tauri 2) and the CLI, which share one core; `mosaic-api`, the sync server (ASP.NET Core and
-PostgreSQL), which relies on Heimdall for identity and Paddle for payments; and `mosaic-docs`, the home of
+PostgreSQL), which relies on Heimdall for identity and Moneta for payments; and `mosaic-docs`, the home of
 these specifications and of the backlog. The original idea and every decision taken while refining it are
 in the [Brainstorm](Brainstorm.md).
 
@@ -41,7 +41,7 @@ an agent can be given a project without being given the rest.
 | **Owner** | The project owner, as the Scope Admin of Mosaic's scope in Heimdall | Runs and sells the hosted service, sends invitations and grants plans |
 | **Self-hoster** | A person or team running their own server from the published Docker image | Operates the server, Heimdall and PostgreSQL, without payments; stores vaults without being able to read them |
 | **Heimdall** | The identity service shared by the owner's applications | Registers, signs in (password or Google) and authorizes the accounts of a Mosaic server, and sends invitations |
-| **Paddle** | The merchant of record for the hosted service | Sells the plans, handles taxes, takes payments, and notifies the server |
+| **Moneta** | The owner's own billing engine, charging cards through the owner's Stripe account, the owner being the seller | Holds the plans' prices, takes payments, decides renewals, retries, suspension, cancellation, refunds and disputes, and sends the server signed events |
 | **Dropbox and OneDrive** | The users' own cloud drives | Hold the encrypted vault of users who sync through them |
 | **Calendar providers** | Google, Outlook, iCloud and any service publishing an iCalendar address | Serve the calendars a user subscribes to, read-only |
 
@@ -75,7 +75,7 @@ an agent can be given a project without being given the rest.
 - **A Trash** that keeps deleted items restorable for 30 days.
 - **A full web version**, responsive and installable from the browser, for iPhone and Mac users.
 - **Hosted, paid, or self-hosted**: the same Docker image serves the invite-only, paid hosted service, with
-  plans of 1, 10 and 100 GB sold through Paddle, and anyone who runs their own for free.
+  plans of 1, 10 and 100 GB sold through Moneta, and anyone who runs their own for free.
 
 ## What It Doesn't Do
 

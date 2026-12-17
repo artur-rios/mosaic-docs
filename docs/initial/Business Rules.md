@@ -49,7 +49,7 @@ specification start at BR-41.
 | **Trash item** | A deleted note, drawing, attachment, folder, work item, milestone, project or event, restorable for 30 days |
 | **Revision** | One encrypted version of an item in the remote, identified so that an upload can name the version it was based on |
 | **Plan** | A paid tier of the hosted server: Sync, Sync Plus or Sync Pro, each monthly or yearly |
-| **Subscription** | An account's plan on the hosted server, paid through Paddle or granted by the owner |
+| **Subscription** | An account's plan on the hosted server, paid through Moneta or granted by the owner |
 
 ## Relationships
 
@@ -149,14 +149,15 @@ specification start at BR-41.
 | BR-59 | The CLI is a device of its own, with its own data, and keeps its keys in the system keychain, or, where there is none and the user opts in, in a key file readable only by its user. | The CLI must run where agents run, such as headless servers. |
 | BR-60 | Creating an issue from the CLI waits for its number, and fails offline unless the user asks for a draft. | An agent must be able to refer to the issue it created. |
 | BR-61 | Syncing through the hosted server requires a subscription to a plan; an account without one uses the app on its devices only. | The hosted server is the one paid part of Mosaic. |
-| BR-62 | The plans are Sync (1 GB, items up to 50 MB), Sync Plus (10 GB, 200 MB) and Sync Pro (100 GB, 200 MB), at $4, $8 and $15 a month, or ten times that a year; for Pix, R$19,90, R$39,90 and R$74,90 a month, or ten times that a year. Prices in USD are before tax, which Paddle adds where it is due. There is no free trial. | Everything already works for free on the device and through a drive. |
-| BR-63 | An upgrade applies at once, charging the difference for the rest of the period, except for a subscription paid with Pix, where it applies at the next renewal. | A user who needs more space gets it when they pay. |
-| BR-64 | A downgrade is accepted only when the stored data fits the smaller plan, and applies at the next renewal; if the data has grown past the smaller plan by then, the smaller plan applies anyway, uploads are refused until the data fits, and the user is warned a few days before. | Mosaic never charges more than the plan the user chose. |
+| BR-62 | The plans are Sync (1 GB, items up to 50 MB), Sync Plus (10 GB, 200 MB) and Sync Pro (100 GB, 200 MB), at $4, $8 and $15 a month, or ten times that a year, or R$19,90, R$39,90 and R$74,90 a month, or ten times that a year. The prices are the amounts in Moneta's catalogue, and Moneta's checkout settles which currency applies. There is no free trial. | Everything already works for free on the device and through a drive. |
+| BR-63 | Moneta times a change of plan or period: a bigger plan on the same period, or a longer period, applies at once, charging the prorated difference or crediting the unused time; a shorter period, or a smaller plan on the same period, applies at the next renewal. Payments are by card; Pix comes with a later release of Moneta's. | A user who needs more space gets it when they pay. |
+| BR-64 | A change to a smaller plan is accepted only when the stored data fits it; if the data has grown past the smaller plan by the time Moneta applies it, the smaller plan applies anyway, uploads are refused until the data fits, and the user is warned a few days before. | Mosaic never charges more than the plan the user chose. |
 | BR-65 | When a subscription ends, syncing stops, every device keeps its data, and the server keeps the encrypted vault for 30 days, during which the user can subscribe again or move the vault to another remote; then the server deletes it. | Ending a subscription never loses the user's data. |
 | BR-66 | Only the owner, as Scope Admin of Mosaic's scope, may grant an account a plan for free or remove a grant. | The owner decides who uses the hosted server without paying. |
-| BR-67 | Payments happen only on Paddle's hosted checkout and customer portal; the server changes a subscription only on a Paddle notification whose signature it has verified. | Card details never touch Mosaic, and nobody can fake a payment. |
-| BR-68 | A refund is given on request within 14 days of a subscription's first payment; renewals are not refunded; a cancelled subscription keeps its plan until the end of the period already paid. | Paddle requires a published refund policy. |
+| BR-67 | Payments happen only on Moneta's hosted checkout and customer area, and Moneta decides everything about payment: renewals, retries, suspension, cancellation for non-payment, refunds and disputes. The server changes a paid subscription only on a Moneta event whose signature has been verified, and ends it only when Moneta reports it ended. | Card details never touch Mosaic, nobody can fake a payment, and payment policy lives in one place. |
+| BR-68 | Refunds follow Moneta's rules: a customer may ask in Moneta's customer area, within 7 days of a payment, for its full refund, which Moneta gives at once and which cancels the subscription at once; any other refund is the seller's call in Moneta. A cancelled subscription keeps its plan until the end of the period already paid. | The published refund policy must say what actually happens to a payment. |
 | BR-69 | A self-hosted server has no payments, and its storage and item limits come from its configuration. | Self-hosting is free. |
+| BR-70 | A subscription whose renewal Moneta is still retrying keeps syncing; one Moneta has suspended for an overdue payment stops syncing, with nothing scheduled for deletion, until the bill is paid in Moneta's customer area. | A late payment never costs the user their data, and Moneta alone decides when an unpaid subscription ends. |
 
 ## Validation Constraints
 
@@ -198,8 +199,8 @@ specification start at BR-41.
 | **Agent device** | In its projects only: create and edit tasks, issues and milestones, write comments and edit or delete its own, close and reopen work items, and change views. Never delete, never create a project, never reach anything else |
 | **Owner** (Scope Admin of Mosaic's scope) | Everything a User may in their own vault; send invitations to Mosaic's scope; grant and remove plans |
 | **Self-hoster** | Operate the server, Heimdall and PostgreSQL, and set its limits; never read a vault |
-| **Server** | Store and relay ciphertext and revisions, announce changes, serve agent devices only their projects, enforce plans, quotas and ownership, and apply verified Paddle notifications; never decrypt |
-| **Paddle** | Notify the server of payments, renewals, plan changes and cancellations, with signed notifications |
+| **Server** | Store and relay ciphertext and revisions, announce changes, serve agent devices only their projects, enforce plans, quotas and ownership, and apply verified Moneta events; never decrypt |
+| **Moneta** | Take payments and decide renewals, retries, suspension, cancellation, refunds and disputes; tell the server of each change to a subscription with signed events |
 
 ## Lifecycle
 
@@ -208,8 +209,9 @@ specification start at BR-41.
 - **Account on a Mosaic server**: on the hosted server, an invitation is sent → the person registers
   through Heimdall → subscribes, or is granted a plan → syncs → the subscription ends → after 30 days
   without a new one, the server deletes the vault; closing the account deletes its server data at once.
-- **Subscription**: chosen plan, monthly or yearly → active → upgraded at once (at renewal with Pix) or
-  downgraded at renewal → cancelled, active until the end of the paid period → ended.
+- **Subscription**: chosen plan, monthly or yearly → active → changed at once or at the renewal, as Moneta
+  times it → past due while Moneta retries, and unpaid once it suspends → cancelled, active until the end of
+  the paid period → ended when Moneta reports it.
 - **Device**: joins with the passphrase or a pairing, as a full or an agent device → syncs → removed by
   another full device, or signs itself out, which replaces the keys it held.
 - **Task**: created in a project's first column → moves across columns → done in the last column, which
@@ -244,7 +246,7 @@ specification start at BR-41.
 - Nobody but the owner may send invitations or grant plans in the first release.
 - Events of subscribed calendars must never be edited in Mosaic.
 - No account may read or change another account's data.
-- Card details must never reach Mosaic, and a subscription must never change without a verified Paddle
-  notification.
+- Card details must never reach Mosaic, and a paid subscription must never change without a verified Moneta
+  event.
 - Mosaic must never charge more than the plan the user chose.
 - Mosaic must never load plugins or other outside code.
