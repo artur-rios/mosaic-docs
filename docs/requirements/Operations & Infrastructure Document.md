@@ -194,7 +194,7 @@ mosaic-docs/
 | IR-16 | `mosaic-ui` shall have a `yggdrasil.yml` defining the checks `lint-and-test`, `e2e` (Playwright and the CLI's end-to-end suite), `build-web`, `cli`, `linux`, `windows` and `android`, and an optional `drives` check that runs on release branches only; the file is the Owner's to merge. |
 | IR-17 | `mosaic-ui`'s release build shall attach an NSIS installer, an AppImage, a `.deb`, a signed APK and the `mosaic` executables for Linux and Windows to the Forgejo release, and publish a signed update manifest that the desktop apps check for updates. |
 | IR-18 | `mosaic-ui` shall open Heimdall's password-reset and invitation links in the app on installed platforms (deep links) and on the web version's own pages. |
-| IR-19 | Heimdall shall have a Mosaic scope owned by the Owner, with registration mode `InviteOnly`, Google Sign-In enabled and Mosaic's Google web and desktop client IDs in its deployment-wide `HEIMDALL_GOOGLE_CLIENT_IDS`, and its password-reset and invitation link bases pointing to the web version's pages, documented in `mosaic-api`'s README. |
+| IR-19 | Heimdall shall have a Mosaic scope owned by the Owner, with registration mode `InviteOnly`, Google Sign-In enabled and Mosaic's Google web and desktop client IDs in its deployment-wide `HEIMDALL_GOOGLE_CLIENT_IDS`, its password-reset and invitation link bases pointing to the web version's pages, and its email sender set to Mosaic's own address and name (Heimdall FR-SR-16), so the emails Heimdall sends Mosaic's Users come from Mosaic and never from Heimdall (Heimdall FR-SR-17), documented in `mosaic-api`'s README. Heimdall sends emails to administrators from its own sender, so the Owner's own emails, sign-in codes included, still come from Heimdall. |
 | IR-20 | The hosted service shall back up PostgreSQL and the storage volume daily, with a written restore procedure tested once before the first release. |
 | IR-21 | Both code repositories shall have Renovate, a CHANGELOG with an `[Unreleased]` section, a CONTRIBUTING.md with the branch, pull request and release flow, a LICENSE and a README. |
 | IR-22 | yggdrasil's catalog shall define a `mosaic` system with the applications `mosaic-api` (host `mosaic-api`) and `mosaic-ui` (host `mosaic`), in the development, homologation and production environments, production behind an approval; the catalog change is the Owner's to merge. |
@@ -220,6 +220,12 @@ use case that needs it.
 - Before production, run the homologation trial against Moneta's homologation environment, where Stripe is in
   test mode: a full checkout from the app, a renewal or a plan change, and a cancellation, end to end, each
   reaching `mosaic-api` as Moneta's event and showing in the app.
+- In each environment, let Heimdall send from Mosaic's address (Hermes 1.2.0 and heimdall-api 8.5.0 or later):
+  add it to Heimdall's client in Hermes as `HERMES_CLIENTS__<n>__SENDERS__<i>=Mosaic <mosaic@techcraftsmen.net>`,
+  `<n>` being Heimdall's client and `<i>` the next free sender. Homologation's Mailgun sandbox sends only from its
+  own domain, so use an address of that domain there. Then, as a Heimdall System Admin, set Mosaic's scope sender
+  (`senderName` "Mosaic", `senderAddress` the same address) on the scope's email-links endpoint, or in heimdall-ui;
+  Heimdall refuses an address Hermes does not list for its client (IR-19).
 - Register the Dropbox app with access to its app folder only, and apply for production status once it
   reaches 50 users.
 - Register the Microsoft app for OneDrive with access to its app folder only, and decide whether to have it
