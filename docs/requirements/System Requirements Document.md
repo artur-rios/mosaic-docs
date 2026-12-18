@@ -918,7 +918,7 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 | POST | `/api/auth/2fa/verify` | Complete a two-factor challenge; returns a device session; `owner: true` when the sign-in was the Owner's | FR-AC-04, FR-AC-09 |
 | POST | `/api/auth/2fa/challenge/resend` | Resend a challenge's email code | FR-AC-04 |
 | POST | `/api/auth/google` | Sign in or register with a Google ID token | FR-AC-05, FR-AC-08, FR-AC-09 |
-| POST | `/api/auth/password-recovery` | Request a password-reset email; with `owner: true`, relayed without a scope ID, and Heimdall's email links to its own page (UC-77) | FR-AC-06 |
+| POST | `/api/auth/password-recovery` | Request a password-reset email; with `owner: true`, relayed with Mosaic's scope ID and `scopeAdmin: true` (Heimdall FR-PR-09), so Heimdall's email comes from Mosaic's sender and links to the web version's reset page, as a User's does (UC-04, UC-77) | FR-AC-06 |
 | POST | `/api/auth/password-reset` | Reset the password with the emailed token | FR-AC-06 |
 | POST | `/api/sessions/renew` | Exchange a renewal token for new tokens | FR-AC-10, FR-AC-11 |
 | DELETE | `/api/sessions/current` | Sign out the calling device | FR-AC-13 |
