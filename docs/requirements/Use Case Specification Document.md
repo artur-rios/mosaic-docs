@@ -3369,7 +3369,7 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 | AF-05 | A renewal fails | The subscription shows as past due and the app says the payment is late; syncing continues while Moneta retries |
 | AF-06 | Moneta suspends the subscription | Uploads are refused and nothing is scheduled for deletion; the app says the payment is overdue and how to pay it in Moneta's customer area (UC-74); when Moneta reports it paid, syncing resumes |
 | AF-07 | Moneta cancels the subscription, whatever the cause | A cancellation at the end of the period shows as cancelled until then; one that ends it now ends it (UC-76) |
-| AF-08 | A cancelled subscription is still not ended a day past its period end | The daily job reads it back from Moneta and applies what Moneta answers |
+| AF-08 | A cancelled, past-due or unpaid subscription is still not ended a day past its period end | The daily job reads it back from Moneta and, when Moneta answers that it has ended, ends it (UC-76): a cancelled one at its period end, a past-due or unpaid one then |
 
 > **How it was built.** It was built before UC-72, whose step 4 it is. The account's devices are told
 > `SubscriptionChanged`, and `GET /api/subscription` answers the subscription, its scheduled change, the vault's
@@ -3382,8 +3382,10 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 > `mosaic.billing.events` as `unknown-subscription` and logged without identifiers (AF-04). Moneta's Suspended is
 > stored as Unpaid: uploads are answered 402 with the payment overdue, nothing is scheduled for deletion, and the
 > app pauses syncing without retrying until `SubscriptionChanged` or Sync now, the changes waiting on the device
-> (AF-06); `mosaic sync` exits 8 with `payment-overdue`. The daily `subscription-end` job reads back a cancelled
-> subscription still not ended a day past its period end (AF-08). `/internal/health` has a `billing` check.
+> (AF-06); `mosaic sync` exits 8 with `payment-overdue`. The daily `subscription-end` job reads back a cancelled,
+> past-due or unpaid subscription still not ended a day past its period end (AF-08); the owner asked on 2026-12-18
+> that past-due and unpaid ones be read back too, so a lost event never leaves one paused for good.
+> `/internal/health` has a `billing` check.
 
 ---
 
@@ -3418,7 +3420,7 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 > **How it was built.** One rule decides that a subscription ended, for what `GET /api/subscription` shows, for
 > whether uploads are accepted and for the daily jobs: Moneta reported it cancelled (UC-75), or a grant is past its
 > end. A past-due or unpaid subscription never ends here: Moneta ends it once its retries and its suspension run out,
-> and its event does. The sync status and Account › Plans say syncing stopped, the data stays on the device and the
+> and its event, or the daily read-back of UC-75's AF-08, ends it then. The sync status and Account › Plans say syncing stopped, the data stays on the device and the
 > day the server deletes its copy, with Subscribe again (AF-01) and Move the vault (AF-02), and `mosaic sync` exits 8
 > with `subscription-ended`. On that day the `ended-vault-deletion` job checks again, under the subscription's
 > concurrency token, that no subscription is live, deletes the items, revisions, content keys, envelopes, grants and
