@@ -447,7 +447,7 @@ graph LR
 | FR-BL-13 | The web version's host shall serve a public page with the features, the prices, the terms, the refund policy and the privacy notice; the terms and the privacy notice shall name the Owner as the seller, Stripe as the processor of card payments and Moneta as the Owner's own billing system, and name no merchant of record, and the refund policy shall state Moneta's refund rules (BR-68). The wording is the Owner's to approve. |
 | FR-BL-14 | The server shall run without payments when its configuration disables them, taking storage and item limits from its configuration, and the app shall then show no plans. |
 | FR-BL-15 | The app shall say that a past-due subscription's payment is late, uploads going on. While Moneta holds a subscription suspended, the server shall refuse uploads, schedule nothing for deletion and still count the subscription as live, refusing a new checkout and a grant, and the app shall say the payment is overdue and open Moneta's customer area to pay it; syncing resumes once Moneta reports it paid. |
-| FR-BL-16 | The server shall, when a cancelled subscription is still not ended a day past its period end, read it back from Moneta and apply what Moneta answers. |
+| FR-BL-16 | The server shall, each day, read back from Moneta a paid subscription that is cancelled, past due or unpaid and still not ended a day past its period end, and end it when Moneta answers that it has ended: a cancelled one at its period end, a past-due or unpaid one when it is read back, so the vault's 30 days (FR-BL-09) are never shortened. |
 
 ---
 
@@ -682,8 +682,9 @@ settles which currency applies, from the billing country.
 The server keeps a paid subscription's status from Moneta's events, read through `ArturRios.Billing.Moneta`, which
 reports Moneta's states as `ArturRios.Billing`'s neutral ones. Moneta decides everything about payment: renewals,
 retries, suspension, cancellation for non-payment, refunds and disputes. Mosaic ends a paid subscription only when
-Moneta reports it ended, whatever the cause; a cancelled subscription still not ended a day past its period end is
-read back from Moneta by the daily job, which applies what Moneta answers (FR-BL-16).
+Moneta reports it ended, whatever the cause. In case an event is lost, the daily job reads back from Moneta a
+cancelled, past-due or unpaid subscription still not ended a day past its period end, and ends it when Moneta answers
+that it has ended (FR-BL-16).
 
 | Moneta's state (neutral state) | Mosaic's status | Uploads | What the apps say |
 | --- | --- | --- | --- |
