@@ -221,7 +221,7 @@ use case that needs it.
   test mode: a full checkout from the app, a renewal or a plan change, and a cancellation, end to end, each
   reaching `mosaic-api` as Moneta's event and showing in the app.
 - In each environment, let Heimdall send from Mosaic's address (Hermes 1.2.0 and heimdall-api 8.5.0 or later):
-  add it to Heimdall's client in Hermes as `HERMES_CLIENTS__<n>__SENDERS__<i>=Mosaic <mosaic@techcraftsmen.net>`,
+  add it to Heimdall's client in Hermes as `HERMES_CLIENTS__<n>__SENDERS__<i>=Mosaic <mosaic@mail.techcraftsmen.dev>`,
   `<n>` being Heimdall's client and `<i>` the next free sender. Homologation's Mailgun sandbox sends only from its
   own domain, so use an address of that domain there. Then, as a Heimdall System Admin, set Mosaic's scope sender
   (`senderName` "Mosaic", `senderAddress` the same address) on the scope's email-links endpoint, or in heimdall-ui;
