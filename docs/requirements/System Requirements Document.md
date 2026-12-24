@@ -434,7 +434,7 @@ graph LR
 | --- | --- |
 | FR-BL-01 | The server shall tell the app whether payments are enabled and, when they are, the plans with their storage, item size and prices, monthly and yearly, in BRL and USD as Moneta's catalogue holds them. |
 | FR-BL-02 | The server shall accept uploads on the hosted server only from accounts whose subscription or grant accepts them, as §4.9.2 sets out, and answer the others that a subscription is required, or that its payment is overdue. |
-| FR-BL-03 | The app shall show the plans and open Moneta's hosted checkout for the plan and period chosen, carrying only the account's public identifier, as the checkout's reference with its proof in the checkout's metadata. |
+| FR-BL-03 | The app shall show the plans and open Moneta's hosted checkout for the plan and period chosen, carrying the account's public identifier, as the checkout's reference with its proof in the checkout's metadata, and the account's email when Heimdall verified it, which the checkout then shows and does not let change. Nothing else of the account is passed. |
 | FR-BL-04 | The server shall apply Moneta's `subscription.*` events (created, updated, renewed, past due, suspended, reactivated and cancelled) only once `ArturRios.Billing.Moneta` has verified their signature, each event once and in the order they occurred; it shall answer every other event without acting on it, and an event that names no Mosaic account without recording it. |
 | FR-BL-05 | The server shall send an allowed change of plan or period to Moneta at once and follow Moneta's timing: a bigger plan on the same period applies at once, Moneta charging the prorated difference, and a longer period applies at once, with credit for the unused time; a shorter period, or a smaller plan on the same period, applies at the next renewal. The app shall say when a change applies, and its new price, before confirming, without asking Moneta. Moneta takes cards only; Pix comes with a later release of Moneta's. |
 | FR-BL-06 | The server shall accept a change to a smaller plan only when the account's stored data fits it. A change made in Moneta's customer area is seen only when Moneta applies it, so one scheduled there is neither shown nor warned about beforehand (FR-BL-07). |
@@ -516,10 +516,11 @@ erDiagram
 | Field | Type | Constraints | Description |
 | --- | --- | --- | --- |
 | Id | bigint | Primary key | Internal key |
-| PublicId | uuid | Required, unique | Exposed identifier; the only account data passed to Moneta, as the checkout's reference, with its proof in the checkout's metadata |
+| PublicId | uuid | Required, unique | Exposed identifier; passed to Moneta as the checkout's reference, with its proof in the checkout's metadata (FR-BL-03) |
 | HeimdallIdentityId | uuid | Required, unique | Heimdall's public identity UUID |
 | Name | text | Optional | The identity's name, copied from Heimdall at each sign-in (FR-AC-14) |
-| Email | text | Optional | The identity's email, copied from Heimdall at each sign-in (FR-AC-14, FR-BL-11) |
+| Email | text | Optional | The identity's email, copied from Heimdall at each sign-in (FR-AC-14, FR-BL-11); given to a checkout only when verified (FR-BL-03) |
+| EmailVerified | boolean | Required, false by default | Whether Heimdall had verified the email when it was copied; false without an email (FR-BL-03) |
 | NextRevision | bigint | Required, starts at 1 | The account's revision sequence |
 | StoredBytes | bigint | Required, ≥ 0 | Total size of current revisions |
 | VaultDeletesAt | timestamptz | Set while a subscription has ended | When the server deletes the vault (FR-BL-09) |
@@ -978,7 +979,7 @@ from an agent device to an endpoint outside its rights (§7) is refused.
 | --- | --- | --- | --- |
 | GET | `/api/server` | Whether payments are enabled, and the plans with their storage, item size and prices, each plan's as `[{ period, amounts: [{ currency, amount }] }]` in cents of BRL and of USD, read from Moneta's catalogue, kept for an hour and empty until Moneta first answers; Moneta's checkout settles which currency applies. With payments disabled, no plans and the server's limits instead, null where there is none (anonymous, cached for five minutes) | FR-BL-01, FR-BL-14 |
 | GET | `/api/subscription` | The account's subscription (source, plan, period, status, whether uploads are accepted, period end, scheduled change), the vault's deletion date (`vaultDeletesAt`, shown as soon as the subscription is past its end) and the date it was deleted (`vaultDeletedAt`), and the stored bytes with the limits; full devices only, never cached | FR-BL-05 through FR-BL-10 |
-| POST | `/api/subscription/checkout` | Start a Moneta checkout for a plan and period, carrying only the account's public identifier as its reference, and answer the checkout's id and link; full devices only, refused while a grant accepts uploads or a paid subscription is live, an unpaid one included; 20 an hour per account | FR-BL-03, FR-BL-15 |
+| POST | `/api/subscription/checkout` | Start a Moneta checkout for a plan and period, carrying the account's public identifier as its reference and its email when Heimdall verified it, and answer the checkout's id and link; full devices only, refused while a grant accepts uploads or a paid subscription is live, an unpaid one included; 20 an hour per account | FR-BL-03, FR-BL-15 |
 | POST | `/api/subscription/change/preview` | When a change of plan or period applies, by Moneta's timing (FR-BL-05), and its new price, without asking Moneta; refused as the change would be | FR-BL-05 |
 | POST | `/api/subscription/change` | Send a change of plan or period to Moneta, which applies it at once or schedules it for the renewal, once the data fits a smaller plan; one change at a time, 30 an hour per account with previews and keeps | FR-BL-05, FR-BL-06 |
 | DELETE | `/api/subscription/change` | Keep the current plan: send the current price to Moneta, which clears its scheduled change, and clear it on the server | FR-BL-06 |
