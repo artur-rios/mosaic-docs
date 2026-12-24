@@ -3210,8 +3210,10 @@ version tag is stale; if it does not, the use case stops there and goes back to 
 **Main Flow**
 
 1. The User picks a plan and a period, monthly or yearly.
-2. The server starts a Moneta checkout for that plan and period, carrying only the account's public identifier
-   as its reference, and the app opens Moneta's hosted checkout.
+2. The server starts a Moneta checkout for that plan and period, carrying the account's public identifier as its
+   reference and, when Heimdall verified it, the account's email, which the checkout shows and does not let change;
+   the app opens Moneta's hosted checkout. Without a verified email the User types one there, and an email that is
+   already a Moneta customer's is sent a code to confirm first.
 3. The User pays on Moneta's page by card, in BRL or USD as the billing country settles. Pix comes with a later
    release of Moneta's.
 4. Moneta sends the server its events, which the server applies once their signature is verified (UC-75).
