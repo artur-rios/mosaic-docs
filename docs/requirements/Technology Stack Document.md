@@ -47,7 +47,7 @@ toolchain. Each section says which one a technology belongs to.
 | App native code | **Rust** (Tauri commands) and **Kotlin** (Android plugins) | Only where an official Tauri plugin does not cover a need: the OS keychain commands, Google sign-in's loopback redirect, and the Android Storage Access Framework and Google sign-in plugins |
 | App build | **Vite** with **Node.js LTS** and **npm** workspaces | Node.js LTS is the toolchain the owner's machines install; npm, as in the owner's other Node repositories; one workspace for the core, the app and the CLI |
 | CLI runtime | **Node.js LTS**, packaged as a **single executable application** | Built into Node.js; the `mosaic` executable for Linux and Windows needs no Node.js installed |
-| Server runtime | **.NET 10** (`net10.0`): SDK `10.0.404`, ASP.NET Core runtime `10.0.15` | ASP.NET Core; the Web API uses `Microsoft.NET.Sdk.Web`, libraries `Microsoft.NET.Sdk` |
+| Server runtime | **.NET 10** (`net10.0`): SDK `10.0.405`, ASP.NET Core runtime `10.0.16` | ASP.NET Core; the Web API uses `Microsoft.NET.Sdk.Web`, libraries `Microsoft.NET.Sdk` |
 | Server language | **C# 14** | The framework default, not set explicitly; `Nullable` and `ImplicitUsings` enabled in `Directory.Build.props` |
 
 ---
@@ -60,25 +60,25 @@ toolchain. Each section says which one a technology belongs to.
 | --- | --- | --- | --- |
 | **react**, **react-dom** | `19.3.1` | UI | Component model; Excalidraw is a React component |
 | **@tauri-apps/api** and the official plugins `fs`, `sql`, `http`, `notification`, `dialog`, `deep-link` | `2.13.0`; the plugins `fs` `2.8.0`, `sql` `2.7.0`, `http` `2.10.0`, `notification` `2.8.1`, `dialog` `2.9.0`, `deep-link` `2.6.3` | Shell | Files, SQLite, HTTP, system notifications, folder pickers and the password-reset links on installed apps |
-| **keyring-core** (Rust) with its stores `windows-native-keyring-store`, `dbus-secret-service-keyring-store` and `android-native-keyring-store`, behind three Tauri commands of Mosaic's own | `1.1.0`; `1.1.0`, `1.1.0`, `2.0.0` | Vault | The OS keychain (Windows Credential Manager, Linux Secret Service, Android Keystore): keeps the unlocked vault key and the device session on the device. No community plugin covered all three well, so the commands are Mosaic's; on Linux without a Secret Service the app says so rather than storing the key in plain text |
+| **keyring-core** (Rust) with its stores `windows-native-keyring-store`, `dbus-secret-service-keyring-store` and `android-native-keyring-store`, behind three Tauri commands of Mosaic's own | `1.1.1`; `1.1.0`, `1.1.0`, `2.0.0` | Vault | The OS keychain (Windows Credential Manager, Linux Secret Service, Android Keystore): keeps the unlocked vault key and the device session on the device. No community plugin covered all three well, so the commands are Mosaic's; on Linux without a Secret Service the app says so rather than storing the key in plain text |
 | **vite-plugin-pwa** | `2.0.0`, with workbox-window `7.4.1` | Web | Installable progressive web app with offline caching |
-| **@codemirror/*** and **@lezer/*** | commands `6.11.2`, lang-markdown `6.5.3`, language `6.13.1`, state `6.7.6`, view `6.44.2`; @lezer/common `1.5.7`, highlight `1.2.5`, markdown `1.8.3` | Notes | The editor: live preview and edit mode |
+| **@codemirror/*** and **@lezer/*** | commands `6.11.2`, lang-markdown `6.5.3`, language `6.13.1`, state `6.7.6`, view `6.44.5`; @lezer/common `1.5.7`, highlight `1.2.5`, markdown `1.8.3` | Notes | The editor: live preview and edit mode |
 | **unified**, **remark-parse**, **remark-gfm**, **remark-rehype**, **rehype-react** | unified `11.0.5`, remark-parse `11.0.0`, remark-gfm `4.0.1`, remark-rehype `11.1.2`, rehype-react `8.0.0` | Notes | Read mode rendering, with plugins for wiki links, tags, embeds and diagrams. Raw HTML is dropped, and Mosaic's own rehype plugin keeps only http(s), mailto and in-page links and loads no image from outside the vault (vault images and PDFs are drawn from the vault's bytes, an SVG and a Mermaid diagram only as an image), so no sanitizer package is needed |
 | **pele** | `1.13.0` | Diagrams | Renders Mermaid syntax to SVG, synchronously, isolated behind one rendering module and loaded with the first diagram shown. Links and outside images are off, and the SVG is shown as an image with the theme's colors written in, so it runs and loads nothing |
 | **@excalidraw/excalidraw** | `0.18.1` | Drawings | The drawing canvas and PNG/SVG export, loaded with the first drawing. Its fonts are served by the app, its Mermaid converter is left out, and its libraries, collaboration, AI and embedded websites are off, so it loads nothing from outside. A preview is shown as an image |
 | **ical.js** | `2.2.1` | Calendar | Events' repeat rules (RRULE) and their occurrences; parses subscribed iCalendar feeds, repeating events included |
-| **zustand** | `5.1.0` | State | One small store per feature |
+| **zustand** | `5.1.1` | State | One small store per feature |
 | **drizzle-orm**, **drizzle-kit** | `0.45.4`, `0.31.11` | Storage | Schema, queries and migrations for SQLite on every platform |
 | **@sqlite.org/sqlite-wasm** | `3.54.1-build1` | Web storage | SQLite in WebAssembly over the Origin Private File System |
 | **@microsoft/signalr** | `11.0.0` | Sync | The live connection to `mosaic-api` |
-| **libsodium-wrappers-sumo** (libsodium.js) | `0.8.4` | Core | Argon2id, XChaCha20-Poly1305, X25519 key pairs and sealed boxes to hand keys to devices, and Ed25519 signatures on every change |
+| **libsodium-wrappers-sumo** (libsodium.js) | `0.9.0` | Core | Argon2id, XChaCha20-Poly1305, X25519 key pairs and sealed boxes to hand keys to devices, and Ed25519 signatures on every change |
 | **node-diff3** | latest stable at implementation time | Sync | The line-based three-way merge of notes, reporting conflicting lines |
 | **qrcode** | latest stable at implementation time | Devices | Shows the pairing QR code |
 | **dropbox** (the official SDK) | latest stable at implementation time | Core | The Dropbox remote: uploads conditional on a file's revision, folder cursors and long polling, inside Mosaic's app folder |
 | **@azure/msal-browser**, **@azure/msal-node** | latest stable at implementation time | App, CLI | Sign-in to OneDrive with PKCE in the browser, and with the device code flow in the CLI |
 | **@microsoft/microsoft-graph-client** | latest stable at implementation time | Core | The OneDrive remote: uploads conditional on an item's version tag, and delta queries, inside Mosaic's app folder |
 | **commander** | `15.1.0` | CLI | Commands, options and help text |
-| **@napi-rs/keyring** | `2.1.2` | CLI | The OS keychain (Windows Credential Manager, Linux Secret Service): keeps the CLI's keys and device session; a key file readable only by its user when the user opts in. A native add-on, shipped beside the `mosaic` executable |
+| **@napi-rs/keyring** | `2.1.3` | CLI | The OS keychain (Windows Credential Manager, Linux Secret Service): keeps the CLI's keys and device session; a key file readable only by its user when the user opts in. A native add-on, shipped beside the `mosaic` executable |
 | **node:sqlite**, built into Node.js, through Drizzle's `sqlite-proxy` driver | Node.js LTS | CLI | The CLI's records, index and sync state, with no native add-on for the single executable to carry |
 | **@tauri-apps/plugin-updater** | `2.14.1` | Shell | Checks the signed update manifest of each release and updates the Windows and Linux apps |
 | **@tauri-apps/plugin-barcode-scanner** (Android) and **jsQR** (web) | `2.x` / latest stable at implementation time | Devices | Scans the pairing QR code with the camera |
@@ -94,13 +94,13 @@ Pinned at their most recent stable versions, which Heimdall also tracks.
 
 | Package | Version | Used by | Role |
 | --- | --- | --- | --- |
-| **ArturRios.Util** | `2.3.1` | Command, Domain, Shared, Data | `DataOutput<T>`, HTTP helpers, cryptographically strong random text |
-| **ArturRios.Util.WebApi** | `6.0.2` | WebApi | `WebApiStartup`, environment configuration, the security stack, Swagger and `ToActionResult` |
-| **ArturRios.Jwt** | `1.5.0` | WebApi | Signs Mosaic's device session tokens and validates Heimdall's ES256 tokens against the keys Heimdall publishes |
+| **ArturRios.Util** | `2.3.2` | Command, Domain, Shared, Data | `DataOutput<T>`, HTTP helpers, cryptographically strong random text |
+| **ArturRios.Util.WebApi** | `6.0.3` | WebApi | `WebApiStartup`, environment configuration, the security stack, Swagger and `ToActionResult` |
+| **ArturRios.Jwt** | `1.5.1` | WebApi | Signs Mosaic's device session tokens and validates Heimdall's ES256 tokens against the keys Heimdall publishes |
 | **ArturRios.Mediator** | `2.0.4` | Command, Query, WebApi | CQRS command and query dispatch |
 | **ArturRios.Data.Relational.Core** | `5.0.4` | Command, Query, Domain | Entities, repositories and the EF Core context base |
-| **ArturRios.Data.PostgreSql** | `4.0.3` | Data | PostgreSQL binding for the relational core |
-| **ArturRios.Util.Test** | `6.1.2` | all test projects | Test attributes, `WebApiTest<TEntryPoint>`, repository fakes, `CustomAssert` |
+| **ArturRios.Data.PostgreSql** | `4.0.4` | Data | PostgreSQL binding for the relational core |
+| **ArturRios.Util.Test** | `6.1.3` | all test projects | Test attributes, `WebApiTest<TEntryPoint>`, repository fakes, `CustomAssert` |
 | **ArturRios.Billing** | `0.3.0` | Command, Query, Infrastructure | The provider-neutral billing contract: `IBillingProvider`, its neutral subscription states, checkouts, events and prices with one amount per currency |
 | **ArturRios.Billing.Moneta** | `0.1.0` | Infrastructure | `IBillingProvider` over Moneta's App API, registered with `AddMonetaBilling` under the `MOSAIC` prefix; verifies Moneta's Standard Webhooks signatures |
 
@@ -140,8 +140,8 @@ against SQLite in memory.
 
 | Concern | Choice | Version |
 | --- | --- | --- |
-| Server ORM | **Entity Framework Core**, code-first, with `Npgsql.EntityFrameworkCore.PostgreSQL` | `10.0.15`; Npgsql's provider `10.0.4` |
-| Server migrations | `Microsoft.EntityFrameworkCore.Design` (`dotnet ef`) | `10.0.15` |
+| Server ORM | **Entity Framework Core**, code-first, with `Npgsql.EntityFrameworkCore.PostgreSQL` | `10.0.16`; Npgsql's provider `10.0.4` |
+| Server migrations | `Microsoft.EntityFrameworkCore.Design` (`dotnet ef`) | `10.0.16` |
 | Server naming convention | `EFCore.NamingConventions`: `snake_case`, singular | `10.0.1` |
 | App ORM | **Drizzle ORM** over the Tauri SQL plugin, SQLite in WebAssembly and the CLI's Node.js driver | see §3.1 |
 | App migrations | **drizzle-kit**, applied by the app at start | see §3.1 |
@@ -160,8 +160,8 @@ where they run, and the unit tests replace all three with in-memory fakes.
 | Concern | Technology | Version | How it is used |
 | --- | --- | --- | --- |
 | Input validation (server) | **FluentValidation** | `12.2.0` | One `IValidator<TCommand>` per command, invoked in the handlers |
-| Logging (server) | **Serilog** (`Serilog`, `Serilog.AspNetCore`) | `4.4.1`; `Serilog.AspNetCore` `10.0.0`, whose `11.x` brings the .NET 11 extension libraries into the .NET 10 server and fails the restore | Structured JSON logs; directory and retention from environment variables |
-| Metrics (server) | **OpenTelemetry** with the Prometheus exporter | `1.21.0`; the exporter `1.21.0-beta.1`, which has no stable release | ASP.NET Core, HTTP, runtime, EF Core and Npgsql meters on the private metrics port |
+| Logging (server) | **Serilog** (`Serilog`, `Serilog.AspNetCore`) | `4.4.2`; `Serilog.AspNetCore` `10.0.0`, whose `11.x` brings the .NET 11 extension libraries into the .NET 10 server and fails the restore | Structured JSON logs; directory and retention from environment variables |
+| Metrics (server) | **OpenTelemetry** with the Prometheus exporter | `1.22.0`; the exporter `1.21.0-beta.1`, which has no stable release | ASP.NET Core, HTTP, runtime, EF Core and Npgsql meters on the private metrics port |
 | Identity | **Heimdall**, through `mosaic-api` | the deployed Heimdall | On a Mosaic server only: registration with invitations, password and Google sign-in, two-factor challenges, password recovery; `mosaic-api` relays these calls in Mosaic's scope |
 | Google sign-in | **OpenID Connect** ID tokens with a nonce | — | In the browser through a redirect with `response_type=id_token`, with no Google script (NFR-19); on Linux and Windows and in the CLI through a Google Desktop client, the authorization code with PKCE in the system browser and a loopback redirect; on Android through the Credential Manager in Mosaic's own plugin, whose server client is the web client |
 | Drive sign-in | **OAuth 2.0 with PKCE**, no client secret | — | Dropbox and OneDrive: in the browser directly; on installed apps in the Rust backend, through the system browser and a loopback or deep-link redirect; in the CLI through a copied code (Dropbox) or the device code flow (OneDrive) |
@@ -187,17 +187,17 @@ list of the tools.
 
 | Concern | Technology | Version | How it is used |
 | --- | --- | --- | --- |
-| Server test framework | **xUnit v3** (`xunit.v3.mtp-off`, `xunit.runner.visualstudio`) | `4.0.3`, `4.0.1` | Every server test project, run through `dotnet test` |
-| Server test SDK | `Microsoft.NET.Test.Sdk` | `18.12.0` | Test host integration |
-| Server coverage | `coverlet.collector` and ReportGenerator | `10.1.1`, `5.6.1` | Merged line coverage, gated at 90% |
+| Server test framework | **xUnit v3** (`xunit.v3.mtp-off`, `xunit.runner.visualstudio`) | `4.0.4`, `4.0.2` | Every server test project, run through `dotnet test` |
+| Server test SDK | `Microsoft.NET.Test.Sdk` | `18.13.0` | Test host integration |
+| Server coverage | `coverlet.collector` and ReportGenerator | `10.1.1`, `5.6.5` | Merged line coverage, gated at 90% |
 | Server helpers and doubles | **ArturRios.Util.Test** | see §3.2 | `[UnitFact]`, `[FunctionalFact]`, `WebApiTest<TEntryPoint>`, repository fakes |
 | Server mocking | **Moq** | `4.21.0` | The single mocking library for non-repository collaborators |
 | Server test data | **Bogus** | `35.6.5` | `Faker<T>` for entities, commands and payloads |
 | Server database in tests | **Testcontainers** (`Testcontainers.PostgreSql`) | `4.17.0`, with the `postgres:19-alpine` image | A throwaway PostgreSQL per functional test class |
 | Heimdall in tests | A local fake identity endpoint and locally signed tokens | — | Stands in for Heimdall in the server's functional tests and the app's end-to-end tests |
 | App unit tests | **Vitest** with `@vitest/coverage-v8` | `5.1.2` | Logic, stores and components; line coverage gated at 90% |
-| App component tests | **@testing-library/react** with **jsdom** | `16.3.3`, jsdom `31.0.1` | Components rendered without a browser |
-| App end-to-end tests | **Playwright** | `1.65.2`, with testcontainers `12.2.2` and the `postgres:19-alpine` image | The web build against a real `mosaic-api` and PostgreSQL in containers |
+| App component tests | **@testing-library/react** with **jsdom** | `16.3.3`, jsdom `31.3.0` | Components rendered without a browser |
+| App end-to-end tests | **Playwright** | `1.66.1`, with testcontainers `12.2.4` and the `postgres:19-alpine` image | The web build against a real `mosaic-api` and PostgreSQL in containers |
 | CLI end-to-end tests | **Vitest**, running the built `mosaic` executable | see above | The CLI's commands and JSON output against the containerized server and a folder remote |
 | Drives and Moneta in tests | Local fakes of the Dropbox, Microsoft Graph and Moneta HTTP APIs | — | Answer as the providers document, conflicts and signatures included; an optional `drives` check runs against real test accounts on release branches |
 
@@ -207,10 +207,10 @@ list of the tools.
 
 | Category | Package / Tool | Version |
 | --- | --- | --- |
-| Platform | Tauri | `2.13.0` |
-| Platform | .NET | `10` (`net10.0`): SDK `10.0.404`, runtime `10.0.15` |
-| Platform | Node.js | `26` LTS (`26.14.0` in CI's image) |
-| Language | TypeScript | `6.0.3` (typescript-eslint `8.74.0` supports TypeScript below 6.1) |
+| Platform | Tauri | `2.13.1` |
+| Platform | .NET | `10` (`net10.0`): SDK `10.0.405`, runtime `10.0.16` |
+| Platform | Node.js | `26` LTS (`26.15.1` in CI's image) |
+| Language | TypeScript | `6.0.3` (typescript-eslint `8.79.0` supports TypeScript below 6.1) |
 | Language | C# | `14` (framework default) |
 | Language | Rust | `1.100.1` (`rust-toolchain.toml`) |
 | Language | Kotlin | `2.5.0` (Kotlin Gradle plugin; the Google identity library needs at least 2.4) |
@@ -218,56 +218,56 @@ list of the tools.
 | Android | Google identity (`com.google.android.libraries.identity.googleid`) | `1.2.1` |
 | Tauri plugin | tauri-plugin-opener (Rust API only) | `2.7.3`; opens vault files on Windows and Linux, while Android opens them through the vault plugin's own FileProvider |
 | Notes | pdfjs-dist | `6.5.438`, its worker and image decoders bundled, scripting and XFA off |
-| Android | androidx.core | `1.18.0`: 1.19.1 needs compileSdk 37, above CI's Android SDK 36 |
-| Build | Vite | `8.4.1` |
+| Android | androidx.core | `1.18.0`: 1.19.1 needs compileSdk 37, above the compileSdk 36 the vault plugin builds with |
+| Build | Vite | `8.4.6` |
 | Build | npm | bundled with Node.js LTS |
 | CLI | Node.js single executable applications | Node.js `26` LTS |
 | CLI | commander | `15.1.0` |
-| CLI | @napi-rs/keyring | `2.1.2` |
+| CLI | @napi-rs/keyring | `2.1.3` |
 | CLI | node:sqlite | built into Node.js `26` LTS |
 | Drives | dropbox | latest stable at implementation time |
 | Drives | @azure/msal-browser, @azure/msal-node, @microsoft/microsoft-graph-client | latest stable at implementation time |
 | Payments | Moneta App API | `/api/v1` |
 | UI | react, react-dom | `19.3.1` |
 | Shell | @tauri-apps/api and official plugins, @tauri-apps/plugin-updater included | `2.13.0`; plugins as in §3.1; updater `2.14.1` |
-| Shell | keyring-core and its Windows, Secret Service and Android stores | `1.1.0`, `1.1.0`, `1.1.0`, `2.0.0` |
+| Shell | keyring-core and its Windows, Secret Service and Android stores | `1.1.1`, `1.1.0`, `1.1.0`, `2.0.0` |
 | Web | vite-plugin-pwa | `2.0.0` |
 | Notes | @codemirror/*, @lezer/* | as pinned above |
 | Notes | unified, remark and rehype packages | as pinned above |
 | Diagrams | pele | `1.13.0` |
 | Drawings | @excalidraw/excalidraw | `0.18.1` |
-| CLI drawing export | jsdom, @resvg/resvg-wasm | jsdom `31.0.1` runs Excalidraw's SVG export without a browser; resvg-wasm `2.6.2` draws the PNG from TrueType copies of Excalidraw's Latin fonts made at build time. Both live in a renderer bundle the executable holds as an asset and loads only for an export, and nothing is fetched. The CLI holds no CJK font, so CJK text is missing from its PNGs |
+| CLI drawing export | jsdom, @resvg/resvg-wasm | jsdom `31.3.0` runs Excalidraw's SVG export without a browser; resvg-wasm `2.6.2` draws the PNG from TrueType copies of Excalidraw's Latin fonts made at build time. Both live in a renderer bundle the executable holds as an asset and loads only for an export, and nothing is fetched. The CLI holds no CJK font, so CJK text is missing from its PNGs |
 | Calendar | ical.js | `2.2.1` |
-| State | zustand | `5.1.0` |
+| State | zustand | `5.1.1` |
 | App data | drizzle-orm, drizzle-kit | `0.45.4`, `0.31.11` |
 | App data | @sqlite.org/sqlite-wasm | `3.54.1-build1` |
 | Sync | @microsoft/signalr | `11.0.0` |
 | Sync | node-diff3 | latest stable at implementation time |
-| Encryption | libsodium-wrappers-sumo | `0.8.4` |
+| Encryption | libsodium-wrappers-sumo | `0.9.0` |
 | Devices | qrcode, jsQR | latest stable at implementation time |
 | Devices | @tauri-apps/plugin-barcode-scanner | `2.x` |
-| First-party | ArturRios.Util | `2.3.1` |
-| First-party | ArturRios.Util.WebApi | `6.0.2` |
-| First-party | ArturRios.Jwt | `1.5.0` |
+| First-party | ArturRios.Util | `2.3.2` |
+| First-party | ArturRios.Util.WebApi | `6.0.3` |
+| First-party | ArturRios.Jwt | `1.5.1` |
 | First-party | ArturRios.Mediator | `2.0.4` |
 | First-party | ArturRios.Data.Relational.Core | `5.0.4` |
-| First-party | ArturRios.Data.PostgreSql | `4.0.3` |
-| First-party | ArturRios.Util.Test | `6.1.2` |
+| First-party | ArturRios.Data.PostgreSql | `4.0.4` |
+| First-party | ArturRios.Util.Test | `6.1.3` |
 | First-party | ArturRios.Billing | `0.3.0` |
 | First-party | ArturRios.Billing.Moneta | `0.1.0` |
 | Database | PostgreSQL | `19` |
-| Server data | Entity Framework Core, Microsoft.EntityFrameworkCore.Design | `10.0.15` |
+| Server data | Entity Framework Core, Microsoft.EntityFrameworkCore.Design | `10.0.16` |
 | Server data | Npgsql.EntityFrameworkCore.PostgreSQL | `10.0.4` |
 | Server data | EFCore.NamingConventions | `10.0.1` |
 | Server | Microsoft.AspNetCore.SignalR | `10.x` (shared framework) |
 | Validation | FluentValidation | `12.2.0` |
-| Logging | Serilog, Serilog.AspNetCore | `4.4.1`, `10.0.0` |
-| Metrics | OpenTelemetry and the Prometheus exporter | `1.21.0`, `1.21.0-beta.1` |
-| Server tests | xUnit v3, Microsoft.NET.Test.Sdk | `4.0.3`, `18.12.0` |
-| Server tests | coverlet.collector, ReportGenerator | `10.1.1`, `5.6.1` |
+| Logging | Serilog, Serilog.AspNetCore | `4.4.2`, `10.0.0` |
+| Metrics | OpenTelemetry and the Prometheus exporter | `1.22.0`, `1.21.0-beta.1` |
+| Server tests | xUnit v3, Microsoft.NET.Test.Sdk | `4.0.4`, `18.13.0` |
+| Server tests | coverlet.collector, ReportGenerator | `10.1.1`, `5.6.5` |
 | Server tests | Moq | `4.21.0` |
 | Server tests | Bogus | `35.6.5` |
 | Server tests | Testcontainers.PostgreSql | `4.17.0` |
 | App tests | Vitest, @vitest/coverage-v8 | `5.1.2` |
-| App tests | @testing-library/react, jsdom | `16.3.3`, `31.0.1` |
-| App tests | Playwright | `1.65.2` |
+| App tests | @testing-library/react, jsdom | `16.3.3`, `31.3.0` |
+| App tests | Playwright | `1.66.1` |
