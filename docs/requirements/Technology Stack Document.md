@@ -161,7 +161,7 @@ where they run, and the unit tests replace all three with in-memory fakes.
 | --- | --- | --- | --- |
 | Input validation (server) | **FluentValidation** | `12.2.0` | One `IValidator<TCommand>` per command, invoked in the handlers |
 | Logging (server) | **Serilog** (`Serilog`, `Serilog.AspNetCore`) | `4.4.2`; `Serilog.AspNetCore` `10.0.0`, whose `11.x` brings the .NET 11 extension libraries into the .NET 10 server and fails the restore | Structured JSON logs; directory and retention from environment variables |
-| Metrics (server) | **OpenTelemetry** with the Prometheus exporter | `1.22.0`; the exporter `1.21.0-beta.1`, which has no stable release | ASP.NET Core, HTTP, runtime, EF Core and Npgsql meters on the private metrics port |
+| Metrics (server) | **OpenTelemetry** with the Prometheus exporter | `1.22.0`; the exporter `1.22.0-beta.1`, which has no stable release | ASP.NET Core, HTTP, runtime, EF Core and Npgsql meters on the private metrics port |
 | Identity | **Heimdall**, through `mosaic-api` | the deployed Heimdall | On a Mosaic server only: registration with invitations, password and Google sign-in, two-factor challenges, password recovery; `mosaic-api` relays these calls in Mosaic's scope |
 | Google sign-in | **OpenID Connect** ID tokens with a nonce | — | In the browser through a redirect with `response_type=id_token`, with no Google script (NFR-19); on Linux and Windows and in the CLI through a Google Desktop client, the authorization code with PKCE in the system browser and a loopback redirect; on Android through the Credential Manager in Mosaic's own plugin, whose server client is the web client |
 | Drive sign-in | **OAuth 2.0 with PKCE**, no client secret | — | Dropbox and OneDrive: in the browser directly; on installed apps in the Rust backend, through the system browser and a loopback or deep-link redirect; in the CLI through a copied code (Dropbox) or the device code flow (OneDrive) |
@@ -212,7 +212,7 @@ list of the tools.
 | Platform | Node.js | `26` LTS (`26.15.1` in CI's image) |
 | Language | TypeScript | `6.0.3` (typescript-eslint `8.79.0` supports TypeScript below 6.1) |
 | Language | C# | `14` (framework default) |
-| Language | Rust | `1.100.1` (`rust-toolchain.toml`) |
+| Language | Rust | `1.101.0` (`rust-toolchain.toml`) |
 | Language | Kotlin | `2.5.0` (Kotlin Gradle plugin; the Google identity library needs at least 2.4) |
 | Android | androidx.credentials (`credentials`, `credentials-play-services-auth`) | `1.6.0` |
 | Android | Google identity (`com.google.android.libraries.identity.googleid`) | `1.2.1` |
@@ -262,7 +262,7 @@ list of the tools.
 | Server | Microsoft.AspNetCore.SignalR | `10.x` (shared framework) |
 | Validation | FluentValidation | `12.2.0` |
 | Logging | Serilog, Serilog.AspNetCore | `4.4.2`, `10.0.0` |
-| Metrics | OpenTelemetry and the Prometheus exporter | `1.22.0`, `1.21.0-beta.1` |
+| Metrics | OpenTelemetry and the Prometheus exporter | `1.22.0`, `1.22.0-beta.1` |
 | Server tests | xUnit v3, Microsoft.NET.Test.Sdk | `4.0.4`, `18.13.0` |
 | Server tests | coverlet.collector, ReportGenerator | `10.1.1`, `5.6.5` |
 | Server tests | Moq | `4.21.0` |
