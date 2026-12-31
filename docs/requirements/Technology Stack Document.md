@@ -81,7 +81,7 @@ toolchain. Each section says which one a technology belongs to.
 | **@napi-rs/keyring** | `2.1.3` | CLI | The OS keychain (Windows Credential Manager, Linux Secret Service): keeps the CLI's keys and device session; a key file readable only by its user when the user opts in. A native add-on, shipped beside the `mosaic` executable |
 | **node:sqlite**, built into Node.js, through Drizzle's `sqlite-proxy` driver | Node.js LTS | CLI | The CLI's records, index and sync state, with no native add-on for the single executable to carry |
 | **@tauri-apps/plugin-updater** | `2.14.1` | Shell | Checks the signed update manifest of each release and updates the Windows and Linux apps |
-| **@tauri-apps/plugin-barcode-scanner** (Android) and **jsQR** (web) | `2.x` / latest stable at implementation time | Devices | Scans the pairing QR code with the camera |
+| **@tauri-apps/plugin-barcode-scanner** with its crate `tauri-plugin-barcode-scanner` (Android) and **jsQR** (web, Windows and Linux) | `2.5.3`; `1.4.0` | Devices | Scans the pairing QR code with the camera. On Android the plugin opens the camera (CameraX) and reads the code with the ML Kit barcode scanner of Google Play services; without them the code is typed. In the web version and the Windows and Linux apps the page opens the camera itself (`getUserMedia`) and jsQR, bundled with the app, reads the code on the device |
 
 The calendar's views and the drag and drop of boards and the calendar are Mosaic's own, with no library: native
 HTML5 drag and drop, each with a keyboard way and an announcement (UC-30, UC-33, UC-40, UC-42). A calendar library
@@ -244,8 +244,9 @@ list of the tools.
 | Sync | @microsoft/signalr | `11.0.0` |
 | Sync | node-diff3 | latest stable at implementation time |
 | Encryption | libsodium-wrappers-sumo | `0.9.0` |
-| Devices | qrcode, jsQR | latest stable at implementation time |
-| Devices | @tauri-apps/plugin-barcode-scanner | `2.x` |
+| Devices | qrcode | latest stable at implementation time |
+| Devices | jsQR | `1.4.0` |
+| Devices | @tauri-apps/plugin-barcode-scanner, tauri-plugin-barcode-scanner | `2.5.3` |
 | First-party | ArturRios.Util | `2.3.2` |
 | First-party | ArturRios.Util.WebApi | `6.0.3` |
 | First-party | ArturRios.Jwt | `1.5.1` |

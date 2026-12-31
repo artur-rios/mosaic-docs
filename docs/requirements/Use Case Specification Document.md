@@ -714,8 +714,12 @@ graph LR
 > The fingerprint, shown as the "security code", is 4 space-separated groups of 4 Crockford base32 characters:
 > the first 80 bits of a BLAKE2b hash of `mosaic:device-fingerprint:1` and the new device's two public keys, so a remote that substitutes them cannot receive the vault key unnoticed. Only the Mosaic CLI
 > can be an agent device. In the CLI, `mosaic pair --code` joins and `mosaic device add` adds a device, asking
-> for approval at a terminal. Scanning the QR code with a camera is tracked separately; every platform can
-> type the code.
+> for approval at a terminal. The app scans the QR code with the device's camera: on Android through Tauri's
+> barcode scanner, in the web version and the Windows and Linux apps through the browser's or the web view's
+> camera, read on the device. A scan joins with the pairing identifier and the secret the QR code holds, never
+> the code; a QR code that is not a pairing's is refused, and scanned again. Where there is no camera, or it
+> is refused or cannot be used, the app says so and the code is typed (AF-05): every platform can type the
+> code, and the CLI only types it.
 ---
 
 ### UC-12: Change the vault passphrase
